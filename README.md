@@ -46,6 +46,17 @@ third-grade-book-report/
 
 `mise` と `pnpm`（Node.js 26 LTS / pnpm 12）を使用します。
 
+### 初回セットアップ
+
+```bash
+mise install
+pnpm install
+# ローカルでE2Eテストを実行する場合のみ
+pnpm exec playwright install chromium
+```
+
+### 日常コマンド
+
 ```bash
 # 子ども向け開発サーバー
 mise run dev-kids
@@ -68,11 +79,11 @@ mise run verify
 
 ## CI / CD・デプロイ
 
-GitHub Actions は共通の Composite Action（`.github/actions/setup`・`.github/actions/deploy-worker`）と、3つのワークフローで構成されています。
+GitHub Actions は共通の Composite Action（`.github/actions/setup`・`.github/actions/deploy-worker`）と、3つのワークフローで構成されています。全サードパーティ Action はコミットSHAで固定し、デプロイはワークスペース固定の `wrangler`（`pnpm exec wrangler deploy`）を使用します。
 
 - **CI（`.github/workflows/ci.yml`）**: `main` への push / PR で `audit` / `lint` / `typecheck` / `test` / `build` を並列実行（E2Eは含まない）
-- **Deploy Kids（`.github/workflows/deploy-kids.yml`）**: `main` 上の CI 成功後（または手動実行 `workflow_dispatch`）に子ども向けサイトのみビルド＆デプロイ
-- **Deploy Parents（`.github/workflows/deploy-parents.yml`）**: `main` 上の CI 成功後（または手動実行 `workflow_dispatch`）に保護者向けサイトのみビルド＆デプロイ
+- **Deploy Kids（`.github/workflows/deploy-kids.yml`）**: 関連ファイル変更時または手動実行（`workflow_dispatch`）に子ども向けサイトのみビルド＆デプロイ（`environment: production`）
+- **Deploy Parents（`.github/workflows/deploy-parents.yml`）**: 関連ファイル変更時または手動実行（`workflow_dispatch`）に保護者向けサイトのみビルド＆デプロイ（`environment: production`）
 
 デプロイワークフローには以下の GitHub Secrets が必要です。
 

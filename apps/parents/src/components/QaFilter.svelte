@@ -38,7 +38,7 @@
         class={`min-h-[44px] min-w-[44px] cursor-pointer rounded-full border px-4 py-2 text-[14px] font-bold transition-colors ${
           isActive
             ? 'border-[#1E3A5F] bg-[#1E3A5F] text-white'
-            : 'border-[#CBD5E1] bg-white text-[#1F2937] hover:bg-[#EFF6FF]'
+            : 'border-[#64748B] bg-white text-[#1F2937] hover:bg-[#EFF6FF]'
         }`}
       >
         {option.label}

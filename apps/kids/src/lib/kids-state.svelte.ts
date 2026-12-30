@@ -1,5 +1,6 @@
 import {
   createDefaultKidsState,
+  createPersistedController,
   createSafeStorage,
   KIDS_STORAGE_KEY,
   parseKidsState,
@@ -25,9 +26,6 @@ export const kidsStore = $state<{
   storageWarning: false,
 });
 
-let debounceTimer: ReturnType<typeof setTimeout> | null = null;
-let pagehideRegistered = false;
-
 function snapshot(): KidsStoredState {
   return {
     version: 1,
@@ -42,90 +40,84 @@ function snapshot(): KidsStoredState {
   };
 }
 
+const controller = createPersistedController<KidsStoredState>({
+  storageKey: KIDS_STORAGE_KEY,
+  storage,
+  getSnapshot: snapshot,
+  isHydrated: () => kidsStore.hydrated,
+  onHydrated: (value, storageAvailable) => {
+    kidsStore.data = value;
+    kidsStore.storageWarning = !storageAvailable;
+    kidsStore.hydrated = true;
+  },
+  onStorageWarningChange: (warning) => {
+    kidsStore.storageWarning = warning;
+  },
+  onExternalUpdate: (value, storageAvailable) => {
+    kidsStore.data = value;
+    kidsStore.storageWarning = !storageAvailable;
+  },
+});
+
 /** 現在の状態を即座に保存する */
 export function flushKidsState(): void {
-  if (debounceTimer !== null) {
-    clearTimeout(debounceTimer);
-    debounceTimer = null;
-  }
-  const result = storage.write(snapshot());
-  if (!result.storageAvailable) {
-    kidsStore.storageWarning = true;
-  }
-}
-
-function scheduleDebouncedSave(): void {
-  if (debounceTimer !== null) {
-    clearTimeout(debounceTimer);
-  }
-  debounceTimer = setTimeout(() => {
-    flushKidsState();
-  }, 300);
+  controller.flush();
 }
 
 /** クライアントマウント時に1度だけ localStorage から復元する */
 export function hydrateKidsState(): void {
-  if (kidsStore.hydrated || typeof window === 'undefined') {
-    return;
-  }
-  const result = storage.read();
-  kidsStore.data = result.value;
-  kidsStore.storageWarning = !result.storageAvailable;
-  kidsStore.hydrated = true;
-
-  if (!pagehideRegistered) {
-    pagehideRegistered = true;
-    window.addEventListener('pagehide', () => {
-      if (debounceTimer !== null) {
-        flushKidsState();
-      }
-    });
-  }
+  controller.hydrate();
 }
 
 /** ステップ完了状態をトグルして即時保存する */
 export function setKidsStep(id: StepId, checked: boolean): void {
+  controller.ensureHydrated();
   kidsStore.data.steps[id] = checked;
-  flushKidsState();
+  controller.flush();
 }
 
 /** きもちことばを追加または削除して即時保存する */
 export function togglePickedWord(word: string): void {
+  controller.ensureHydrated();
   const exists = kidsStore.data.pickedWords.includes(word);
   if (exists) {
     kidsStore.data.pickedWords = kidsStore.data.pickedWords.filter((w) => w !== word);
   } else {
     kidsStore.data.pickedWords = [...kidsStore.data.pickedWords, word];
   }
-  flushKidsState();
+  controller.flush();
 }
 
 /** きもちことばを削除して即時保存する */
 export function removePickedWord(word: string): void {
+  controller.ensureHydrated();
   kidsStore.data.pickedWords = kidsStore.data.pickedWords.filter((w) => w !== word);
-  flushKidsState();
+  controller.flush();
 }
 
 /** 目標字数（800 / 1200）を切り替えて即時保存する */
 export function setKidsTargetLength(length: TargetLength): void {
+  controller.ensureHydrated();
   kidsStore.data.targetLength = length;
-  flushKidsState();
+  controller.flush();
 }
 
 type KidsTextField = 'bookTitle' | 'bookSummary' | 'box1' | 'box2' | 'box3';
 
 /** メモ欄のテキストを更新して300msデバウンス保存する */
 export function updateKidsTextField(field: KidsTextField, value: string): void {
+  controller.ensureHydrated();
   kidsStore.data[field] = value;
-  scheduleDebouncedSave();
+  controller.scheduleDebouncedSave();
 }
 
-/** 3つの箱メモ入力欄をすべてクリアして即時保存する */
+/** 3つの箱メモ入力欄をすべてクリアして即時保存する（pickedWords は保持） */
 export function clearKidsMemoFields(): void {
+  controller.ensureHydrated();
   kidsStore.data.bookTitle = '';
   kidsStore.data.bookSummary = '';
   kidsStore.data.box1 = '';
   kidsStore.data.box2 = '';
   kidsStore.data.box3 = '';
-  flushKidsState();
+  controller.flush();
 }

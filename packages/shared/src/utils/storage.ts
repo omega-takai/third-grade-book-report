@@ -21,6 +21,13 @@ export interface StorageLike {
   removeItem(key: string): void;
 }
 
+/** パース結果（invalid は非オブジェクトJSON等の不正形式を表す） */
+export interface ParsedStateResult<T> {
+  readonly value: T;
+  readonly migrated: boolean;
+  readonly invalid: boolean;
+}
+
 /** 子ども向け状態の初期値を生成する */
 export function createDefaultKidsState(): KidsStoredState {
   return {
@@ -92,9 +99,9 @@ function normalizeTargetLength(value: unknown): TargetLength {
 }
 
 /** 子ども向け保存データを検証・移行（v0→v1）して復元する */
-export function parseKidsState(raw: unknown): { value: KidsStoredState; migrated: boolean } {
+export function parseKidsState(raw: unknown): ParsedStateResult<KidsStoredState> {
   if (!isRecord(raw)) {
-    return { value: createDefaultKidsState(), migrated: false };
+    return { value: createDefaultKidsState(), migrated: false, invalid: true };
   }
   const migrated = raw.version !== 1;
   return {
@@ -110,13 +117,14 @@ export function parseKidsState(raw: unknown): { value: KidsStoredState; migrated
       box3: normalizeString(raw.box3),
     },
     migrated,
+    invalid: false,
   };
 }
 
 /** 保護者向け保存データを検証・移行（v0→v1）して復元する */
-export function parseParentState(raw: unknown): { value: ParentStoredState; migrated: boolean } {
+export function parseParentState(raw: unknown): ParsedStateResult<ParentStoredState> {
   if (!isRecord(raw)) {
-    return { value: createDefaultParentState(), migrated: false };
+    return { value: createDefaultParentState(), migrated: false, invalid: true };
   }
   const migrated = raw.version !== 1;
   return {
@@ -129,6 +137,7 @@ export function parseParentState(raw: unknown): { value: ParentStoredState; migr
       iv4: normalizeString(raw.iv4),
     },
     migrated,
+    invalid: false,
   };
 }
 
@@ -143,14 +152,21 @@ function resolveBrowserStorage(): StorageLike | null {
   }
 }
 
-function probeStorage(storage: StorageLike | null, key: string): boolean {
-  if (!storage) {
-    return false;
-  }
+/** 書き込み可能かどうかだけを判定する（読み取り自体は阻害しない） */
+function probeStorageWritable(storage: StorageLike, key: string): boolean {
   const probeKey = `${key}__probe`;
   try {
     storage.setItem(probeKey, '1');
     storage.removeItem(probeKey);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function tryPersist(storage: StorageLike, key: string, value: unknown): boolean {
+  try {
+    storage.setItem(key, JSON.stringify(value));
     return true;
   } catch {
     return false;
@@ -166,7 +182,7 @@ export interface SafeStorage<T> {
 export function createSafeStorage<T>(
   key: string,
   createDefault: () => T,
-  parse: (raw: unknown) => { value: T; migrated: boolean },
+  parse: (raw: unknown) => ParsedStateResult<T>,
   backingStorage?: StorageLike | null
 ): SafeStorage<T> {
   let memoryFallback: T | null = null;
@@ -177,7 +193,7 @@ export function createSafeStorage<T>(
   return {
     read(): StorageReadResult<T> {
       const storage = getStorage();
-      if (!probeStorage(storage, key)) {
+      if (!storage) {
         return {
           value: memoryFallback ?? createDefault(),
           storageAvailable: false,
@@ -186,57 +202,75 @@ export function createSafeStorage<T>(
         };
       }
 
+      // 容量超過下でも既存データの読み取りは先に試みる
+      let rawText: string | null;
       try {
-        const rawText = storage!.getItem(key);
-        if (rawText === null) {
-          return {
-            value: createDefault(),
-            storageAvailable: true,
-            migrated: false,
-            recoveredFromError: false,
-          };
-        }
-        const parsedJson: unknown = JSON.parse(rawText);
-        const { value, migrated } = parse(parsedJson);
-        memoryFallback = value;
-        if (migrated) {
-          try {
-            storage!.setItem(key, JSON.stringify(value));
-          } catch {
-            return {
-              value,
-              storageAvailable: false,
-              migrated: true,
-              recoveredFromError: false,
-            };
-          }
-        }
+        rawText = storage.getItem(key);
+      } catch {
         return {
-          value,
-          storageAvailable: true,
-          migrated,
+          value: memoryFallback ?? createDefault(),
+          storageAvailable: false,
+          migrated: false,
           recoveredFromError: false,
         };
+      }
+
+      if (rawText === null) {
+        const writable = probeStorageWritable(storage, key);
+        return {
+          value: memoryFallback ?? createDefault(),
+          storageAvailable: writable,
+          migrated: false,
+          recoveredFromError: false,
+        };
+      }
+
+      let parsedJson: unknown;
+      try {
+        parsedJson = JSON.parse(rawText);
       } catch {
         const fallback = createDefault();
         memoryFallback = fallback;
-        try {
-          storage!.setItem(key, JSON.stringify(fallback));
-        } catch {
-          return {
-            value: fallback,
-            storageAvailable: false,
-            migrated: false,
-            recoveredFromError: true,
-          };
-        }
+        const writable = tryPersist(storage, key, fallback);
         return {
           value: fallback,
-          storageAvailable: true,
+          storageAvailable: writable,
           migrated: false,
           recoveredFromError: true,
         };
       }
+
+      const { value, migrated, invalid } = parse(parsedJson);
+      if (invalid) {
+        const fallback = createDefault();
+        memoryFallback = fallback;
+        const writable = tryPersist(storage, key, fallback);
+        return {
+          value: fallback,
+          storageAvailable: writable,
+          migrated: false,
+          recoveredFromError: true,
+        };
+      }
+
+      memoryFallback = value;
+      if (migrated) {
+        const writable = tryPersist(storage, key, value);
+        return {
+          value,
+          storageAvailable: writable,
+          migrated: true,
+          recoveredFromError: false,
+        };
+      }
+
+      const writable = probeStorageWritable(storage, key);
+      return {
+        value,
+        storageAvailable: writable,
+        migrated: false,
+        recoveredFromError: false,
+      };
     },
 
     write(value: T): StorageWriteResult {
@@ -245,12 +279,8 @@ export function createSafeStorage<T>(
       if (!storage) {
         return { ok: false, storageAvailable: false };
       }
-      try {
-        storage.setItem(key, JSON.stringify(value));
-        return { ok: true, storageAvailable: true };
-      } catch {
-        return { ok: false, storageAvailable: false };
-      }
+      const ok = tryPersist(storage, key, value);
+      return { ok, storageAvailable: ok };
     },
   };
 }

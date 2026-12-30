@@ -14,6 +14,8 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
 ---
 
 <Layout title={pageTitle} description={pageDescription}>
+  <a href="#main-content" class="skip-link no-print">本文へスキップ</a>
+
   <header class="parents-header px-4 pt-8 pb-10">
     <div class="mx-auto max-w-[940px]">
       <span
@@ -80,7 +82,7 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
     </div>
   </nav>
 
-  <main class="mx-auto max-w-[940px] px-4 pt-6 pb-16">
+  <main id="main-content" tabindex="-1" class="mx-auto max-w-[940px] px-4 pt-6 pb-16">
     <!-- 1. なぜ小3でつまずくのか -->
     <section id="why" class="parents-section mb-5 p-5 sm:p-6">
       <div
@@ -103,14 +105,14 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
       <div class="grid grid-cols-1 gap-3.5 md:grid-cols-2">
         <div class="min-w-0 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] p-4">
           <h3 class="mt-0 mb-2 text-[15.5px] font-bold text-[#1E3A5F]">
-            📏 規定字数が一気に1.5倍へ
+            <span aria-hidden="true">📏</span> 規定字数が一気に1.5倍へ
           </h3>
           <div class="my-2.5">
             <div class="mb-1 flex justify-between text-[13.5px] font-bold">
               <span>小1・2（低学年）</span>
               <span>800字以内（2枚）</span>
             </div>
-            <div class="h-4.5 overflow-hidden rounded-full bg-[#E2E8F0]">
+            <div aria-hidden="true" class="h-4.5 overflow-hidden rounded-full bg-[#E2E8F0]">
               <div class="h-full w-2/3 rounded-full bg-[#64748B]"></div>
             </div>
           </div>
@@ -119,7 +121,7 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
               <span>小3・4（中学年）</span>
               <span class="text-[#1D4ED8]">1,200字以内（3枚）</span>
             </div>
-            <div class="h-4.5 overflow-hidden rounded-full bg-[#E2E8F0]">
+            <div aria-hidden="true" class="h-4.5 overflow-hidden rounded-full bg-[#E2E8F0]">
               <div class="h-full w-full rounded-full bg-[#2563EB]"></div>
             </div>
           </div>
@@ -130,7 +132,7 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
 
         <div class="min-w-0 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] p-4">
           <h3 class="mt-0 mb-2 text-[15.5px] font-bold text-[#1E3A5F]">
-            🧠 あらすじばかりになる構造的理由
+            <span aria-hidden="true">🧠</span> あらすじばかりになる構造的理由
           </h3>
           <ul class="m-0 list-disc space-y-1.5 pl-5 text-[14.2px] text-[#1F2937]">
             <li>小3・4は出来事を順番に正確に思い出す力が伸びるため、「何が起きたか」は書ける。</li>
@@ -183,7 +185,7 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
           2. 1日で終わらせない「5ステップ伴走スケジュール」
         </h2>
         <span class="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[12px] font-bold text-[#1D4ED8]">
-          3〜6日に分割
+          3〜5日に分割
         </span>
       </div>
       <ParentSteps client:load />
@@ -247,20 +249,25 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
         </span>
       </div>
       <div class="overflow-x-auto">
-        <table class="w-full border-collapse text-[14px]">
+        <table class="w-full min-w-[480px] border-collapse text-[14px]">
+          <caption class="sr-only">工程別の適切なサポート（OK）と代筆・過干渉（NG）の比較表</caption
+          >
           <thead>
             <tr>
               <th
+                scope="col"
                 class="w-[18%] border border-[#E5E7EB] bg-[#F1F5F9] px-3 py-2.5 text-left font-bold text-[#1E3A5F]"
               >
                 工程
               </th>
               <th
+                scope="col"
                 class="w-[41%] border border-[#E5E7EB] bg-[#F1F5F9] px-3 py-2.5 text-left font-bold text-[#1E3A5F]"
               >
                 積極的にやってよいサポート（OK）
               </th>
               <th
+                scope="col"
                 class="w-[41%] border border-[#E5E7EB] bg-[#F1F5F9] px-3 py-2.5 text-left font-bold text-[#1E3A5F]"
               >
                 避けるべき代筆・過干渉（NG）
@@ -307,20 +314,26 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
         </span>
       </div>
       <div class="overflow-x-auto">
-        <table class="w-full border-collapse text-[14px]">
+        <table class="w-full min-w-[480px] border-collapse text-[14px]">
+          <caption class="sr-only"
+            >日常のタイミング別 低負荷な国語力・感想力トレーニング一覧</caption
+          >
           <thead>
             <tr>
               <th
+                scope="col"
                 class="w-[22%] border border-[#E5E7EB] bg-[#F1F5F9] px-3 py-2.5 text-left font-bold text-[#1E3A5F]"
               >
                 タイミング
               </th>
               <th
+                scope="col"
                 class="w-[30%] border border-[#E5E7EB] bg-[#F1F5F9] px-3 py-2.5 text-left font-bold text-[#1E3A5F]"
               >
                 トレーニング方法
               </th>
               <th
+                scope="col"
                 class="border border-[#E5E7EB] bg-[#F1F5F9] px-3 py-2.5 text-left font-bold text-[#1E3A5F]"
               >
                 具体的なやり方と効果

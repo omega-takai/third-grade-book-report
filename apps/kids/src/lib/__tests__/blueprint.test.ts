@@ -1,0 +1,37 @@
+import { describe, expect, it } from 'vitest';
+import { createDefaultKidsState } from '@bookreport/shared';
+import { buildKidsBlueprint, formatKidsBlueprintText } from '../blueprint.ts';
+
+describe('子ども向け設計図生成（表示・コピー共通モデル）', () => {
+  it('800字モードでは1〜2行まで・2まい中表現で生成される', () => {
+    const state = {
+      ...createDefaultKidsState(),
+      targetLength: 800 as const,
+      bookTitle: 'テストの本',
+      pickedWords: ['ほっとした', 'くやしい'],
+      box2: 'かけっこで負けた経験',
+    };
+    const model = buildKidsBlueprint(state);
+    expect(model.sheetsLabel).toBe('800字（げんこう用紙 2まい）');
+    expect(model.sections[0].heading).toContain('1〜2行まで');
+    expect(model.sections[0].heading).toContain('2まい中');
+    expect(model.sections[2].heading).toContain('250字くらい');
+    expect(model.feelingHint).toContain('「ほっとした」「くやしい」');
+
+    const text = formatKidsBlueprintText(state);
+    expect(text).toContain('800字（げんこう用紙 2まい）');
+    expect(text).toContain('1〜2行まで');
+    expect(text).toContain('250字くらい');
+    expect(text).toContain('「ほっとした」「くやしい」');
+  });
+
+  it('1,200字モードでは3行まで・400字くらいで生成される', () => {
+    const text = formatKidsBlueprintText({
+      ...createDefaultKidsState(),
+      targetLength: 1200,
+    });
+    expect(text).toContain('1,200字（げんこう用紙 3まい）');
+    expect(text).toContain('3行まで');
+    expect(text).toContain('400字くらい');
+  });
+});

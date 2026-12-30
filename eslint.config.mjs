@@ -88,6 +88,22 @@ export default [
       ],
     },
   },
+  {
+    files: ['packages/shared/**/*.{ts,js,mjs}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@bookreport/kids*', '@bookreport/parents*', '**/apps/**', '../../../**'],
+              message: 'packages/shared から apps/* への逆参照は禁止です。',
+            },
+          ],
+        },
+      ],
+    },
+  },
   eslintConfigPrettier,
   ...eslintPluginSvelte.configs['flat/prettier'],
 ];

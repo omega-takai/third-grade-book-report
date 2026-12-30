@@ -7,7 +7,7 @@ const PARENTS_PORT = 44322;
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
-  retries: 0,
+  retries: process.env.CI ? 2 : 1,
   reporter: 'list',
   use: {
     trace: 'on-first-retry',
@@ -16,6 +16,15 @@ export default defineConfig({
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'mobile-chrome',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 375, height: 812 },
+        hasTouch: true,
+        isMobile: true,
+      },
     },
   ],
   webServer: [

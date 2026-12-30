@@ -26,6 +26,12 @@
     scrollbar-gutter: stable;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
   body {
     margin: 0;
     font-family: var(--font-parents);
@@ -34,6 +40,7 @@
     line-height: 1.75;
     font-size: 16px;
     overflow-wrap: anywhere;
+    line-break: strict;
   }
 
   section[id] {
@@ -56,18 +63,48 @@
     outline: 3px solid #2563eb;
     outline-offset: 2px;
   }
+
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.5);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
 }
 
-.parents-header {
-  background: linear-gradient(135deg, #1e3a5f 0%, #2b5282 100%);
-  color: #ffffff;
-}
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: 0.5rem;
+    top: 0.5rem;
+    z-index: 60;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    background: var(--color-parents-navy);
+    color: #ffffff;
+    font-weight: 700;
+    text-decoration: none;
+    transform: translateY(-200%);
+  }
 
-.parents-section {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 14px;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  .skip-link:focus-visible {
+    transform: translateY(0);
+  }
+
+  .parents-header {
+    background: linear-gradient(135deg, var(--color-parents-navy) 0%, #2b5282 100%);
+    color: #ffffff;
+  }
+
+  .parents-section {
+    background: var(--color-parents-surface);
+    border: 1px solid var(--color-parents-border);
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
 }
 
 @media print {
@@ -78,10 +115,30 @@
 
   body {
     background: #ffffff;
-    font-size: 12pt;
+    color: #111827;
+    font-size: 11.5pt;
   }
 
-  .parents-section,
+  .parents-header {
+    background: #ffffff !important;
+    color: #111827 !important;
+    border-bottom: 2px solid #1e3a5f;
+    padding-top: 0.5rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .parents-header h1,
+  .parents-header p,
+  .parents-header span {
+    color: #111827 !important;
+    background: transparent !important;
+  }
+
+  .parents-section {
+    box-shadow: none;
+    border-color: #cbd5e1;
+  }
+
   .print-keep {
     break-inside: avoid;
     box-shadow: none;

@@ -47,5 +47,5 @@ description = "保護者向けサイトの開発サーバーを起動する"
 run = "pnpm dev:parents"
 
 [tasks.verify]
-description = "Step 0〜2の品質ゲート一式を実行する"
+description = "ローカル品質ゲート一式（lock検証・audit・lint・check・test・build・E2E）を実行する"
 run = "pnpm install --frozen-lockfile && pnpm audit --audit-level=high && pnpm lint && pnpm check && pnpm test && pnpm build && pnpm test:e2e"

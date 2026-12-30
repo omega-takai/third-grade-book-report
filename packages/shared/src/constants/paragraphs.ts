@@ -1,5 +1,13 @@
 import type { ParagraphAllocation, TargetLength } from '../types/domain.ts';
 
+/** 4段落構成の固定長タプル型 */
+export type ParagraphAllocationsTuple = readonly [
+  ParagraphAllocation,
+  ParagraphAllocation,
+  ParagraphAllocation,
+  ParagraphAllocation,
+];
+
 /** 子ども向けサイトのデフォルト字数モード */
 export const DEFAULT_KIDS_TARGET_LENGTH: TargetLength = 800;
 
@@ -20,9 +28,9 @@ export const PARAGRAPH_ALLOCATIONS = {
     { number: 3, chars: 250, ratioLabel: '約31%', isMain: true },
     { number: 4, chars: 200, ratioLabel: '25%', isMain: false },
   ],
-} as const satisfies Record<TargetLength, readonly ParagraphAllocation[]>;
+} as const satisfies Record<TargetLength, ParagraphAllocationsTuple>;
 
 /** 指定した字数モードの4段落配分を返す */
-export function getParagraphAllocations(length: TargetLength): readonly ParagraphAllocation[] {
+export function getParagraphAllocations(length: TargetLength): ParagraphAllocationsTuple {
   return PARAGRAPH_ALLOCATIONS[length];
 }

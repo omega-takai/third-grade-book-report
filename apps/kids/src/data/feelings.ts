@@ -14,8 +14,8 @@ export interface FeelingCategory {
   readonly words: readonly FeelingWord[];
 }
 
-/** きもちことば ずかん（6カテゴリ） */
-export const FEELING_CATEGORIES: readonly FeelingCategory[] = [
+/** きもちことば ずかん（6カテゴリ・非空タプル） */
+export const FEELING_CATEGORIES: readonly [FeelingCategory, ...FeelingCategory[]] = [
   {
     id: 'happy',
     label: '😊 うれしい',

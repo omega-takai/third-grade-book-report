@@ -7,11 +7,11 @@
 
   const challengeText = $derived.by(() => {
     if (currentIndex === null) {
-      return 'ボタンを おして お題を だそう！';
+      return 'ボタンを おして おだい（お題）を だそう！';
     }
     const item = WORD_CHALLENGES[currentIndex];
     if (!item) {
-      return 'ボタンを おして お題を だそう！';
+      return 'ボタンを おして おだい（お題）を だそう！';
     }
     return `お題：「${item.prompt}」について、「たのしかった」を つかわずに 30びょう 話してみよう！`;
   });
@@ -40,6 +40,8 @@
     onclick={handleNextChallenge}
     class="kids-cta min-h-[44px] min-w-[44px] cursor-pointer rounded-full border-2 border-[#C2410C] px-5 py-2.5 text-[15px] font-bold transition-transform hover:-translate-y-0.5"
   >
-    🎲 お題を だす
+    <span aria-hidden="true">🎲</span> お<ruby
+      >題<rp>(</rp><rt aria-hidden="true">だい</rt><rp>)</rp></ruby
+    >を だす
   </button>
 </div>

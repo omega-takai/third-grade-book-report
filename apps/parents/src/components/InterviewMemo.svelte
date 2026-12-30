@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { copyTextToClipboard, formatParentInterviewText } from '@bookreport/shared';
+  import { tick } from 'svelte';
+  import { copyTextToClipboard } from '@bookreport/shared';
+  import { formatParentInterviewText } from '../lib/interview-text';
   import {
     clearInterviewFields,
     flushParentsState,
@@ -7,17 +9,28 @@
     parentsStore,
     updateInterviewField,
   } from '../lib/parents-state.svelte';
+  import ClearConfirmDialog from './ClearConfirmDialog.svelte';
 
   let copyMessage = $state('');
   let fallbackText = $state('');
   let showClearModal = $state(false);
-  let fallbackTextareaEl: HTMLTextAreaElement | null = $state(null);
-  let cancelModalBtn: HTMLButtonElement | null = $state(null);
-  let clearTriggerBtn: HTMLButtonElement | null = $state(null);
+  let fallbackTextareaEl: HTMLTextAreaElement | undefined;
 
   $effect(() => {
     hydrateParentsState();
   });
+
+  function clearCopyFeedback(): void {
+    if (copyMessage || fallbackText) {
+      copyMessage = '';
+      fallbackText = '';
+    }
+  }
+
+  function handleFieldInput(field: 'iv1' | 'iv2' | 'iv3' | 'iv4', value: string): void {
+    updateInterviewField(field, value);
+    clearCopyFeedback();
+  }
 
   async function handleCopy(): Promise<void> {
     flushParentsState();
@@ -29,46 +42,36 @@
     } else {
       copyMessage = '自動コピーに失敗しました。下のテキストエリアから手動でコピーしてください。';
       fallbackText = text;
-      requestAnimationFrame(() => {
-        fallbackTextareaEl?.focus();
-        fallbackTextareaEl?.select();
-      });
+      await tick();
+      fallbackTextareaEl?.focus();
+      fallbackTextareaEl?.select();
     }
   }
 
-  function openClearModal(): void {
-    showClearModal = true;
-    requestAnimationFrame(() => {
-      cancelModalBtn?.focus();
-    });
-  }
-
-  function closeClearModal(): void {
-    showClearModal = false;
-    requestAnimationFrame(() => {
-      clearTriggerBtn?.focus();
-    });
+  function selectAllFallback(): void {
+    fallbackTextareaEl?.focus();
+    fallbackTextareaEl?.select();
   }
 
   function confirmClear(): void {
     clearInterviewFields();
-    copyMessage = '';
-    fallbackText = '';
-    showClearModal = false;
-    requestAnimationFrame(() => {
-      clearTriggerBtn?.focus();
-    });
-  }
-
-  function handleModalKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      closeClearModal();
-    }
+    clearCopyFeedback();
   }
 </script>
 
 <div class="min-w-0">
+  {#if parentsStore.storageWarning}
+    <div
+      role="status"
+      aria-live="polite"
+      data-testid="interview-storage-warning"
+      class="no-print mb-4 rounded-xl border-2 border-[#D97706] bg-[#FFFBEB] px-4 py-3 text-[14px] font-bold text-[#1F2937]"
+    >
+      <span aria-hidden="true">⚠️</span>
+      このブラウザでは自動保存が利用できない状態です。インタビューメモはコピーして保管してください。
+    </div>
+  {/if}
+
   <p class="mt-0 mb-3.5 text-[15px] text-[#374151]">
     スマホやPCを開いたまま子どもに質問し、<strong>要約せず子どもの話し言葉そのまま</strong
     >をメモできます。詰まったら、まず親が「ママ（パパ）はここが好きだったな」と先に感想を話して見せてください。
@@ -82,10 +85,11 @@
       <textarea
         id="iv1"
         rows={2}
+        maxlength={1000}
         value={parentsStore.data.iv1}
-        oninput={(e) => updateInterviewField('iv1', e.currentTarget.value)}
+        oninput={(e) => handleFieldInput('iv1', e.currentTarget.value)}
         placeholder="子どもの言葉をそのままメモ（例：転校した日にひとりで給食を食べてるところ）"
-        class="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2.5 text-base leading-relaxed text-[#1F2937]"
+        class="w-full rounded-xl border border-[#64748B] bg-white px-3 py-2.5 text-base leading-relaxed text-[#1F2937]"
       ></textarea>
     </div>
 
@@ -96,10 +100,11 @@
       <textarea
         id="iv2"
         rows={2}
+        maxlength={1000}
         value={parentsStore.data.iv2}
-        oninput={(e) => updateInterviewField('iv2', e.currentTarget.value)}
+        oninput={(e) => handleFieldInput('iv2', e.currentTarget.value)}
         placeholder="子どもの言葉をそのままメモ（例：なんか胸がぎゅーってなって、かわいそうだけど自分もわかる感じ）"
-        class="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2.5 text-base leading-relaxed text-[#1F2937]"
+        class="w-full rounded-xl border border-[#64748B] bg-white px-3 py-2.5 text-base leading-relaxed text-[#1F2937]"
       ></textarea>
     </div>
 
@@ -110,10 +115,11 @@
       <textarea
         id="iv3"
         rows={3}
+        maxlength={1000}
         value={parentsStore.data.iv3}
-        oninput={(e) => updateInterviewField('iv3', e.currentTarget.value)}
+        oninput={(e) => handleFieldInput('iv3', e.currentTarget.value)}
         placeholder="子どもの言葉をそのままメモ（例：2年生の4月に仲いい子と別クラスになって、だれにも話しかけられなかった）"
-        class="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2.5 text-base leading-relaxed text-[#1F2937]"
+        class="w-full rounded-xl border border-[#64748B] bg-white px-3 py-2.5 text-base leading-relaxed text-[#1F2937]"
       ></textarea>
     </div>
 
@@ -124,10 +130,11 @@
       <textarea
         id="iv4"
         rows={2}
+        maxlength={1000}
         value={parentsStore.data.iv4}
-        oninput={(e) => updateInterviewField('iv4', e.currentTarget.value)}
+        oninput={(e) => handleFieldInput('iv4', e.currentTarget.value)}
         placeholder="子どもの言葉をそのままメモ（例：主人公は自分から話しかけたのがすごい。今度クラスでひとりぼっちの子がいたら声をかけたい）"
-        class="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2.5 text-base leading-relaxed text-[#1F2937]"
+        class="w-full rounded-xl border border-[#64748B] bg-white px-3 py-2.5 text-base leading-relaxed text-[#1F2937]"
       ></textarea>
     </div>
   </div>
@@ -139,14 +146,15 @@
       onclick={handleCopy}
       class="min-h-[44px] min-w-[44px] cursor-pointer rounded-xl bg-[#2563EB] px-5 py-2.5 text-[14.5px] font-bold text-white hover:bg-[#1D4ED8]"
     >
-      📋 メモをまとめてコピー
+      <span aria-hidden="true">📋</span> メモをまとめてコピー
     </button>
     <button
-      bind:this={clearTriggerBtn}
       type="button"
       data-testid="parents-clear-btn"
-      onclick={openClearModal}
-      class="min-h-[44px] min-w-[44px] cursor-pointer rounded-xl bg-[#E2E8F0] px-5 py-2.5 text-[14.5px] font-bold text-[#1F2937] hover:bg-[#CBD5E1]"
+      onclick={() => {
+        showClearModal = true;
+      }}
+      class="min-h-[44px] min-w-[44px] cursor-pointer rounded-xl border border-[#64748B] bg-[#E2E8F0] px-5 py-2.5 text-[14.5px] font-bold text-[#1F2937] hover:bg-[#CBD5E1]"
     >
       メモをクリア
     </button>
@@ -157,7 +165,7 @@
       role="status"
       aria-live="polite"
       data-testid="parents-copy-status"
-      class="mt-3 mb-0 text-[14px] font-bold text-[#0F766E]"
+      class="no-print mt-3 mb-0 text-[14px] font-bold text-[#0F766E]"
     >
       {copyMessage}
     </p>
@@ -166,65 +174,48 @@
   {#if fallbackText}
     <div
       data-testid="parents-copy-fallback"
-      class="mt-3 rounded-xl border-2 border-[#D97706] bg-[#FFFBEB] p-3"
+      class="no-print mt-3 rounded-xl border-2 border-[#D97706] bg-[#FFFBEB] p-3"
     >
-      <label for="parentsFallbackCopy" class="mb-1.5 block text-[13.5px] font-bold text-[#1F2937]">
-        以下を全選択・コピー（長押し／Ctrl+C／Cmd+C）してご利用ください：
-      </label>
+      <div class="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+        <label for="parentsFallbackCopy" class="text-[13.5px] font-bold text-[#1F2937]">
+          以下を全選択・コピー（長押し／Ctrl+C／Cmd+C）してご利用ください：
+        </label>
+        <button
+          type="button"
+          onclick={selectAllFallback}
+          class="min-h-[44px] min-w-[44px] cursor-pointer rounded-lg border border-[#B45309] bg-white px-3 py-1 text-[13px] font-bold text-[#1F2937] hover:bg-[#FEF3C7]"
+        >
+          すべて選択
+        </button>
+      </div>
       <textarea
         bind:this={fallbackTextareaEl}
         id="parentsFallbackCopy"
         readonly
         rows={6}
         value={fallbackText}
-        class="w-full rounded-lg border border-[#D97706] bg-white p-2.5 text-base text-[#1F2937]"
+        class="w-full rounded-lg border border-[#64748B] bg-white p-2.5 text-base text-[#1F2937]"
       ></textarea>
     </div>
   {/if}
 
-  <p class="mt-3 mb-0 text-[13px] text-[#4B5563]">
+  <p
+    class="mt-3 mb-0 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-3.5 py-2.5 text-[13.5px] text-[#1F2937]"
+  >
+    <strong>次のステップのコツ：</strong>
+    コピーしたメモを子どもと一緒に見ながら、「3つの箱（場面・自分の経験・これからの行動）」へ分けて書き出してみましょう。
+  </p>
+
+  <p class="no-print mt-2.5 mb-0 text-[13px] text-[#4B5563]">
     ※ ブラウザの仕様（Safari
     ITP等）により一定期間で自動保存が消去される場合があります。大切なメモは「メモをまとめてコピー」で控えておくと安心です。
   </p>
 
-  <!-- カスタム2段階確認モーダル -->
-  {#if showClearModal}
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="parents-clear-modal-title"
-      tabindex="-1"
-      data-testid="parents-clear-modal"
-      onkeydown={handleModalKeydown}
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-    >
-      <div class="w-full max-w-md rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-xl">
-        <h3 id="parents-clear-modal-title" class="m-0 mb-2 text-[18px] font-bold text-[#1E3A5F]">
-          インタビューメモをすべて消去しますか？
-        </h3>
-        <p class="m-0 mb-5 text-[14.5px] text-[#4B5563]">
-          Q1〜Q4に入力した内容がすべて削除されます。この操作は元に戻せません。
-        </p>
-        <div class="flex flex-wrap justify-end gap-3">
-          <button
-            bind:this={cancelModalBtn}
-            type="button"
-            data-testid="parents-clear-cancel"
-            onclick={closeClearModal}
-            class="min-h-[44px] min-w-[44px] cursor-pointer rounded-xl bg-[#E2E8F0] px-5 py-2.5 text-[14.5px] font-bold text-[#1F2937] hover:bg-[#CBD5E1]"
-          >
-            キャンセル
-          </button>
-          <button
-            type="button"
-            data-testid="parents-clear-confirm"
-            onclick={confirmClear}
-            class="min-h-[44px] min-w-[44px] cursor-pointer rounded-xl bg-[#BE123C] px-5 py-2.5 text-[14.5px] font-bold text-white hover:bg-[#9F1239]"
-          >
-            すべて消去する
-          </button>
-        </div>
-      </div>
-    </div>
-  {/if}
+  <ClearConfirmDialog
+    open={showClearModal}
+    onConfirm={confirmClear}
+    onClose={() => {
+      showClearModal = false;
+    }}
+  />
 </div>

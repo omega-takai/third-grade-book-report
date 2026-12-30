@@ -19,12 +19,12 @@
     if (completedCount < STEP_COUNT) {
       return `${completedCount} / ${STEP_COUNT} くりあ！ すごいぞ、そのちょうし！`;
     }
-    return `🎉 ${STEP_COUNT} / ${STEP_COUNT} ぜんぶ くりあ！ かんそうぶん マスターだ！`;
+    return `${STEP_COUNT} / ${STEP_COUNT} ぜんぶ くりあ！ かんそうぶん マスターだ！`;
   });
 
   function fusenClass(color: FusenTag['color']): string {
     if (color === 'yellow') {
-      return 'bg-[#FEF08A] text-[#1F2937] border border-[#EAB308]';
+      return 'bg-[#FEF08A] text-[#1F2937] border border-[#CA8A04]';
     }
     if (color === 'blue') {
       return 'bg-[#BAE6FD] text-[#1F2937] border border-[#0284C7]';
@@ -41,8 +41,8 @@
       data-testid="storage-warning"
       class="mb-4 rounded-2xl border-2 border-[#D97706] bg-[#FEF3C7] px-4 py-3 text-sm font-bold text-[#1F2937]"
     >
-      ⚠️ このブラウザでは 自動ほぞんが できない じょうたいだよ。つくった メモや 設計図は コピーして
-      のこしてね！
+      <span aria-hidden="true">⚠️</span> このブラウザでは 自動ほぞんが できない じょうたいだよ。つくった
+      メモや 設計図は コピーして のこしてね！
     </div>
   {/if}
 
@@ -60,7 +60,7 @@
   >
     <div
       data-testid="progress-bar"
-      class={`h-full rounded-full bg-gradient-to-r from-[#34D399] to-[#38BDF8] transition-[width] duration-300 ease-out ${progressWidthClass}`}
+      class={`h-full rounded-full bg-linear-to-r from-[#34D399] to-[#38BDF8] transition-[width] duration-300 ease-out ${progressWidthClass}`}
     ></div>
   </div>
 
@@ -69,29 +69,38 @@
     aria-live="polite"
     class="mb-4 text-[15px] font-bold text-[#0369A1]"
   >
+    {#if completedCount === STEP_COUNT}
+      <span aria-hidden="true">🎉</span>
+    {/if}
     {progressMessage}
   </p>
 
   <div class="flex flex-col gap-3">
     {#each KIDS_STEPS as step (step.id)}
       {@const done = kidsStore.data.steps[step.id]}
-      <label
-        class={`flex min-w-0 cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-colors ${
-          done ? 'border-[#10B981] bg-[#ECFDF5]' : 'border-[#CBD5E1] bg-[#F8FAFC]'
+      {@const inputId = `kids-step-input-${step.id}`}
+      {@const descId = `kids-step-desc-${step.id}`}
+      <div
+        class={`flex min-w-0 items-start gap-3 rounded-2xl border-2 p-4 transition-colors ${
+          done ? 'border-[#059669] bg-[#ECFDF5]' : 'border-[#64748B] bg-[#F8FAFC]'
         }`}
       >
         <span class="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center">
           <input
+            id={inputId}
             type="checkbox"
             checked={done}
+            aria-describedby={descId}
             data-testid={`kids-step-${step.id}`}
             onchange={(e) => setKidsStep(step.id, e.currentTarget.checked)}
             class="h-6 w-6 cursor-pointer accent-[#059669]"
           />
         </span>
         <div class="min-w-0 flex-1">
-          <h3 class="m-0 mb-1 text-[17px] font-bold text-[#1F2937]">{step.title}</h3>
-          <p class="m-0 text-[15px] leading-relaxed text-[#374151]">{step.body}</p>
+          <h3 class="m-0 mb-1 text-[17px] font-bold text-[#1F2937]">
+            <label for={inputId} class="cursor-pointer">{step.title}</label>
+          </h3>
+          <p id={descId} class="m-0 text-[15px] leading-relaxed text-[#374151]">{step.body}</p>
           {#if step.fusenTags && step.fusenTags.length > 0}
             <div class="mt-2.5 flex flex-wrap gap-2">
               {#each step.fusenTags as tag (tag.label)}
@@ -104,7 +113,7 @@
             </div>
           {/if}
         </div>
-      </label>
+      </div>
     {/each}
   </div>
 </div>

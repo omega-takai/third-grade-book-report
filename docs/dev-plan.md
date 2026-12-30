@@ -1,7 +1,7 @@
 # 小学3年生の読書感想文ガイド（子ども向け・保護者向け）開発計画書
 
 - **作成日**: 2026年12月30日
-- **対象リポジトリ**: `omega-takai/third-grade-book-report`（新規構築・コード未実装）
+- **対象リポジトリ**: `omega-takai/third-grade-book-report`（実装済み・本番公開済み）
 - **参照資料（実ファイル確認済み）**:
   - `3.md`（小学3年生の読書感想文 上達法レポート）
   - `gemini-code-1798622546853.html`（子ども向けHTMLプロトタイプ／約31KB）
@@ -60,7 +60,7 @@
 
 | カテゴリ                   | 採用技術                                        | バージョン方針・根拠と注意点                                                                                                                                                                                                                                                                                              |
 | :------------------------- | :---------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| フレームワーク             | **Astro（SSG）**                                | **v6系**（2026年3月リリース、Vite 7採用、Node 22.12+必須、組み込み `security.csp` 対応。[Astro v6アップグレードガイド](https://docs.astro.build/ja/guides/upgrade-to/v6/)）。                                                                                                                                             |
+| フレームワーク             | **Astro（SSG）**                                | **v7系**（`astro: ^7.5.0`、組み込み `security.csp` 対応）。                                                                                                                                                                                                                                                               |
 | インタラクティブUI         | **Svelte 5** + `@astrojs/svelte`                | Svelte **v5.63.x** / `@astrojs/svelte` **v9.1.7+**（CVE-2026-126362修正済み。[svelte releases](https://github.com/sveltejs/svelte/releases), [OX Radar](https://www.ox.security/ox-radar/npm/astrojs-svelte/)）。                                                                                                         |
 | スタイリング               | **Tailwind CSS v4** + `@tailwindcss/vite`       | **v4.3.x**。旧 `@astrojs/tailwind` は使用せず Vite プラグインとして登録し、`@import "tailwindcss";` で読み込む。                                                                                                                                                                                                          |
 | 型チェック                 | **TypeScript 6.0系固定**                        | **重要**: Goネイティブ版の TypeScript 7.x（7.1.x）は `svelte-check` 等と非互換のため **意図的に `~6.0` 系へ固定**する（[sveltejs/language-tools#3063](https://github.com/sveltejs/language-tools/issues/3063)）。                                                                                                         |
@@ -116,7 +116,7 @@ third-grade-book-report/
 
 ### 2ドメイン独立デプロイ構成（確定）
 
-- **ホスティング＆CI/CD**: **Cloudflare Workers Static Assets + GitHub Actions**。Cloudflare公式が新規静的サイトに Workers を推奨しており（[Cloudflare Pages Framework guides](https://developers.cloudflare.com/pages/framework-guides/)）、静的アセットへのリクエストは**無料・無制限**（[Static Assets Billing](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/)）。GitHub Actions で `audit` / Lint / 型チェック / Vitest / Playwright の品質ゲートと、2サイト並列ビルド・Wrangler Direct Deploy を一元化する。
+- **ホスティング＆CI/CD**: **Cloudflare Workers Static Assets + GitHub Actions**。Cloudflare公式が新規静的サイトに Workers を推奨しており（[Cloudflare Pages Framework guides](https://developers.cloudflare.com/pages/framework-guides/)）、静的アセットへのリクエストは**無料・無制限**（[Static Assets Billing](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/)）。GitHub Actions は `ci.yml`（5並列ジョブ、E2E除外）とアプリ別デプロイ `deploy-kids.yml` / `deploy-parents.yml`（差分判定＋`environment: production`＋SHAピン留め）の3ワークフロー＋Composite Actions（`setup` / `deploy-worker`）で構成する。
 - **設定方針**:
   - `apps/kids/wrangler.jsonc` と `apps/parents/wrangler.jsonc` にそれぞれ `assets.directory: "./dist"` を定義（Worker JSスクリプト不要）。
   - 初期公開は **仮の `*.workers.dev` サブドメイン** で2つの独立した Workers プロジェクトとしてデプロイし、独自ドメイン・DNSは後から追加する。
@@ -217,14 +217,16 @@ export interface ParentStoredState {
 | :----- | :--------------------------------------------------------------- | :------------ | :--------------- | :------------------------------------------------------------------------- |
 | 子ども | ヘッダー／ピルナビ／3つのひみつ／3行日記例                       | Astro静的     | なし             | セマンティックHTML＋`<ruby>`                                               |
 | 子ども | 5ステップぼうけんマップ                                          | Svelte Island | `client:load`    | 進捗チェック5件、進捗率`$derived`、応援文変化                              |
-| 子ども | きもちことばずかん                                               | Svelte Island | `client:visible` | 6タブ切替、語彙追加・削除（共有state更新）                                 |
-| 子ども | 3つの箱メモメーカー＆設計図                                      | Svelte Island | `client:visible` | 5入力欄、800/1200字切替、共有`pickedWords`反映、設計図生成・コピー・クリア |
-| 子ども | たのしかった禁止チャレンジ                                       | Svelte Island | `client:visible` | ランダムお題抽選（直前ID記憶で連続回避）                                   |
+| 子ども | きもちことばずかん                                               | Svelte Island | `client:load`    | 6タブ切替、語彙追加・削除（共有state更新）                                 |
+| 子ども | 3つの箱メモメーカー＆設計図                                      | Svelte Island | `client:load`    | 5入力欄、800/1200字切替、共有`pickedWords`反映、設計図生成・コピー・クリア |
+| 子ども | たのしかった禁止チャレンジ                                       | Svelte Island | `client:load`    | ランダムお題抽選（直前ID記憶で連続回避）                                   |
 | 保護者 | ヘッダー／スティッキーナビ／つまずき理由／境界線表／普段のトレ表 | Astro静的     | なし             | 比較バー・静的表・コールアウト                                             |
 | 保護者 | 5ステップ伴走チェック                                            | Svelte Island | `client:load`    | チェック5件＋自動保存                                                      |
-| 保護者 | 4段落構成配分ガイド                                              | Svelte Island | `client:idle`    | 1,200字／800字タブ切替                                                     |
-| 保護者 | 開いた質問＆OK/NG声かけ集                                        | Svelte Island | `client:visible` | 5ボタン場面フィルター（`$derived`で絞り込み）                              |
-| 保護者 | 親子インタビュー・メモ帳                                         | Svelte Island | `client:visible` | Q1〜Q4自動保存、構造化コピー＋フォールバック、クリア                       |
+| 保護者 | 4段落構成配分ガイド                                              | Svelte Island | `client:load`    | 1,200字／800字タブ切替                                                     |
+| 保護者 | 開いた質問＆OK/NG声かけ集                                        | Svelte Island | `client:load`    | 5ボタン場面フィルター（`$derived`で絞り込み）                              |
+| 保護者 | 親子インタビュー・メモ帳                                         | Svelte Island | `client:load`    | Q1〜Q4自動保存、構造化コピー＋フォールバック、クリア                       |
+
+> ※ 全8 Island が軽量（非圧縮 JS 計 68〜77KB）であり、アンカーリンク直飛び時の操作即応性を優先して `client:load` を正式方針とする。
 
 ### 子ども向け Island 間の状態共有（Svelte 5 Runes）
 
@@ -254,7 +256,7 @@ export interface ParentStoredState {
 1. **iOS Safari 入力ズーム＆ソフトキーボード対策**: 全 `input` / `textarea` のフォントサイズを **`16px` 以上**（子ども向けは 16px〜18px）に固定。画面下部の `position: fixed` バーは配置せず通常フローとする。日本語IME変換中の誤発火を防ぐため、Enter系ハンドラを使う場合は `event.isComposing || event.keyCode === 229` で二重ガードする。
 2. **`localStorage` 無効・容量超過・破損JSON**: 起動時の読み書きテストに失敗または `QuotaExceededError` 発生時は **インメモリ保持へ自動退避** し、画面上部に非破壊バナー（「このブラウザでは自動保存できない状態です。メモはコピーして残してね」）を表示。破損JSONは `try/catch`＋スキーマ検証で既定値へ安全リセット。Safari ITP の7日間自動削除リスクに備え、コピー利用を促す案内を併記。
 3. **クリップボードAPI失敗フォールバック**: `navigator.clipboard.writeText()` はクリックハンドラ内で非同期処理を挟まず即座に呼び出す。非HTTPS環境や権限拒否で失敗した場合は、**全選択状態の読み取り専用テキストエリアを含むフォールバック領域**を表示し「長押し／Ctrl+Cでコピー」へ誘導する。
-4. **誤操作・連打・長文対策**: お題抽選や追加ボタンに300msスロットルを設定。長文・連続英数字の横はみ出しを `min-w-0` + `overflow-wrap: anywhere` で防止。文字数処理が必要な場合は `Array.from()` / `Intl.Segmenter` を使用。**「ぜんぶけす／メモをクリア」は `window.confirm()` を廃止し、カスタム2段階確認モーダル（「ほんとうにけす？」等、アクセシブルなフォーカストラップ＋Esc閉じ対応）**で誤消去事故を防ぐ。
+4. **誤操作・連打・長文対策**: お題抽選や追加ボタンに300msスロットルを設定。長文・連続英数字の横はみ出しを `min-w-0` + `overflow-wrap: anywhere` で防止。文字数処理が必要な場合は `Array.from()` / `Intl.Segmenter` を使用。**「ぜんぶけす／メモをクリア」は `window.confirm()` を廃止し、ネイティブ `<dialog>`（`showModal()`）による2段階確認モーダル**（子ども版は `pickedWords` を残す旨を明記）で誤消去事故を防ぐ。
 
 ---
 
@@ -285,14 +287,14 @@ export interface ParentStoredState {
 4. **Step 3: 保護者向けサイト（`apps/parents`）移植・拡張**
    - テーマCSS（`@media print` 含む）、静的セクション、4つの Svelte 5 Islands、構造化コピー＋フォールバック、Undoクリアを実装。
 5. **Step 4: SEO/OGP・セキュリティヘッダー・品質検証**
-   - `canonical`、`og:*`（1200×630 PNG）、`favicon`、JSON-LD、`robots.txt`、`@astrojs/sitemap`、`public/_headers`、相互リンク（`PUBLIC_PARTNER_SITE_URL`）を整備。
+   - `canonical`、`og:*`（1200×630 PNG）、`favicon` / PNGアイコン、`JSON-LD`、`robots.txt`（`Sitemap:` 付き）、`@astrojs/sitemap`、`public/_headers`（HSTS・`frame-ancestors 'none'` 含む）を整備（2サイト完全独立・相互リンクなし）。
 6. **Step 5: 実環境（2ドメイン）デプロイ＆実機通し確認**
    - Cloudflare Workers Static Assets へ2プロジェクト登録・Build watch paths 設定・プレビュー確認→本番デプロイ。
 
 ### テスト戦略
 
 - **単体テスト（Vitest）**: `packages/shared` の全純粋関数（4段落配分データ整合性、`localStorage` 正常/破損/旧形式/例外時退避、テキスト整形・連打/連続お題回避ロジック）。
-- **スモークE2Eテスト（Playwright：各サイト2〜3本）**:
+- **スモークE2Eテスト（Playwright：ローカル実行専用・CI除外）**:
   - 子ども向け：ステップチェック→進捗バー変化→リロード永続化→きもち単語選択→3つの箱入力→800/1,200字切替→設計図生成＆きもち反映確認→コピー＆クリア（Undo）。
   - 保護者向け：ステップチェック永続化→4段落800/1,200字切替→OK/NG場面フィルター切替→インタビューメモ入力・リロード復元・コピー＆クリア。
   - 共通：コンソールエラー0、`securitypolicyviolation` 0、404 0、OGP/`canonical` 出力と本番ドメイン一致。

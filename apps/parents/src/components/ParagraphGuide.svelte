@@ -7,8 +7,8 @@
   import { PARAGRAPH_GUIDE_COPY } from '../data/paragraphs-parents';
 
   let mode = $state<TargetLength>(DEFAULT_PARENTS_TARGET_LENGTH);
-  let btn1200: HTMLButtonElement | null = $state(null);
-  let btn800: HTMLButtonElement | null = $state(null);
+  let btn1200: HTMLButtonElement | undefined;
+  let btn800: HTMLButtonElement | undefined;
 
   const items = $derived.by(() => {
     const allocations = getParagraphAllocations(mode);
@@ -21,7 +21,15 @@
   });
 
   function handleKeydown(event: KeyboardEvent): void {
-    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+    if (event.key === 'Home') {
+      event.preventDefault();
+      mode = 1200;
+      btn1200?.focus();
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      mode = 800;
+      btn800?.focus();
+    } else if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
       event.preventDefault();
       if (mode === 1200) {
         mode = 800;
@@ -35,15 +43,15 @@
 
   function cardStyle(number: 1 | 2 | 3 | 4): string {
     if (number === 2) {
-      return 'border-[#E5E7EB] border-t-4 border-t-[#0EA5E9] bg-[#FAFBFD]';
+      return 'border-[#CBD5E1] border-t-4 border-t-[#0EA5E9] bg-[#FAFBFD]';
     }
     if (number === 3) {
       return 'border-2 border-[#2563EB] border-t-4 border-t-[#2563EB] bg-[#EFF6FF]';
     }
     if (number === 4) {
-      return 'border-[#E5E7EB] border-t-4 border-t-[#10B981] bg-[#FAFBFD]';
+      return 'border-[#CBD5E1] border-t-4 border-t-[#10B981] bg-[#FAFBFD]';
     }
-    return 'border-[#E5E7EB] border-t-4 border-t-[#94A3B8] bg-[#FAFBFD]';
+    return 'border-[#CBD5E1] border-t-4 border-t-[#94A3B8] bg-[#FAFBFD]';
   }
 </script>
 
@@ -57,6 +65,7 @@
       bind:this={btn1200}
       type="button"
       role="tab"
+      id="parents-tab-1200"
       data-testid="parents-mode-1200"
       aria-selected={mode === 1200}
       tabindex={mode === 1200 ? 0 : -1}
@@ -76,6 +85,7 @@
       bind:this={btn800}
       type="button"
       role="tab"
+      id="parents-tab-800"
       data-testid="parents-mode-800"
       aria-selected={mode === 800}
       tabindex={mode === 800 ? 0 : -1}
@@ -94,27 +104,34 @@
   </div>
 
   <div
-    data-testid="parents-para-grid"
-    class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4"
+    role="tabpanel"
+    aria-labelledby={mode === 1200 ? 'parents-tab-1200' : 'parents-tab-800'}
+    tabindex="0"
   >
-    {#each items as item (item.number)}
-      <div class={`print-keep min-w-0 rounded-xl border p-3.5 ${cardStyle(item.number)}`}>
-        <div
-          class="mb-1.5 flex items-center justify-between gap-2 text-[12.5px] font-bold text-[#1E3A5F]"
-        >
-          <span>{item.isMain ? `第${item.number}段落 ★主役` : `第${item.number}段落`}</span>
-          <span>{item.chars}字（{item.ratioLabel}）</span>
+    <div
+      data-testid="parents-para-grid"
+      class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4"
+    >
+      {#each items as item (item.number)}
+        <div class={`print-keep min-w-0 rounded-xl border p-3.5 ${cardStyle(item.number)}`}>
+          <div
+            class="mb-1.5 flex items-center justify-between gap-2 text-[12.5px] font-bold text-[#1E3A5F]"
+          >
+            <span>{item.isMain ? `第${item.number}段落 ★主役` : `第${item.number}段落`}</span>
+            <span>{item.chars}字（{item.ratioLabel}）</span>
+          </div>
+          <h3 class="m-0 mb-1.5 text-[14.5px] font-bold text-[#1F2937]">{item.title}</h3>
+          <p class="m-0 text-[13.5px] leading-relaxed text-[#4B5563]">{item.desc}</p>
         </div>
-        <h4 class="m-0 mb-1.5 text-[14.5px] font-bold text-[#1F2937]">{item.title}</h4>
-        <p class="m-0 text-[13.5px] leading-relaxed text-[#4B5563]">{item.desc}</p>
-      </div>
-    {/each}
+      {/each}
+    </div>
   </div>
 
   <div
-    class="mt-4 rounded-lg border-l-4 border-[#F59E0B] bg-[#FFFBEB] px-4 py-3 text-[14px] text-[#1F2937]"
+    class="print-keep mt-4 rounded-lg border-l-4 border-[#F59E0B] bg-[#FFFBEB] px-4 py-3 text-[14px] text-[#1F2937]"
   >
-    <strong>💡 バランス確認のコツ：</strong
+    <span aria-hidden="true">💡</span>
+    <strong>バランス確認のコツ：</strong
     >清書前の音読時に「本の話」と「自分の話（経験・気持ち）」のどちらが長いか親子で数えてみてください。自分の気持ちや意見が半分以上を占めていれば、あらすじ沼を脱出できています。
   </div>
 </div>

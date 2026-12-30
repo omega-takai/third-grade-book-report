@@ -1,5 +1,5 @@
 name: Deploy Cloudflare Worker
-description: Validate Cloudflare Secrets, install Wrangler v4, and deploy static assets
+description: Validate Cloudflare Secrets and deploy static assets with pinned workspace wrangler
 
 inputs:
   working-directory:
@@ -15,11 +15,6 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Setup Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version-file: '.node-version'
-
     - name: Check Cloudflare Secrets
       shell: bash
       env:
@@ -31,14 +26,10 @@ runs:
           exit 1
         fi
 
-    - name: Install Wrangler CLI
-      shell: bash
-      run: npm install -g wrangler@4
-
     - name: Deploy to Cloudflare Workers
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       env:
         CLOUDFLARE_API_TOKEN: ${{ inputs.cloudflare-api-token }}
         CLOUDFLARE_ACCOUNT_ID: ${{ inputs.cloudflare-account-id }}
-      run: wrangler deploy
+      run: pnpm exec wrangler deploy

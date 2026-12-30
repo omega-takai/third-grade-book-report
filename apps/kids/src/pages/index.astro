@@ -12,14 +12,16 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
 ---
 
 <Layout title={pageTitle} description={pageDescription}>
-  <header class="kids-header px-4 pt-7 pb-9 text-center">
+  <a href="#main-content" class="skip-link no-print">ほんぶんへ すすむ</a>
+
+  <header class="kids-header no-print px-4 pt-7 pb-9 text-center">
     <div
       class="mb-2.5 inline-block rounded-full border border-[#C2410C]/40 bg-white/80 px-3.5 py-1 text-[14px] font-bold text-[#1F2937]"
     >
       小学3年生むけ ガイド
     </div>
     <h1 class="m-0 mb-2.5 text-[clamp(24px,5vw,34px)] font-bold tracking-wide text-[#1F2937]">
-      📚 かんそうぶん たんけんたい！
+      <span aria-hidden="true">📚</span> かんそうぶん たんけんたい！
     </h1>
     <p class="mx-auto my-0 max-w-[620px] text-[15.5px] font-bold text-[#1F2937]">
       「なにを 書けばいいの？」が すぐわかる！<br />
@@ -29,49 +31,49 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
 
   <nav
     aria-label="メニュー"
-    class="mx-auto -mt-5 mb-6 flex max-w-[820px] flex-wrap justify-center gap-2 px-3"
+    class="no-print mx-auto -mt-5 mb-6 flex max-w-[820px] flex-wrap justify-center gap-2 px-3"
   >
     <a
       href="#secrets"
       class="inline-flex min-h-[44px] min-w-[44px] items-center rounded-full border-2 border-[#FB923C] bg-white px-4 py-2 text-[14.5px] font-bold text-[#1F2937] no-underline shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#FFF7ED]"
     >
-      ✨ 3つのひみつ
+      <span aria-hidden="true" class="mr-1">✨</span>3つのひみつ
     </a>
     <a
       href="#steps"
       class="inline-flex min-h-[44px] min-w-[44px] items-center rounded-full border-2 border-[#FB923C] bg-white px-4 py-2 text-[14.5px] font-bold text-[#1F2937] no-underline shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#FFF7ED]"
     >
-      🗺️ 5ステップ
+      <span aria-hidden="true" class="mr-1">🗺️</span>5ステップ
     </a>
     <a
       href="#feelings"
       class="inline-flex min-h-[44px] min-w-[44px] items-center rounded-full border-2 border-[#FB923C] bg-white px-4 py-2 text-[14.5px] font-bold text-[#1F2937] no-underline shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#FFF7ED]"
     >
-      💬 きもちずかん
+      <span aria-hidden="true" class="mr-1">💬</span>きもちずかん
     </a>
     <a
       href="#memo"
       class="inline-flex min-h-[44px] min-w-[44px] items-center rounded-full border-2 border-[#FB923C] bg-white px-4 py-2 text-[14.5px] font-bold text-[#1F2937] no-underline shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#FFF7ED]"
     >
-      📦 3つの はこメモ
+      <span aria-hidden="true" class="mr-1">📦</span>3つの はこメモ
     </a>
     <a
       href="#games"
       class="inline-flex min-h-[44px] min-w-[44px] items-center rounded-full border-2 border-[#FB923C] bg-white px-4 py-2 text-[14.5px] font-bold text-[#1F2937] no-underline shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#FFF7ED]"
     >
-      🎮 ことばあそび
+      <span aria-hidden="true" class="mr-1">🎮</span>ことばあそび
     </a>
   </nav>
 
-  <main class="mx-auto max-w-[860px] px-4 pb-16">
+  <main id="main-content" tabindex="-1" class="mx-auto max-w-[860px] px-4 pb-16">
     <!-- 1. 3つのひみつ -->
-    <section id="secrets" class="kids-card mb-6 p-5 sm:p-6">
+    <section id="secrets" class="kids-card no-print mb-6 p-5 sm:p-6">
       <h2 class="mt-0 mb-3.5 flex items-center gap-2.5 text-[21px] font-bold text-[#9A3412]">
         <span aria-hidden="true" class="text-[26px]">✨</span>
         さいしょに 知っておこう！3つの ひみつ
       </h2>
       <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-        <div class="min-w-0 rounded-2xl border-2 border-dashed border-[#F59E0B] bg-[#FFF9EB] p-4">
+        <div class="min-w-0 rounded-2xl border-2 border-dashed border-[#D97706] bg-[#FFF9EB] p-4">
           <h3 class="mt-0 mb-1.5 text-[16.5px] font-bold text-[#92400E]">
             ① むずかしい ことばは いらない！
           </h3>
@@ -80,30 +82,31 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
             すきだったか」を こまかく 話すだけで、きみだけの すごい かんそうになるよ！
           </p>
         </div>
-        <div class="min-w-0 rounded-2xl border-2 border-dashed border-[#F59E0B] bg-[#FFF9EB] p-4">
+        <div class="min-w-0 rounded-2xl border-2 border-dashed border-[#D97706] bg-[#FFF9EB] p-4">
           <h3 class="mt-0 mb-1.5 text-[16.5px] font-bold text-[#92400E]">
             ② 「おもしろかった！」が スタート
           </h3>
           <p class="m-0 text-[14.5px] text-[#1F2937]">
             「おもしろかった」しか 思いつかなくても しっぱいじゃないよ。心が うごいた さいしょの
-            <ruby>合図<rt aria-hidden="true">あいず</rt></ruby>！そこから 少しずつ 広げていこう。
+            <ruby>合図<rp>(</rp><rt aria-hidden="true">あいず</rt><rp>)</rp></ruby>！そこから
+            少しずつ 広げていこう。
           </p>
         </div>
-        <div class="min-w-0 rounded-2xl border-2 border-dashed border-[#F59E0B] bg-[#FFF9EB] p-4">
+        <div class="min-w-0 rounded-2xl border-2 border-dashed border-[#D97706] bg-[#FFF9EB] p-4">
           <h3 class="mt-0 mb-1.5 text-[16.5px] font-bold text-[#92400E]">
             ③ いい子の まとめは いらない！
           </h3>
           <p class="m-0 text-[14.5px] text-[#1F2937]">
-            「いのちは たいせつです」みたいに <ruby>無理<rt aria-hidden="true">むり</rt></ruby>して
-            いいことを 書かなくて OK！「えっ、なんで？」「じぶんなら こうしないな」も すばらしい
-            かんそうだよ！
+            「いのちは たいせつです」みたいに
+            <ruby>無理<rp>(</rp><rt aria-hidden="true">むり</rt><rp>)</rp></ruby>して いいことを
+            書かなくて OK！「えっ、なんで？」「じぶんなら こうしないな」も すばらしい かんそうだよ！
           </p>
         </div>
       </div>
     </section>
 
     <!-- 2. 5ステップぼうけんマップ -->
-    <section id="steps" class="kids-card mb-6 p-5 sm:p-6">
+    <section id="steps" class="kids-card no-print mb-6 p-5 sm:p-6">
       <h2 class="mt-0 mb-3.5 flex items-center gap-2.5 text-[21px] font-bold text-[#9A3412]">
         <span aria-hidden="true" class="text-[26px]">🗺️</span>
         1日で おわらせない！5ステップ ぼうけんマップ
@@ -112,7 +115,7 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
     </section>
 
     <!-- 3. きもちことば ずかん -->
-    <section id="feelings" class="kids-card mb-6 p-5 sm:p-6">
+    <section id="feelings" class="kids-card no-print mb-6 p-5 sm:p-6">
       <h2 class="mt-0 mb-3.5 flex items-center gap-2.5 text-[21px] font-bold text-[#9A3412]">
         <span aria-hidden="true" class="text-[26px]">💬</span>
         きもちことば ずかん（タップして えらべるよ！）
@@ -122,15 +125,19 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
 
     <!-- 4. 3つの はこメモ メーカー -->
     <section id="memo" class="kids-card mb-6 p-5 sm:p-6">
-      <h2 class="mt-0 mb-3.5 flex items-center gap-2.5 text-[21px] font-bold text-[#9A3412]">
+      <h2
+        class="no-print mt-0 mb-3.5 flex items-center gap-2.5 text-[21px] font-bold text-[#9A3412]"
+      >
         <span aria-hidden="true" class="text-[26px]">📦</span>
-        「3つの はこメモ」メーカー＆<ruby>設計図<rt aria-hidden="true">せっけいず</rt></ruby>
+        「3つの はこメモ」メーカー＆<ruby
+          >設計図<rp>(</rp><rt aria-hidden="true">せっけいず</rt><rp>)</rp></ruby
+        >
       </h2>
       <MemoMaker client:load />
     </section>
 
     <!-- 5. ふだんから できる！ことばあそび -->
-    <section id="games" class="kids-card mb-6 p-5 sm:p-6">
+    <section id="games" class="kids-card no-print mb-6 p-5 sm:p-6">
       <h2 class="mt-0 mb-3.5 flex items-center gap-2.5 text-[21px] font-bold text-[#9A3412]">
         <span aria-hidden="true" class="text-[26px]">🎮</span>
         ふだんから できる！ことばあそび
@@ -138,10 +145,12 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div class="min-w-0 rounded-2xl border-2 border-[#F9A8D4] bg-[#FDF2F8] p-4">
           <h3 class="mt-0 mb-1.5 text-[16.5px] font-bold text-[#1F2937]">
-            🚫「たのしかった」<ruby>禁止<rt aria-hidden="true">きんし</rt></ruby>チャレンジ！
+            <span aria-hidden="true">🚫</span>「たのしかった」<ruby
+              >禁止<rp>(</rp><rt aria-hidden="true">きんし</rt><rp>)</rp></ruby
+            >チャレンジ！
           </h3>
           <p class="mt-0 mb-3 text-[14.5px] text-[#374151]">
-            <ruby>お題<rt aria-hidden="true">だい</rt></ruby
+            お<ruby>題<rp>(</rp><rt aria-hidden="true">だい</rt><rp>)</rp></ruby
             >について、「たのしかった」「おもしろかった」を つかわずに おうちの人に 話してみよう！
           </p>
           <WordGame client:load />
@@ -149,7 +158,9 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
 
         <div class="min-w-0 rounded-2xl border-2 border-[#C7D2FE] bg-[#EEF2FF] p-4">
           <h3 class="mt-0 mb-1.5 text-[16.5px] font-bold text-[#1F2937]">
-            ✏️ <ruby>3行<rt aria-hidden="true">さんぎょう</rt></ruby>にっき チャレンジ
+            <span aria-hidden="true">✏️</span>
+            <ruby>3行<rp>(</rp><rt aria-hidden="true">さんぎょう</rt><rp>)</rp></ruby>にっき
+            チャレンジ
           </h3>
           <p class="mt-0 mb-3 text-[14.5px] text-[#374151]">
             まいにち 3行だけ 書くと、文を 書くのが どんどん とくいに なるよ！
@@ -159,20 +170,20 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
           >
             <strong>1行目（あったこと）：</strong>きょう、ミニトマトを うえた。<br />
             <strong>2行目（ようす）：</strong>まだ 小さくて はっぱしか ない。<br />
-            <strong>3行目（きもち）：</strong>はやく <ruby>実<rt aria-hidden="true">み</rt></ruby>が
-            なって ほしいな。
+            <strong>3行目（きもち）：</strong>はやく
+            <ruby>実<rp>(</rp><rt aria-hidden="true">み</rt><rp>)</rp></ruby>が なって ほしいな。
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="px-4 py-6 text-center text-[13.5px] text-[#4B5563]">
+  <footer class="no-print px-4 py-6 text-center text-[13.5px] text-[#4B5563]">
     <p class="m-0 mb-1 font-bold text-[#1F2937]">
       かんそうぶん たんけんたい！｜じぶんの ことばで かけたら 大せいこう！
     </p>
     <p class="m-0">
-      運営：omega-takai（
+      <ruby>運営<rp>(</rp><rt aria-hidden="true">うんえい</rt><rp>)</rp></ruby>：omega-takai（
       <a
         href={repoUrl}
         target="_blank"
@@ -181,7 +192,9 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
       >
         GitHub: omega-takai/third-grade-book-report
       </a>
-      ）｜入力した メモは このブラウザの 中だけに ほぞんされ、外には 送信されません。
+      ）｜<ruby>入力<rp>(</rp><rt aria-hidden="true">にゅうりょく</rt><rp>)</rp></ruby>した メモは
+      このブラウザの 中だけに ほぞんされ、外には
+      <ruby>送信<rp>(</rp><rt aria-hidden="true">そうしん</rt><rp>)</rp></ruby>されません。
     </p>
   </footer>
 </Layout>

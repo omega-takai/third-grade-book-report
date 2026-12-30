@@ -8,13 +8,25 @@
   } from '../lib/kids-state.svelte';
 
   let activeTabIndex = $state(0);
-  let tabButtons: Array<HTMLButtonElement | null> = $state([]);
+  let announcement = $state('');
+  let tabButtons: Array<HTMLButtonElement | null> = [];
 
   $effect(() => {
     hydrateKidsState();
   });
 
-  const activeCategory = $derived(FEELING_CATEGORIES[activeTabIndex] ?? FEELING_CATEGORIES[0]!);
+  const activeCategory = $derived(FEELING_CATEGORIES[activeTabIndex] ?? FEELING_CATEGORIES[0]);
+
+  function handleToggleWord(word: string): void {
+    const alreadyPicked = kidsStore.data.pickedWords.includes(word);
+    togglePickedWord(word);
+    announcement = alreadyPicked ? `${word} を けしました` : `${word} を えらびました`;
+  }
+
+  function handleRemoveWord(word: string): void {
+    removePickedWord(word);
+    announcement = `${word} を けしました`;
+  }
 
   function handleTabKeydown(event: KeyboardEvent, index: number): void {
     const count = FEELING_CATEGORIES.length;
@@ -60,7 +72,7 @@
         class={`min-h-[44px] min-w-[44px] cursor-pointer rounded-full border-2 px-4 py-2 text-[14.5px] font-bold transition-colors ${
           isSelected
             ? 'border-[#0284C7] bg-[#38BDF8] text-[#1F2937]'
-            : 'border-[#CBD5E1] bg-white text-[#1F2937] hover:bg-[#F0F9FF]'
+            : 'border-[#64748B] bg-white text-[#1F2937] hover:bg-[#F0F9FF]'
         }`}
       >
         {cat.label}
@@ -80,11 +92,11 @@
         type="button"
         aria-pressed={picked}
         data-testid={`word-chip-${item.word}`}
-        onclick={() => togglePickedWord(item.word)}
+        onclick={() => handleToggleWord(item.word)}
         class={`min-h-[44px] min-w-[44px] cursor-pointer rounded-2xl border-2 px-3.5 py-2 text-left transition-transform hover:scale-[1.02] ${
           picked
             ? 'border-[#C2410C] bg-[#FF8A3D] text-[#1F2937]'
-            : 'border-[#38BDF8] bg-[#F0F9FF] text-[#1F2937] hover:bg-[#E0F2FE]'
+            : 'border-[#0284C7] bg-[#F0F9FF] text-[#1F2937] hover:bg-[#E0F2FE]'
         }`}
       >
         <span class="block text-[15.5px] font-bold">
@@ -96,8 +108,10 @@
   </div>
 
   <div class="rounded-2xl border-2 border-[#FB923C] bg-[#FFF7ED] p-3.5 text-[15px]">
-    <strong class="block text-[#1F2937]">⭐ えらんだ きもち（タップすると けせるよ）：</strong>
-    <div data-testid="picked-list" aria-live="polite" class="mt-2 flex flex-wrap gap-2">
+    <strong class="block text-[#1F2937]">
+      <span aria-hidden="true">⭐</span> えらんだ きもち（タップすると けせるよ）：
+    </strong>
+    <div data-testid="picked-list" class="mt-2 flex flex-wrap gap-2">
       {#if kidsStore.data.pickedWords.length === 0}
         <span class="text-[14px] text-[#4B5563]">
           まだ えらばれて いないよ。上の ことばを タップしてみてね！
@@ -106,7 +120,7 @@
         {#each kidsStore.data.pickedWords as word (word)}
           <button
             type="button"
-            onclick={() => removePickedWord(word)}
+            onclick={() => handleRemoveWord(word)}
             aria-label={`${word} を けす`}
             class="min-h-[44px] min-w-[44px] cursor-pointer rounded-full border-2 border-[#C2410C] bg-[#FF8A3D] px-3.5 py-1.5 text-[14.5px] font-bold text-[#1F2937] hover:bg-[#FFA94D]"
           >
@@ -116,4 +130,6 @@
       {/if}
     </div>
   </div>
+
+  <p class="sr-only" aria-live="polite">{announcement}</p>
 </div>

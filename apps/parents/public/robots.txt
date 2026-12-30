@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://third-grade-book-report-parents.omega-playground.workers.dev/sitemap-index.xml

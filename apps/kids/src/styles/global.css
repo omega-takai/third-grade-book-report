@@ -26,6 +26,12 @@
     scrollbar-gutter: stable;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
   body {
     margin: 0;
     font-family: var(--font-kids);
@@ -34,6 +40,7 @@
     line-height: 1.85;
     font-size: 16px;
     overflow-wrap: anywhere;
+    line-break: strict;
   }
 
   ruby rt {
@@ -57,29 +64,82 @@
     outline: 3px solid #1d4ed8;
     outline-offset: 2px;
   }
+
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.5);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
 }
 
-.kids-header {
-  background: linear-gradient(135deg, #ff9e44 0%, #ffb84d 55%, #ffd166 100%);
-  color: #1f2937;
-  border-bottom-left-radius: 32px;
-  border-bottom-right-radius: 32px;
-  box-shadow: 0 6px 20px rgba(255, 158, 68, 0.28);
+@layer components {
+  .skip-link {
+    position: absolute;
+    left: 0.5rem;
+    top: 0.5rem;
+    z-index: 60;
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    background: #1f2937;
+    color: #ffffff;
+    font-weight: 700;
+    text-decoration: none;
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus-visible {
+    transform: translateY(0);
+  }
+
+  .kids-header {
+    background: linear-gradient(135deg, #ff9e44 0%, #ffb84d 55%, #ffd166 100%);
+    color: var(--color-kids-ink);
+    border-bottom-left-radius: 32px;
+    border-bottom-right-radius: 32px;
+    box-shadow: 0 6px 20px rgba(255, 158, 68, 0.28);
+  }
+
+  .kids-card {
+    background: var(--color-kids-card);
+    border-radius: 20px;
+    border: 2px solid #fff0d4;
+    box-shadow: 0 6px 18px rgba(255, 138, 61, 0.12);
+  }
+
+  .kids-cta {
+    background: linear-gradient(135deg, var(--color-kids-orange) 0%, #ffa94d 100%);
+    color: var(--color-kids-ink);
+    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);
+  }
+
+  .kids-cta:hover {
+    background: linear-gradient(135deg, #ff7a24 0%, #ff9933 100%);
+  }
 }
 
-.kids-card {
-  background: #ffffff;
-  border-radius: 20px;
-  border: 2px solid #fff0d4;
-  box-shadow: 0 6px 18px rgba(255, 138, 61, 0.12);
-}
+@media print {
+  .no-print {
+    display: none !important;
+  }
 
-.kids-cta {
-  background: linear-gradient(135deg, #ff8a3d 0%, #ffa94d 100%);
-  color: #1f2937;
-  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);
-}
+  body {
+    background: #ffffff;
+    color: #111827;
+    font-size: 11.5pt;
+  }
 
-.kids-cta:hover {
-  background: linear-gradient(135deg, #ff7a24 0%, #ff9933 100%);
+  .kids-card {
+    border: none;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  .print-keep {
+    break-inside: avoid;
+    box-shadow: none;
+  }
 }

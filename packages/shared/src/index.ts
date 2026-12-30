@@ -12,6 +12,7 @@ export {
   DEFAULT_PARENTS_TARGET_LENGTH,
   getParagraphAllocations,
   PARAGRAPH_ALLOCATIONS,
+  type ParagraphAllocationsTuple,
 } from './constants/paragraphs.ts';
 export {
   createDefaultKidsState,
@@ -21,13 +22,17 @@ export {
   parseKidsState,
   PARENTS_STORAGE_KEY,
   parseParentState,
+  type ParsedStateResult,
   type SafeStorage,
   type StorageLike,
 } from './utils/storage.ts';
-export { copyTextToClipboard, type ClipboardResult } from './utils/clipboard.ts';
 export {
-  countGraphemes,
-  formatKidsBlueprintText,
-  formatParentInterviewText,
-  pickNonRepeatingIndex,
-} from './utils/text.ts';
+  createPersistedController,
+  type DocumentVisibilityLike,
+  type PersistedController,
+  type PersistedControllerOptions,
+  type StorageEventLike,
+  type WindowEventLike,
+} from './utils/persisted-controller.ts';
+export { copyTextToClipboard, type ClipboardResult } from './utils/clipboard.ts';
+export { countGraphemes, pickNonRepeatingIndex } from './utils/text.ts';
