@@ -46,6 +46,7 @@ export default [
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
       ],
+      '@typescript-eslint/no-non-null-assertion': 'error',
     },
   },
   {
@@ -89,7 +90,7 @@ export default [
     },
   },
   {
-    files: ['packages/shared/**/*.{ts,js,mjs}'],
+    files: ['packages/shared/**/*.{ts,mts,cts,js,mjs,cjs,svelte}'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -100,6 +101,17 @@ export default [
               message: 'packages/shared から apps/* への逆参照は禁止です。',
             },
           ],
+        },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'ImportExpression[source.value=/apps\\//]',
+          message: 'packages/shared から動的 import() で apps/* を参照することは禁止です。',
+        },
+        {
+          selector: 'ImportExpression[source.value=/@bookreport\\/(kids|parents)/]',
+          message: 'packages/shared から動的 import() で他アプリを参照することは禁止です。',
         },
       ],
     },

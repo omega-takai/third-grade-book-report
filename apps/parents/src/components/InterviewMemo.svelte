@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { tick } from 'svelte';
-  import { copyTextToClipboard } from '@bookreport/shared';
+  import { copyTextToClipboard, countGraphemes, PARENTS_INPUT_LIMITS } from '@bookreport/shared';
   import { formatParentInterviewText } from '../lib/interview-text';
   import {
     clearInterviewFields,
@@ -14,11 +13,34 @@
   let copyMessage = $state('');
   let fallbackText = $state('');
   let showClearModal = $state(false);
-  let fallbackTextareaEl: HTMLTextAreaElement | undefined;
+  let fallbackTextareaEl = $state<HTMLTextAreaElement>();
 
   $effect(() => {
     hydrateParentsState();
   });
+
+  function selectTextareaAll(el: HTMLTextAreaElement | undefined): void {
+    if (!el) {
+      return;
+    }
+    el.focus();
+    el.select();
+    el.setSelectionRange(0, el.value.length);
+  }
+
+  $effect(() => {
+    if (fallbackText && fallbackTextareaEl) {
+      selectTextareaAll(fallbackTextareaEl);
+    }
+  });
+
+  function remainingCharsHint(value: string, maxLength: number): string {
+    const used = countGraphemes(value);
+    if (used < Math.ceil(maxLength * 0.8)) {
+      return '';
+    }
+    return `残り ${Math.max(0, maxLength - used)} 文字`;
+  }
 
   function clearCopyFeedback(): void {
     if (copyMessage || fallbackText) {
@@ -32,25 +54,30 @@
     clearCopyFeedback();
   }
 
+  function hasAnyInput(): boolean {
+    const d = parentsStore.data;
+    return Boolean(d.iv1.trim() || d.iv2.trim() || d.iv3.trim() || d.iv4.trim());
+  }
+
   async function handleCopy(): Promise<void> {
     flushParentsState();
+    if (!hasAnyInput()) {
+      copyMessage = 'まずメモを入力してください。';
+      fallbackText = '';
+      return;
+    }
     const text = formatParentInterviewText(parentsStore.data);
     const result = await copyTextToClipboard(text);
     if (result.ok) {
       copyMessage = 'コピーしました！そのままメモ帳や別端末へ貼り付けられます。';
       fallbackText = '';
+    } else if (result.reason === 'empty') {
+      copyMessage = 'まずメモを入力してください。';
+      fallbackText = '';
     } else {
       copyMessage = '自動コピーに失敗しました。下のテキストエリアから手動でコピーしてください。';
       fallbackText = text;
-      await tick();
-      fallbackTextareaEl?.focus();
-      fallbackTextareaEl?.select();
     }
-  }
-
-  function selectAllFallback(): void {
-    fallbackTextareaEl?.focus();
-    fallbackTextareaEl?.select();
   }
 
   function confirmClear(): void {
@@ -60,7 +87,7 @@
 </script>
 
 <div class="min-w-0">
-  {#if parentsStore.storageWarning}
+  {#if parentsStore.storageWarning || parentsStore.recoveryReason}
     <div
       role="status"
       aria-live="polite"
@@ -68,24 +95,40 @@
       class="no-print mb-4 rounded-xl border-2 border-[#D97706] bg-[#FFFBEB] px-4 py-3 text-[14px] font-bold text-[#1F2937]"
     >
       <span aria-hidden="true">⚠️</span>
-      このブラウザでは自動保存が利用できない状態です。インタビューメモはコピーして保管してください。
+      {#if parentsStore.recoveryReason === 'unsupported-version'}
+        新しいバージョンの保存データがあるため、上書き保護モードで表示しています。メモはコピーして保管してください。
+      {:else if parentsStore.recoveryReason === 'corrupted'}
+        保存データに異常があったため初期状態から再開しました（元データはバックアップ退避を試みました）。
+      {:else}
+        このブラウザでは自動保存が利用できない状態です。インタビューメモはコピーして保管してください。
+      {/if}
     </div>
   {/if}
 
-  <p class="mt-0 mb-3.5 text-[15px] text-[#374151]">
+  <p class="mt-0 mb-2 text-[15px] text-[#374151]">
     スマホやPCを開いたまま子どもに質問し、<strong>要約せず子どもの話し言葉そのまま</strong
-    >をメモできます。詰まったら、まず親が「ママ（パパ）はここが好きだったな」と先に感想を話して見せてください。
+    >をメモできます。詰まったら、まず保護者が「わたしはここが好きだったな」と先に感想を話して見せてください。
+  </p>
+  <p class="mt-0 mb-3.5 text-[13.5px] font-bold text-[#0F766E]">
+    ※ 1問だけで中断して翌日再開してもOKです。完璧に全部埋めなくても大丈夫です。
   </p>
 
   <div class="grid gap-3">
     <div class="min-w-0">
-      <label for="iv1" class="mb-1 block text-[14.5px] font-bold text-[#1E3A5F]">
-        Q1. 「いちばん心に残ったのはどのページ？」「ドキドキしたのはどこ？」
-      </label>
+      <div class="mb-1 flex items-baseline justify-between gap-2">
+        <label for="iv1" class="text-[14.5px] font-bold text-[#1E3A5F]">
+          Q1. 「いちばん心に残ったのはどのページ？」「ドキドキしたのはどこ？」
+        </label>
+        {#if remainingCharsHint(parentsStore.data.iv1, PARENTS_INPUT_LIMITS.iv1)}
+          <span class="shrink-0 text-[12px] font-bold text-[#4B5563]">
+            {remainingCharsHint(parentsStore.data.iv1, PARENTS_INPUT_LIMITS.iv1)}
+          </span>
+        {/if}
+      </div>
       <textarea
         id="iv1"
         rows={2}
-        maxlength={1000}
+        maxlength={PARENTS_INPUT_LIMITS.iv1}
         value={parentsStore.data.iv1}
         oninput={(e) => handleFieldInput('iv1', e.currentTarget.value)}
         placeholder="子どもの言葉をそのままメモ（例：転校した日にひとりで給食を食べてるところ）"
@@ -94,13 +137,20 @@
     </div>
 
     <div class="min-w-0">
-      <label for="iv2" class="mb-1 block text-[14.5px] font-bold text-[#1E3A5F]">
-        Q2. 「そのときどんな気持ちだった？（うれしい？くやしい？びっくり？それとも…）」
-      </label>
+      <div class="mb-1 flex items-baseline justify-between gap-2">
+        <label for="iv2" class="text-[14.5px] font-bold text-[#1E3A5F]">
+          Q2. 「そのときどんな気持ちだった？（うれしい？くやしい？びっくり？それとも…）」
+        </label>
+        {#if remainingCharsHint(parentsStore.data.iv2, PARENTS_INPUT_LIMITS.iv2)}
+          <span class="shrink-0 text-[12px] font-bold text-[#4B5563]">
+            {remainingCharsHint(parentsStore.data.iv2, PARENTS_INPUT_LIMITS.iv2)}
+          </span>
+        {/if}
+      </div>
       <textarea
         id="iv2"
         rows={2}
-        maxlength={1000}
+        maxlength={PARENTS_INPUT_LIMITS.iv2}
         value={parentsStore.data.iv2}
         oninput={(e) => handleFieldInput('iv2', e.currentTarget.value)}
         placeholder="子どもの言葉をそのままメモ（例：なんか胸がぎゅーってなって、かわいそうだけど自分もわかる感じ）"
@@ -109,13 +159,20 @@
     </div>
 
     <div class="min-w-0">
-      <label for="iv3" class="mb-1 block text-[14.5px] font-bold text-[#1E3A5F]">
-        Q3. 「もし自分が主人公だったらどうしてた？ 同じようなこと前になかった？」★最重要
-      </label>
+      <div class="mb-1 flex items-baseline justify-between gap-2">
+        <label for="iv3" class="text-[14.5px] font-bold text-[#1E3A5F]">
+          Q3. 「もし自分が主人公だったらどうしてた？ 同じようなこと前になかった？」★最重要
+        </label>
+        {#if remainingCharsHint(parentsStore.data.iv3, PARENTS_INPUT_LIMITS.iv3)}
+          <span class="shrink-0 text-[12px] font-bold text-[#4B5563]">
+            {remainingCharsHint(parentsStore.data.iv3, PARENTS_INPUT_LIMITS.iv3)}
+          </span>
+        {/if}
+      </div>
       <textarea
         id="iv3"
         rows={3}
-        maxlength={1000}
+        maxlength={PARENTS_INPUT_LIMITS.iv3}
         value={parentsStore.data.iv3}
         oninput={(e) => handleFieldInput('iv3', e.currentTarget.value)}
         placeholder="子どもの言葉をそのままメモ（例：2年生の4月に仲いい子と別クラスになって、だれにも話しかけられなかった）"
@@ -124,13 +181,20 @@
     </div>
 
     <div class="min-w-0">
-      <label for="iv4" class="mb-1 block text-[14.5px] font-bold text-[#1E3A5F]">
-        Q4. 「主人公と自分でちがうところは？ 明日からやってみたい小さなことは？」
-      </label>
+      <div class="mb-1 flex items-baseline justify-between gap-2">
+        <label for="iv4" class="text-[14.5px] font-bold text-[#1E3A5F]">
+          Q4. 「主人公と自分でちがうところは？ 明日からやってみたい小さなことは？」
+        </label>
+        {#if remainingCharsHint(parentsStore.data.iv4, PARENTS_INPUT_LIMITS.iv4)}
+          <span class="shrink-0 text-[12px] font-bold text-[#4B5563]">
+            {remainingCharsHint(parentsStore.data.iv4, PARENTS_INPUT_LIMITS.iv4)}
+          </span>
+        {/if}
+      </div>
       <textarea
         id="iv4"
         rows={2}
-        maxlength={1000}
+        maxlength={PARENTS_INPUT_LIMITS.iv4}
         value={parentsStore.data.iv4}
         oninput={(e) => handleFieldInput('iv4', e.currentTarget.value)}
         placeholder="子どもの言葉をそのままメモ（例：主人公は自分から話しかけたのがすごい。今度クラスでひとりぼっちの子がいたら声をかけたい）"
@@ -182,7 +246,7 @@
         </label>
         <button
           type="button"
-          onclick={selectAllFallback}
+          onclick={() => selectTextareaAll(fallbackTextareaEl)}
           class="min-h-[44px] min-w-[44px] cursor-pointer rounded-lg border border-[#B45309] bg-white px-3 py-1 text-[13px] font-bold text-[#1F2937] hover:bg-[#FEF3C7]"
         >
           すべて選択

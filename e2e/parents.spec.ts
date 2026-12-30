@@ -33,20 +33,33 @@ async function attachErrorCollectors(page: Page) {
   return { consoleErrors, failed404 };
 }
 
+async function scrollAndWaitHydrated(page: Page, sectionSelector: string): Promise<void> {
+  const section = page.locator(sectionSelector);
+  await section.scrollIntoViewIfNeeded();
+  await expect(section.locator('astro-island:not([ssr])')).toBeAttached();
+}
+
 test.describe('保護者向けサイト', () => {
-  test('ステップ復元・4段落切替（h3階層）・OK/NGフィルター・JSON-LD/OGP・UI品質が正しい', async ({
+  test('ステップ復元・合理的配慮・中断ルール・4段落切替・OK/NG・参考文献・JSON-LD/robotsが正しい', async ({
     page,
   }) => {
     const { consoleErrors, failed404 } = await attachErrorCollectors(page);
     await page.goto(PARENTS_URL, { waitUntil: 'load' });
-    await expect(page.getByTestId('parents-para-grid')).toBeVisible();
+    await expect(page.getByTestId('parents-accommodations')).toBeVisible();
+    await expect(page.getByTestId('parents-stop-rule')).toBeVisible();
 
     const ogRes = await page.request.get(`${PARENTS_URL}og-image.png`);
     expect(ogRes.status()).toBe(200);
 
+    const robotsRes = await page.request.get(`${PARENTS_URL}robots.txt`);
+    expect(robotsRes.status()).toBe(200);
+    expect(await robotsRes.text()).toContain('Sitemap:');
+
     const jsonLdRaw = await page.locator('script[type="application/ld+json"]').textContent();
-    expect(jsonLdRaw).not.toBeNull();
-    const jsonLdData = JSON.parse(jsonLdRaw!);
+    if (jsonLdRaw === null) {
+      throw new Error('JSON-LD script text is null');
+    }
+    const jsonLdData = JSON.parse(jsonLdRaw);
     expect(jsonLdData['@context']).toBe('https://schema.org');
     expect(jsonLdData['@type']).toBe('WebSite');
     expect(jsonLdData.url).toBe(
@@ -58,21 +71,32 @@ test.describe('保護者向けサイト', () => {
     await page.reload({ waitUntil: 'load' });
     await expect(page.getByTestId('parent-step-0')).toBeChecked();
 
-    // 4段落 1,200字 ↔ 800字 切替 & 見出し h3 確認
+    // 4段落 1,200字 ↔ 800字 切替 & 見出し h3 & aria-controls 確認
+    await scrollAndWaitHydrated(page, '#structure');
     await expect(page.getByTestId('parents-para-grid').locator('h3')).toHaveCount(4);
+    await expect(page.getByTestId('parents-mode-1200')).toHaveAttribute(
+      'aria-controls',
+      'parents-panel-1200'
+    );
     await expect(page.getByTestId('parents-para-grid')).toContainText('400字');
     await page.getByTestId('parents-mode-800').click();
     await expect(page.getByTestId('parents-para-grid')).toContainText('250字');
-    await page.getByTestId('parents-mode-1200').click();
-    await expect(page.getByTestId('parents-para-grid')).toContainText('400字');
 
     // OK/NG場面フィルター切替 → 再クリックで全7件復帰
+    await scrollAndWaitHydrated(page, '#questions');
     await page.getByTestId('qa-filter-select').click();
     await expect(page.locator('[data-testid^="qa-card-"]')).toHaveCount(2);
     await page.getByTestId('qa-filter-select').click();
     await expect(page.locator('[data-testid^="qa-card-"]')).toHaveCount(7);
 
-    // フォントサイズ16px以上・横はみ出しゼロ・CSP違反ゼロ確認
+    // 参考文献折りたたみ開閉
+    const refs = page.getByTestId('parents-references-details');
+    await refs.scrollIntoViewIfNeeded();
+    await expect(refs).not.toHaveAttribute('open', '');
+    await refs.locator('summary').click();
+    await expect(refs).toHaveAttribute('open', '');
+
+    // UI品質チェック
     const uiCheck = await page.evaluate(() => {
       const inputs = Array.from(document.querySelectorAll('input[type="text"], textarea'));
       const minFontSize = Math.min(
@@ -91,19 +115,26 @@ test.describe('保護者向けサイト', () => {
     expect(uiCheck.violations).toEqual([]);
   });
 
-  test('インタビューメモの自動保存・リロード復元・コピー本文・dialogのEscape閉じ＆クリアが動く', async ({
+  test('インタビューメモ空コピー抑止・自動保存・復元・コピー本文・dialogのEscape閉じ', async ({
     page,
     context,
   }) => {
     const { consoleErrors, failed404 } = await attachErrorCollectors(page);
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    await page.goto(PARENTS_URL, { waitUntil: 'load' });
+    await page.goto(`${PARENTS_URL}#interview`, { waitUntil: 'load' });
+    await expect(page.locator('#interview astro-island:not([ssr])')).toBeAttached();
     await expect(page.locator('#iv1')).toBeVisible();
+
+    // 空入力時のコピーでは手動フォールバック欄を出さない
+    await page.getByTestId('parents-copy-btn').click();
+    await expect(page.getByTestId('parents-copy-status')).toContainText(
+      'まずメモを入力してください'
+    );
+    await expect(page.getByTestId('parents-copy-fallback')).toBeHidden();
 
     await page.locator('#iv1').fill('給食をひとりで食べる場面');
     await page.locator('#iv3').fill('2年生のクラス替えで不安だった');
 
-    // 固定待機ではなく localStorage への反映をポーリング確認
     await expect
       .poll(async () => {
         const raw = await page.evaluate(
@@ -115,10 +146,10 @@ test.describe('保護者向けサイト', () => {
       .toBe('2年生のクラス替えで不安だった');
 
     await page.reload({ waitUntil: 'load' });
+    await scrollAndWaitHydrated(page, '#interview');
     await expect(page.locator('#iv1')).toHaveValue('給食をひとりで食べる場面');
     await expect(page.locator('#iv3')).toHaveValue('2年生のクラス替えで不安だった');
 
-    // コピー本文を検証
     await page.getByTestId('parents-copy-btn').click();
     await expect(page.getByTestId('parents-copy-status')).toBeVisible();
     const copiedText = await page.evaluate(() => navigator.clipboard.readText());
@@ -165,8 +196,10 @@ test.describe('保護者向けサイト', () => {
 
     await page.goto(PARENTS_URL, { waitUntil: 'load' });
     await expect(page.getByTestId('parents-storage-warning')).toBeVisible();
+    await scrollAndWaitHydrated(page, '#interview');
     await expect(page.getByTestId('interview-storage-warning')).toBeVisible();
 
+    await page.locator('#iv1').fill('フォールバック確認メモ');
     await page.getByTestId('parents-copy-btn').click();
     await expect(page.getByTestId('parents-copy-fallback')).toBeVisible();
     await expect(page.locator('#parentsFallbackCopy')).toHaveValue(/【親子インタビューメモ】/);

@@ -2,11 +2,13 @@ export type { ParagraphAllocation, ParagraphNumber, StepId, TargetLength } from 
 export type {
   KidsStoredState,
   ParentStoredState,
+  RecoveryReason,
   StepsTuple,
   StorageReadResult,
   StorageWriteResult,
 } from './types/storage.ts';
 export { STEP_COUNT, STEP_IDS } from './constants/steps.ts';
+export { KIDS_INPUT_LIMITS, PARENTS_INPUT_LIMITS } from './constants/limits.ts';
 export {
   DEFAULT_KIDS_TARGET_LENGTH,
   DEFAULT_PARENTS_TARGET_LENGTH,
@@ -22,6 +24,7 @@ export {
   parseKidsState,
   PARENTS_STORAGE_KEY,
   parseParentState,
+  STORAGE_BACKUP_SUFFIX,
   type ParsedStateResult,
   type SafeStorage,
   type StorageLike,

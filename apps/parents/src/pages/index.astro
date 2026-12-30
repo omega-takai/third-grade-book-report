@@ -96,7 +96,8 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
         </span>
       </div>
       <p class="mt-0 mb-4 text-[15px]">
-        つまずきの原因は意欲や才能の不足ではなく、<strong>「9歳の壁（抽象思考への移行期）」</strong
+        つまずきの原因は意欲や才能の不足ではなく、<strong
+          >「9歳の壁（抽象思考への移行期※発達には個人差が大きく、過度な一般化は禁物です）」</strong
         >と<strong>「中学年からの急激な要求水準の変化」</strong>、そして<strong
           >「書く前の準備不足」</strong
         >にあります。
@@ -140,8 +141,58 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
             <li>
               学習指導要領でも「順序立てる」から「筋道立てて段落を構成し推敲する」へ一段階上がる。
             </li>
+            <li>
+              書く発達モデルでも「知識陳述（出来事の羅列）」から「知識変換（自分の考えの再構成）」への移行には大人の足場かけが有効（Scardamalia
+              &amp; Bereiter, 1987）。
+            </li>
           </ul>
+          <p class="mt-2 mb-0 text-[12.5px] text-[#4B5563]">
+            参考：全国学力・学習状況調査（令和8年度）記述式無解答率
+            15.4%、全国SLA学校読書調査（2026年）小学生不読率 13.4%。
+          </p>
         </div>
+      </div>
+
+      <!-- 合理的配慮（特例規定・音声教材・調査の読み方） -->
+      <div
+        data-testid="parents-accommodations"
+        class="print-keep mt-3.5 rounded-xl border border-[#99F6E4] bg-[#F0FDFA] p-4 text-[14px] text-[#1F2937]"
+      >
+        <div class="mb-1.5 flex flex-wrap items-center gap-2">
+          <h3 class="m-0 text-[15.5px] font-bold text-[#0F766E]">
+            <span aria-hidden="true">🤝</span> 読み書きに困難がある場合の合理的配慮・制度
+          </h3>
+          <span
+            class="rounded-full border border-[#0F766E] bg-white px-2.5 py-0.5 text-[11.5px] font-bold text-[#0F766E]"
+          >
+            公的規定・調査
+          </span>
+        </div>
+        <ul class="m-0 list-disc space-y-1.5 pl-5">
+          <li>
+            <strong>全国コンクールの特例規定（第72回等）：</strong
+            >原則は自筆ですが、自筆が困難な場合の<strong>デジタル機器（ワープロ等）・代筆</strong
+            >、および<strong>点訳・音訳を利用した読書</strong
+            >は、理由（および原本・製作情報）を添付することで応募可能です。
+          </li>
+          <li>
+            <strong>音声教材制度：</strong>文部科学省の普及推進事業により、<strong
+              >マルチメディアDAISY教科書</strong
+            >等の音声教材が無償提供されています。
+          </li>
+          <li>
+            <strong>文科省令和4年調査の読み方：</strong
+            >通常学級で学習・行動面の著しい困難を示す割合は<strong>8.8%</strong
+            >、「読む・書く」の困難は<strong>3.5%</strong
+            >と公表されていますが、これは発達障害の<strong
+              >診断率ではなく学級担任等の回答に基づく推定値</strong
+            >です。診断名の有無ではなく「今どの支援が必要か」を切り分けて考えましょう。
+          </li>
+        </ul>
+        <p class="mt-2 mb-0 text-[12.5px] font-bold text-[#1F2937]">
+          ※
+          実際の提出では、学校や応募先ごとに独自ルールがあるため、事前に担当教諭・事務局へご確認ください。
+        </p>
       </div>
 
       <div class="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -203,7 +254,7 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
           800字・1,200字対応
         </span>
       </div>
-      <ParagraphGuide client:load />
+      <ParagraphGuide client:visible={{ rootMargin: '200px' }} />
     </section>
 
     <!-- 4. 開いた質問＆OK/NG声かけ -->
@@ -218,7 +269,7 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
           場面別フィルター
         </span>
       </div>
-      <QaFilter client:load />
+      <QaFilter client:visible={{ rootMargin: '200px' }} />
     </section>
 
     <!-- 5. 親子インタビュー・メモ帳 -->
@@ -233,7 +284,7 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
           実践ツール
         </span>
       </div>
-      <InterviewMemo client:load />
+      <InterviewMemo client:visible={{ rootMargin: '200px' }} />
     </section>
 
     <!-- 6. サポートと代筆の境界線 -->
@@ -248,6 +299,9 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
           親子げんか予防
         </span>
       </div>
+      <p class="no-print mb-1.5 text-[12.5px] font-bold text-[#4B5563] sm:hidden">
+        ← 横にスクロール →
+      </p>
       <div class="overflow-x-auto">
         <table class="w-full min-w-[480px] border-collapse text-[14px]">
           <caption class="sr-only">工程別の適切なサポート（OK）と代筆・過干渉（NG）の比較表</caption
@@ -296,7 +350,7 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
       <div
         class="mt-3.5 rounded-lg border-l-4 border-[#F59E0B] bg-[#FFFBEB] px-3.5 py-3 text-[14px] text-[#1F2937]"
       >
-        <strong>親の「直したい衝動」を抑えるコツ：</strong
+        <strong>大人の「直したい衝動」を抑えるコツ：</strong
         >「直す」より「聞く（ここはどんなことが言いたかったの？）」を選びましょう。たどたどしくても自分の言葉で書き切った経験こそが、次につながる自信になります。
       </div>
     </section>
@@ -313,6 +367,9 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
           日常のスキマ時間
         </span>
       </div>
+      <p class="no-print mb-1.5 text-[12.5px] font-bold text-[#4B5563] sm:hidden">
+        ← 横にスクロール →
+      </p>
       <div class="overflow-x-auto">
         <table class="w-full min-w-[480px] border-collapse text-[14px]">
           <caption class="sr-only"
@@ -349,6 +406,11 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
                   </td>
                   <td class="border border-[#E5E7EB] px-3 py-2.5 align-top text-[#1F2937]">
                     {row.method}
+                    {row.isTrialTool && (
+                      <span class="mt-1 inline-block rounded-full border border-[#B45309] bg-[#FFFBEB] px-2 py-0.5 text-[11px] font-bold text-[#92400E]">
+                        試行ツール（合わなければ不要）
+                      </span>
+                    )}
                   </td>
                   <td class="border border-[#E5E7EB] px-3 py-2.5 align-top text-[#1F2937]">
                     {row.detail}
@@ -360,12 +422,131 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
         </table>
       </div>
     </section>
+
+    <!-- 8. 参考文献・制作スタンス（折りたたみ） -->
+    <section id="references" class="parents-section mb-5 p-5 sm:p-6">
+      <details data-testid="parents-references-details">
+        <summary
+          class="min-h-[44px] cursor-pointer list-item py-1 text-[17px] font-bold text-[#1E3A5F]"
+        >
+          参考文献・公的根拠・試行ツール区分・制作スタンス
+        </summary>
+        <div class="mt-3 space-y-4 text-[13.5px] text-[#1F2937]">
+          <div>
+            <h3 class="m-0 mb-1.5 text-[14.5px] font-bold text-[#1E3A5F]">
+              ① 公的規定・調査（リンク確認済み）
+            </h3>
+            <ul class="m-0 list-disc space-y-1 pl-5">
+              <li>
+                <a
+                  href="https://www.mext.go.jp/a_menu/shotou/new-cs/1384661.htm"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-[#2563EB] underline hover:text-[#1D4ED8]"
+                >
+                  文部科学省『小学校学習指導要領（平成29年告示）解説 国語編』
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://www.dokusyokansoubun.jp/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-[#2563EB] underline hover:text-[#1D4ED8]"
+                >
+                  青少年読書感想文全国コンクール公式サイト（第72回応募要項・特例規定）
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://www.mext.go.jp/a_menu/shotou/kyoukasho/1374019.htm"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-[#2563EB] underline hover:text-[#1D4ED8]"
+                >
+                  文部科学省『音声教材（マルチメディアデイジー教科書等）』
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://www.mext.go.jp/b_menu/houdou/2022/1421569_00005.htm"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-[#2563EB] underline hover:text-[#1D4ED8]"
+                >
+                  文部科学省『通常の学級に在籍する特別な教育的支援を必要とする児童生徒に関する調査結果（令和4年）』
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://www.nier.go.jp/26chousakekkahoukoku/index.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-[#2563EB] underline hover:text-[#1D4ED8]"
+                >
+                  国立教育政策研究所『令和8年度全国学力・学習状況調査』
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://www.j-sla.or.jp/material/research/dokusyotyousa.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-[#2563EB] underline hover:text-[#1D4ED8]"
+                >
+                  全国学校図書館協議会（全国SLA）『学校読書調査』
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="m-0 mb-1.5 text-[14.5px] font-bold text-[#1E3A5F]">② 主な学術研究</h3>
+            <ul class="m-0 list-disc space-y-1 pl-5">
+              <li>
+                Scardamalia, M., &amp; Bereiter, C. (1987). Knowledge telling and knowledge
+                transforming in written composition.
+              </li>
+              <li>
+                Graham, S., McKeown, D., Kiuhara, S., &amp; Harris, K. R. (2012). A meta-analysis of
+                writing instruction for students in the elementary grades. (ワープロ活用 ES = 0.47 /
+                目標設定 ES = 0.76)
+              </li>
+              <li>
+                Pomerantz, E. M., Moorman, E. A., &amp; Litwack, S. D. (2007). The how, whom, and
+                why of parents' involvement in children's academic lives.
+              </li>
+              <li>
+                Patall, E. A., Cooper, H., &amp; Robinson, J. C. (2008). Parent involvement in
+                homework: A research synthesis.
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="m-0 mb-1.5 text-[14.5px] font-bold text-[#1E3A5F]">
+              ③ 試行ツール（経験則・合わなければ不要）
+            </h3>
+            <p class="m-0">
+              以下は査読付き効果データ未確認の実践アイデアです。お子さんに合うものだけ選んでお使いください：『マジック・ツリーハウス』難易度基準／10ページで知らない言葉3語／付箋3枚限定法／3色付箋法／3行日記／「楽しかったです」なしゲーム。
+            </p>
+          </div>
+
+          <div class="rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-3">
+            <h3 class="m-0 mb-1 text-[14px] font-bold text-[#1E3A5F]">④ 制作スタンス</h3>
+            <p class="m-0">
+              本ガイドは医療診断・専門的評価・学校の指導方針を代替するものではありません。提出物・コンクール応募では必ず学校や主催者の最新規定を優先してください。
+            </p>
+          </div>
+        </div>
+      </details>
+    </section>
   </main>
 
   <footer class="px-4 py-6 text-center text-[13px] text-[#4B5563]">
     <p class="m-0 mb-1 font-bold text-[#1E3A5F]">
       小学3年生の読書感想文
-      伴走サポートガイド｜「本を読んで、親とおしゃべりして、自分の言葉で形にできた」成功体験を大切に。
+      伴走サポートガイド｜「本を読んで、おうちの人とおしゃべりして、自分の言葉で形にできた」成功体験を大切に。
     </p>
     <p class="m-0">
       運営：omega-takai（

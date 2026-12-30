@@ -1,3 +1,4 @@
+import { KIDS_INPUT_LIMITS, PARENTS_INPUT_LIMITS } from '../constants/limits.ts';
 import { DEFAULT_KIDS_TARGET_LENGTH } from '../constants/paragraphs.ts';
 import type { TargetLength } from '../types/domain.ts';
 import type {
@@ -14,6 +15,9 @@ export const KIDS_STORAGE_KEY = 'sho3_kids_bookreport_v1';
 /** 保護者向けサイトの localStorage キー */
 export const PARENTS_STORAGE_KEY = 'sho3_parent_guide_v1';
 
+/** 破損データ退避用のサフィックス */
+export const STORAGE_BACKUP_SUFFIX = '__backup';
+
 /** 最小限の Storage インターフェース（テスト差し替え用） */
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -21,11 +25,12 @@ export interface StorageLike {
   removeItem(key: string): void;
 }
 
-/** パース結果（invalid は非オブジェクトJSON等の不正形式を表す） */
+/** パース結果（invalid は不正形式、unsupportedVersion は未知の将来バージョン） */
 export interface ParsedStateResult<T> {
   readonly value: T;
   readonly migrated: boolean;
   readonly invalid: boolean;
+  readonly unsupportedVersion: boolean;
 }
 
 /** 子ども向け状態の初期値を生成する */
@@ -72,8 +77,11 @@ function normalizeSteps(value: unknown): StepsTuple {
   ];
 }
 
-function normalizeString(value: unknown): string {
-  return typeof value === 'string' ? value : '';
+function normalizeString(value: unknown, maxLength: number): string {
+  if (typeof value !== 'string') {
+    return '';
+  }
+  return Array.from(value).slice(0, maxLength).join('');
 }
 
 function normalizePickedWords(value: unknown): string[] {
@@ -88,6 +96,9 @@ function normalizePickedWords(value: unknown): string[] {
       if (trimmed.length > 0 && !seen.has(trimmed)) {
         seen.add(trimmed);
         result.push(trimmed);
+        if (result.length >= KIDS_INPUT_LIMITS.pickedWordsMax) {
+          break;
+        }
       }
     }
   }
@@ -101,7 +112,20 @@ function normalizeTargetLength(value: unknown): TargetLength {
 /** 子ども向け保存データを検証・移行（v0→v1）して復元する */
 export function parseKidsState(raw: unknown): ParsedStateResult<KidsStoredState> {
   if (!isRecord(raw)) {
-    return { value: createDefaultKidsState(), migrated: false, invalid: true };
+    return {
+      value: createDefaultKidsState(),
+      migrated: false,
+      invalid: true,
+      unsupportedVersion: false,
+    };
+  }
+  if (typeof raw.version === 'number' && raw.version > 1) {
+    return {
+      value: createDefaultKidsState(),
+      migrated: false,
+      invalid: false,
+      unsupportedVersion: true,
+    };
   }
   const migrated = raw.version !== 1;
   return {
@@ -110,34 +134,49 @@ export function parseKidsState(raw: unknown): ParsedStateResult<KidsStoredState>
       steps: normalizeSteps(raw.steps),
       pickedWords: normalizePickedWords(raw.pickedWords),
       targetLength: normalizeTargetLength(raw.targetLength),
-      bookTitle: normalizeString(raw.bookTitle),
-      bookSummary: normalizeString(raw.bookSummary),
-      box1: normalizeString(raw.box1),
-      box2: normalizeString(raw.box2),
-      box3: normalizeString(raw.box3),
+      bookTitle: normalizeString(raw.bookTitle, KIDS_INPUT_LIMITS.bookTitle),
+      bookSummary: normalizeString(raw.bookSummary, KIDS_INPUT_LIMITS.bookSummary),
+      box1: normalizeString(raw.box1, KIDS_INPUT_LIMITS.box1),
+      box2: normalizeString(raw.box2, KIDS_INPUT_LIMITS.box2),
+      box3: normalizeString(raw.box3, KIDS_INPUT_LIMITS.box3),
     },
     migrated,
     invalid: false,
+    unsupportedVersion: false,
   };
 }
 
 /** 保護者向け保存データを検証・移行（v0→v1）して復元する */
 export function parseParentState(raw: unknown): ParsedStateResult<ParentStoredState> {
   if (!isRecord(raw)) {
-    return { value: createDefaultParentState(), migrated: false, invalid: true };
+    return {
+      value: createDefaultParentState(),
+      migrated: false,
+      invalid: true,
+      unsupportedVersion: false,
+    };
+  }
+  if (typeof raw.version === 'number' && raw.version > 1) {
+    return {
+      value: createDefaultParentState(),
+      migrated: false,
+      invalid: false,
+      unsupportedVersion: true,
+    };
   }
   const migrated = raw.version !== 1;
   return {
     value: {
       version: 1,
       psteps: normalizeSteps(raw.psteps),
-      iv1: normalizeString(raw.iv1),
-      iv2: normalizeString(raw.iv2),
-      iv3: normalizeString(raw.iv3),
-      iv4: normalizeString(raw.iv4),
+      iv1: normalizeString(raw.iv1, PARENTS_INPUT_LIMITS.iv1),
+      iv2: normalizeString(raw.iv2, PARENTS_INPUT_LIMITS.iv2),
+      iv3: normalizeString(raw.iv3, PARENTS_INPUT_LIMITS.iv3),
+      iv4: normalizeString(raw.iv4, PARENTS_INPUT_LIMITS.iv4),
     },
     migrated,
     invalid: false,
+    unsupportedVersion: false,
   };
 }
 
@@ -164,6 +203,14 @@ function probeStorageWritable(storage: StorageLike, key: string): boolean {
   }
 }
 
+function tryBackupRaw(storage: StorageLike, key: string, rawText: string): void {
+  try {
+    storage.setItem(`${key}${STORAGE_BACKUP_SUFFIX}`, rawText);
+  } catch {
+    // 退避失敗は握りつぶし、復旧処理を妨げない
+  }
+}
+
 function tryPersist(storage: StorageLike, key: string, value: unknown): boolean {
   try {
     storage.setItem(key, JSON.stringify(value));
@@ -186,6 +233,7 @@ export function createSafeStorage<T>(
   backingStorage?: StorageLike | null
 ): SafeStorage<T> {
   let memoryFallback: T | null = null;
+  let readOnlyLocked = false;
 
   const getStorage = (): StorageLike | null =>
     backingStorage !== undefined ? backingStorage : resolveBrowserStorage();
@@ -199,6 +247,8 @@ export function createSafeStorage<T>(
           storageAvailable: false,
           migrated: false,
           recoveredFromError: false,
+          readOnlyMode: readOnlyLocked,
+          recoveryReason: readOnlyLocked ? 'unsupported-version' : undefined,
         };
       }
 
@@ -212,16 +262,31 @@ export function createSafeStorage<T>(
           storageAvailable: false,
           migrated: false,
           recoveredFromError: false,
+          readOnlyMode: readOnlyLocked,
+          recoveryReason: readOnlyLocked ? 'unsupported-version' : undefined,
         };
       }
 
       if (rawText === null) {
+        readOnlyLocked = false;
         const writable = probeStorageWritable(storage, key);
+        // ストレージ自体が読み取り可能なのにキーが存在しない場合はクリア済みとみなし、退避値も破棄する
+        if (writable) {
+          memoryFallback = null;
+          return {
+            value: createDefault(),
+            storageAvailable: true,
+            migrated: false,
+            recoveredFromError: false,
+            readOnlyMode: false,
+          };
+        }
         return {
           value: memoryFallback ?? createDefault(),
-          storageAvailable: writable,
+          storageAvailable: false,
           migrated: false,
           recoveredFromError: false,
+          readOnlyMode: false,
         };
       }
 
@@ -229,6 +294,8 @@ export function createSafeStorage<T>(
       try {
         parsedJson = JSON.parse(rawText);
       } catch {
+        readOnlyLocked = false;
+        tryBackupRaw(storage, key, rawText);
         const fallback = createDefault();
         memoryFallback = fallback;
         const writable = tryPersist(storage, key, fallback);
@@ -237,11 +304,28 @@ export function createSafeStorage<T>(
           storageAvailable: writable,
           migrated: false,
           recoveredFromError: true,
+          readOnlyMode: false,
+          recoveryReason: 'corrupted',
         };
       }
 
-      const { value, migrated, invalid } = parse(parsedJson);
+      const { value, migrated, invalid, unsupportedVersion } = parse(parsedJson);
+      if (unsupportedVersion) {
+        // 将来バージョンはダウングレード上書きせず保護する
+        readOnlyLocked = true;
+        return {
+          value: memoryFallback ?? createDefault(),
+          storageAvailable: false,
+          migrated: false,
+          recoveredFromError: false,
+          readOnlyMode: true,
+          recoveryReason: 'unsupported-version',
+        };
+      }
+
+      readOnlyLocked = false;
       if (invalid) {
+        tryBackupRaw(storage, key, rawText);
         const fallback = createDefault();
         memoryFallback = fallback;
         const writable = tryPersist(storage, key, fallback);
@@ -250,6 +334,8 @@ export function createSafeStorage<T>(
           storageAvailable: writable,
           migrated: false,
           recoveredFromError: true,
+          readOnlyMode: false,
+          recoveryReason: 'corrupted',
         };
       }
 
@@ -261,6 +347,7 @@ export function createSafeStorage<T>(
           storageAvailable: writable,
           migrated: true,
           recoveredFromError: false,
+          readOnlyMode: false,
         };
       }
 
@@ -270,11 +357,15 @@ export function createSafeStorage<T>(
         storageAvailable: writable,
         migrated: false,
         recoveredFromError: false,
+        readOnlyMode: false,
       };
     },
 
     write(value: T): StorageWriteResult {
       memoryFallback = value;
+      if (readOnlyLocked) {
+        return { ok: false, storageAvailable: false };
+      }
       const storage = getStorage();
       if (!storage) {
         return { ok: false, storageAvailable: false };

@@ -27,8 +27,9 @@ export function pickNonRepeatingIndex(
     return 0;
   }
 
-  // テスト用乱数や異常値（負数・1以上）を [0, 1) へ丸める
-  const rawRandom = Number.isFinite(randomFn()) ? randomFn() : 0;
+  // 乱数関数は必ず1回だけ呼び出し、異常値を [0, 1) へ丸める
+  const candidate = randomFn();
+  const rawRandom = Number.isFinite(candidate) ? candidate : 0;
   const clamped = Math.min(1 - Number.EPSILON, Math.max(0, rawRandom));
 
   const hasValidPrev =

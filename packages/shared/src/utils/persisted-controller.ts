@@ -1,3 +1,4 @@
+import type { StorageReadResult } from '../types/storage.ts';
 import type { SafeStorage } from './storage.ts';
 
 /** テスト差し替え可能なウィンドウ互換インターフェース */
@@ -22,9 +23,11 @@ export interface PersistedControllerOptions<T> {
   readonly storage: SafeStorage<T>;
   readonly getSnapshot: () => T;
   readonly isHydrated: () => boolean;
-  readonly onHydrated: (value: T, storageAvailable: boolean) => void;
+  readonly isStorageWarning: () => boolean;
+  readonly isInputFocused?: () => boolean;
+  readonly onHydrated: (result: StorageReadResult<T>) => void;
   readonly onStorageWarningChange: (warning: boolean) => void;
-  readonly onExternalUpdate: (value: T, storageAvailable: boolean) => void;
+  readonly onExternalUpdate: (result: StorageReadResult<T>) => void;
   readonly debounceMs?: number;
   readonly windowTarget?: WindowEventLike | null;
   readonly documentTarget?: DocumentVisibilityLike | null;
@@ -39,6 +42,21 @@ export interface PersistedController {
   hasPendingSave(): boolean;
 }
 
+function defaultIsInputFocused(): boolean {
+  if (typeof document === 'undefined') {
+    return false;
+  }
+  const active = document.activeElement;
+  if (!active) {
+    return false;
+  }
+  const tag = active.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+    return true;
+  }
+  return active instanceof HTMLElement && active.isContentEditable;
+}
+
 /** デバウンス保存・警告復帰・ライフサイクル同期を共通化するコントローラ */
 export function createPersistedController<T>(
   options: PersistedControllerOptions<T>
@@ -46,6 +64,9 @@ export function createPersistedController<T>(
   const debounceMs = options.debounceMs ?? 300;
   let debounceTimer: ReturnType<typeof setTimeout> | null = null;
   let listenersRegistered = false;
+  let readOnlyMode = false;
+
+  const isInputFocused = options.isInputFocused ?? defaultIsInputFocused;
 
   function resolveWindow(): WindowEventLike | null {
     if (options.windowTarget !== undefined) {
@@ -96,20 +117,36 @@ export function createPersistedController<T>(
       });
 
       win.addEventListener('storage', (event) => {
-        // 別タブでの更新のみ同期する（未保存デバウンス中は編集中データを優先）
-        if (event.key !== options.storageKey || debounceTimer !== null) {
+        // 対象キーまたは localStorage.clear()（key === null）を同期。未保存中・保護中は上書きしない
+        const matchesKey = event.key === options.storageKey || event.key === null;
+        if (!matchesKey || debounceTimer !== null || readOnlyMode) {
           return;
         }
         const latest = options.storage.read();
-        options.onExternalUpdate(latest.value, latest.storageAvailable);
+        readOnlyMode = latest.readOnlyMode;
+        options.onExternalUpdate(latest);
       });
     }
 
     const doc = resolveDocument();
     if (doc) {
       doc.addEventListener('visibilitychange', () => {
-        if (doc.visibilityState === 'hidden' && debounceTimer !== null) {
-          flush();
+        if (doc.visibilityState === 'hidden') {
+          if (debounceTimer !== null) {
+            flush();
+          }
+          return;
+        }
+        if (
+          doc.visibilityState === 'visible' &&
+          debounceTimer === null &&
+          !options.isStorageWarning() &&
+          !readOnlyMode &&
+          !isInputFocused()
+        ) {
+          const latest = options.storage.read();
+          readOnlyMode = latest.readOnlyMode;
+          options.onExternalUpdate(latest);
         }
       });
     }
@@ -123,7 +160,8 @@ export function createPersistedController<T>(
       return;
     }
     const result = options.storage.read();
-    options.onHydrated(result.value, result.storageAvailable);
+    readOnlyMode = result.readOnlyMode;
+    options.onHydrated(result);
     registerListeners();
   }
 

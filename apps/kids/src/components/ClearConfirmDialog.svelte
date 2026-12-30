@@ -37,7 +37,7 @@
   aria-describedby="kids-clear-modal-desc"
   data-testid="kids-clear-modal"
   onclose={handleClose}
-  class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border-2 border-[#FB7185] bg-white p-6 text-[#1F2937] shadow-xl"
+  class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border-2 border-[#BE123C] bg-white p-6 text-[#1F2937] shadow-xl"
 >
   <h2 id="kids-clear-modal-title" class="m-0 mb-2 text-[18px] font-bold text-[#1F2937]">
     ほんとうに けしても いい？

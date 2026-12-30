@@ -35,31 +35,31 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
   >
     <a
       href="#secrets"
-      class="inline-flex min-h-[44px] min-w-[44px] items-center rounded-full border-2 border-[#FB923C] bg-white px-4 py-2 text-[14.5px] font-bold text-[#1F2937] no-underline shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#FFF7ED]"
+      class="inline-flex min-h-[44px] min-w-[44px] items-center rounded-full border-2 border-[#C2410C] bg-white px-4 py-2 text-[14.5px] font-bold text-[#1F2937] no-underline shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#FFF7ED]"
     >
       <span aria-hidden="true" class="mr-1">✨</span>3つのひみつ
     </a>
     <a
       href="#steps"
-      class="inline-flex min-h-[44px] min-w-[44px] items-center rounded-full border-2 border-[#FB923C] bg-white px-4 py-2 text-[14.5px] font-bold text-[#1F2937] no-underline shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#FFF7ED]"
+      class="inline-flex min-h-[44px] min-w-[44px] items-center rounded-full border-2 border-[#C2410C] bg-white px-4 py-2 text-[14.5px] font-bold text-[#1F2937] no-underline shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#FFF7ED]"
     >
       <span aria-hidden="true" class="mr-1">🗺️</span>5ステップ
     </a>
     <a
       href="#feelings"
-      class="inline-flex min-h-[44px] min-w-[44px] items-center rounded-full border-2 border-[#FB923C] bg-white px-4 py-2 text-[14.5px] font-bold text-[#1F2937] no-underline shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#FFF7ED]"
+      class="inline-flex min-h-[44px] min-w-[44px] items-center rounded-full border-2 border-[#C2410C] bg-white px-4 py-2 text-[14.5px] font-bold text-[#1F2937] no-underline shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#FFF7ED]"
     >
       <span aria-hidden="true" class="mr-1">💬</span>きもちずかん
     </a>
     <a
       href="#memo"
-      class="inline-flex min-h-[44px] min-w-[44px] items-center rounded-full border-2 border-[#FB923C] bg-white px-4 py-2 text-[14.5px] font-bold text-[#1F2937] no-underline shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#FFF7ED]"
+      class="inline-flex min-h-[44px] min-w-[44px] items-center rounded-full border-2 border-[#C2410C] bg-white px-4 py-2 text-[14.5px] font-bold text-[#1F2937] no-underline shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#FFF7ED]"
     >
       <span aria-hidden="true" class="mr-1">📦</span>3つの はこメモ
     </a>
     <a
       href="#games"
-      class="inline-flex min-h-[44px] min-w-[44px] items-center rounded-full border-2 border-[#FB923C] bg-white px-4 py-2 text-[14.5px] font-bold text-[#1F2937] no-underline shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#FFF7ED]"
+      class="inline-flex min-h-[44px] min-w-[44px] items-center rounded-full border-2 border-[#C2410C] bg-white px-4 py-2 text-[14.5px] font-bold text-[#1F2937] no-underline shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#FFF7ED]"
     >
       <span aria-hidden="true" class="mr-1">🎮</span>ことばあそび
     </a>
@@ -120,7 +120,7 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
         <span aria-hidden="true" class="text-[26px]">💬</span>
         きもちことば ずかん（タップして えらべるよ！）
       </h2>
-      <FeelingDict client:load />
+      <FeelingDict client:visible={{ rootMargin: '200px' }} />
     </section>
 
     <!-- 4. 3つの はこメモ メーカー -->
@@ -133,7 +133,7 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
           >設計図<rp>(</rp><rt aria-hidden="true">せっけいず</rt><rp>)</rp></ruby
         >
       </h2>
-      <MemoMaker client:load />
+      <MemoMaker client:visible={{ rootMargin: '200px' }} />
     </section>
 
     <!-- 5. ふだんから できる！ことばあそび -->
@@ -145,15 +145,13 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div class="min-w-0 rounded-2xl border-2 border-[#F9A8D4] bg-[#FDF2F8] p-4">
           <h3 class="mt-0 mb-1.5 text-[16.5px] font-bold text-[#1F2937]">
-            <span aria-hidden="true">🚫</span>「たのしかった」<ruby
-              >禁止<rp>(</rp><rt aria-hidden="true">きんし</rt><rp>)</rp></ruby
-            >チャレンジ！
+            <span aria-hidden="true">🚫</span>「たのしかった」なしチャレンジ！
           </h3>
           <p class="mt-0 mb-3 text-[14.5px] text-[#374151]">
             お<ruby>題<rp>(</rp><rt aria-hidden="true">だい</rt><rp>)</rp></ruby
             >について、「たのしかった」「おもしろかった」を つかわずに おうちの人に 話してみよう！
           </p>
-          <WordGame client:load />
+          <WordGame client:visible={{ rootMargin: '200px' }} />
         </div>
 
         <div class="min-w-0 rounded-2xl border-2 border-[#C7D2FE] bg-[#EEF2FF] p-4">

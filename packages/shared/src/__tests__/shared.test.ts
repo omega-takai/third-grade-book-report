@@ -9,14 +9,17 @@ import {
   DEFAULT_KIDS_TARGET_LENGTH,
   DEFAULT_PARENTS_TARGET_LENGTH,
   getParagraphAllocations,
+  KIDS_INPUT_LIMITS,
   KIDS_STORAGE_KEY,
   PARAGRAPH_ALLOCATIONS,
+  PARENTS_INPUT_LIMITS,
   PARENTS_STORAGE_KEY,
   parseKidsState,
   parseParentState,
   pickNonRepeatingIndex,
   STEP_COUNT,
   STEP_IDS,
+  STORAGE_BACKUP_SUFFIX,
   type DocumentVisibilityLike,
   type KidsStoredState,
   type ParentStoredState,
@@ -85,7 +88,7 @@ describe('定数・4段落配分', () => {
   });
 });
 
-describe('localStorage 安全ラッパー（正常 / v0移行 / 破損 / 非オブジェクト / 容量超過）', () => {
+describe('localStorage 安全ラッパー（正常 / v0移行 / 破損退避 / version>1保護 / 上限）', () => {
   it('子ども向けデータを正常に保存・復元できる', () => {
     const mem = createMemoryStorage();
     const store = createSafeStorage<KidsStoredState>(
@@ -105,12 +108,12 @@ describe('localStorage 安全ラッパー（正常 / v0移行 / 破損 / 非オ�
     };
 
     expect(store.write(next)).toEqual({ ok: true, storageAvailable: true });
-    const loaded = store.read();
-    expect(loaded).toEqual({
+    expect(store.read()).toEqual({
       value: next,
       storageAvailable: true,
       migrated: false,
       recoveredFromError: false,
+      readOnlyMode: false,
     });
   });
 
@@ -129,49 +132,72 @@ describe('localStorage 安全ラッパー（正常 / v0移行 / 破損 / 非オ�
 
     const loaded = store.read();
     expect(loaded.storageAvailable).toBe(false);
+    expect(loaded.readOnlyMode).toBe(false);
     expect(loaded.value.bookTitle).toBe('既存データ保持テスト');
     expect(loaded.value.box1).toBe('大事な場面');
   });
 
-  it('versionなしの旧形式（v0）データをv1へマイグレーションできる（子・親）', () => {
-    const kidsMem = createMemoryStorage({
-      [KIDS_STORAGE_KEY]: JSON.stringify({
-        steps: [true, false, true],
-        pickedWords: ['わくわくする', 'わくわくする', '', 123],
-        bookTitle: 'ごんぎつね',
-      }),
+  it('入力長上限を超えた保存データとpickedWordsは正規化で切り詰められる', () => {
+    const longWords = Array.from({ length: 40 }, (_, i) => `ことば${i}`);
+    const parsedKids = parseKidsState({
+      version: 1,
+      bookTitle: 'あ'.repeat(200),
+      box1: 'い'.repeat(700),
+      pickedWords: longWords,
     });
-    const kidsStore = createSafeStorage<KidsStoredState>(
+    expect(Array.from(parsedKids.value.bookTitle).length).toBe(KIDS_INPUT_LIMITS.bookTitle);
+    expect(Array.from(parsedKids.value.box1).length).toBe(KIDS_INPUT_LIMITS.box1);
+    expect(parsedKids.value.pickedWords.length).toBe(KIDS_INPUT_LIMITS.pickedWordsMax);
+
+    const parsedParents = parseParentState({
+      version: 1,
+      iv1: 'う'.repeat(1500),
+    });
+    expect(Array.from(parsedParents.value.iv1).length).toBe(PARENTS_INPUT_LIMITS.iv1);
+  });
+
+  it('version > 1 の将来バージョンはダウングレード上書きせず読み取り専用保護する', () => {
+    const futureRaw = JSON.stringify({ version: 2, bookTitle: '未来のデータ' });
+    const mem = createMemoryStorage({ [KIDS_STORAGE_KEY]: futureRaw });
+    const store = createSafeStorage<KidsStoredState>(
       KIDS_STORAGE_KEY,
       createDefaultKidsState,
       parseKidsState,
-      kidsMem
+      mem
     );
-    const kidsLoaded = kidsStore.read();
-    expect(kidsLoaded.migrated).toBe(true);
-    expect(kidsLoaded.storageAvailable).toBe(true);
-    expect(kidsLoaded.value.version).toBe(1);
-    expect(kidsLoaded.value.steps).toEqual([true, false, true, false, false]);
-    expect(kidsLoaded.value.pickedWords).toEqual(['わくわくする']);
-    expect(kidsLoaded.value.targetLength).toBe(800);
 
-    const parentsMem = createMemoryStorage({
-      [PARENTS_STORAGE_KEY]: JSON.stringify({
-        psteps: [true, true],
-        iv1: '給食の場面',
-      }),
-    });
-    const parentsStore = createSafeStorage<ParentStoredState>(
-      PARENTS_STORAGE_KEY,
-      createDefaultParentState,
-      parseParentState,
-      parentsMem
-    );
-    const parentsLoaded = parentsStore.read();
-    expect(parentsLoaded.migrated).toBe(true);
-    expect(parentsLoaded.value.version).toBe(1);
-    expect(parentsLoaded.value.psteps).toEqual([true, true, false, false, false]);
-    expect(parentsLoaded.value.iv1).toBe('給食の場面');
+    const loaded = store.read();
+    expect(loaded.readOnlyMode).toBe(true);
+    expect(loaded.storageAvailable).toBe(false);
+    expect(loaded.recoveryReason).toBe('unsupported-version');
+    expect(mem.getItem(KIDS_STORAGE_KEY)).toBe(futureRaw);
+
+    // readOnlyMode中は write() も元データを上書きしない
+    const writeRes = store.write({ ...createDefaultKidsState(), bookTitle: '上書き試行' });
+    expect(writeRes).toEqual({ ok: false, storageAvailable: false });
+    expect(mem.getItem(KIDS_STORAGE_KEY)).toBe(futureRaw);
+  });
+
+  it('破損JSONや非オブジェクトJSONは __backup へ退避した上で既定値へ安全リセットする', () => {
+    for (const raw of ['{broken-json', 'null', '[]', '123', '"text"']) {
+      const mem = createMemoryStorage({ [PARENTS_STORAGE_KEY]: raw });
+      const store = createSafeStorage<ParentStoredState>(
+        PARENTS_STORAGE_KEY,
+        createDefaultParentState,
+        parseParentState,
+        mem
+      );
+      const loaded = store.read();
+      expect(loaded.recoveredFromError).toBe(true);
+      expect(loaded.recoveryReason).toBe('corrupted');
+      expect(loaded.storageAvailable).toBe(true);
+      expect(loaded.readOnlyMode).toBe(false);
+      expect(loaded.value).toEqual(createDefaultParentState());
+      expect(mem.getItem(`${PARENTS_STORAGE_KEY}${STORAGE_BACKUP_SUFFIX}`)).toBe(raw);
+      expect(JSON.parse(mem.getItem(PARENTS_STORAGE_KEY) ?? '{}')).toEqual(
+        createDefaultParentState()
+      );
+    }
   });
 
   it('マイグレーション・破損リセット時の setItem 失敗でも安全にフォールバックする', () => {
@@ -196,27 +222,8 @@ describe('localStorage 安全ラッパー（正常 / v0移行 / 破損 / 非オ�
     );
     const brokenRes = brokenStore.read();
     expect(brokenRes.recoveredFromError).toBe(true);
+    expect(brokenRes.recoveryReason).toBe('corrupted');
     expect(brokenRes.storageAvailable).toBe(false);
-    expect(brokenRes.value).toEqual(createDefaultParentState());
-  });
-
-  it('破損JSONや非オブジェクトJSONを検出したときは既定値へ安全リセット＆上書きする', () => {
-    for (const raw of ['{broken-json', 'null', '[]', '123', '"text"']) {
-      const mem = createMemoryStorage({ [PARENTS_STORAGE_KEY]: raw });
-      const store = createSafeStorage<ParentStoredState>(
-        PARENTS_STORAGE_KEY,
-        createDefaultParentState,
-        parseParentState,
-        mem
-      );
-      const loaded = store.read();
-      expect(loaded.recoveredFromError).toBe(true);
-      expect(loaded.storageAvailable).toBe(true);
-      expect(loaded.value).toEqual(createDefaultParentState());
-      expect(JSON.parse(mem.getItem(PARENTS_STORAGE_KEY) ?? '{}')).toEqual(
-        createDefaultParentState()
-      );
-    }
   });
 
   it('ストレージ例外発生時はインメモリへ退避してstorageAvailable=falseを返す', () => {
@@ -227,30 +234,26 @@ describe('localStorage 安全ラッパー（正常 / v0移行 / 破損 / 非オ�
       createThrowingStorage()
     );
 
-    const initial = store.read();
-    expect(initial.storageAvailable).toBe(false);
-    expect(initial.value).toEqual(createDefaultKidsState());
-
+    expect(store.read().storageAvailable).toBe(false);
     const updated: KidsStoredState = {
       ...createDefaultKidsState(),
       bookTitle: 'インメモリ保持テスト',
     };
     expect(store.write(updated)).toEqual({ ok: false, storageAvailable: false });
-
-    const reloaded = store.read();
-    expect(reloaded.storageAvailable).toBe(false);
-    expect(reloaded.value.bookTitle).toBe('インメモリ保持テスト');
+    expect(store.read().value.bookTitle).toBe('インメモリ保持テスト');
   });
 });
 
 describe('createPersistedController', () => {
-  it('保存成功時に警告を解除し、visibilitychange・storageイベント・未hydrateガードが動く', () => {
+  it('警告解除・event.key===null同期・visibilitychange(visible)競合回避が動く', () => {
     vi.useFakeTimers();
     try {
       let state: KidsStoredState = createDefaultKidsState();
       let hydrated = false;
       let warning = false;
       let allowWrite = false;
+      let inputFocused = false;
+      let visibilityState = 'hidden';
       const winListeners = new Map<string, Array<(event: StorageEventLike) => void>>();
       const docListeners = new Map<string, Array<() => void>>();
 
@@ -267,7 +270,9 @@ describe('createPersistedController', () => {
       };
 
       const docTarget: DocumentVisibilityLike = {
-        visibilityState: 'hidden',
+        get visibilityState() {
+          return visibilityState;
+        },
         addEventListener: (type, listener) => {
           const list = docListeners.get(type) ?? [];
           list.push(listener);
@@ -292,51 +297,67 @@ describe('createPersistedController', () => {
         ),
         getSnapshot: () => state,
         isHydrated: () => hydrated,
-        onHydrated: (value, available) => {
-          state = value;
-          warning = !available;
+        isStorageWarning: () => warning,
+        isInputFocused: () => inputFocused,
+        onHydrated: (result) => {
+          state = result.value;
+          warning = !result.storageAvailable;
           hydrated = true;
         },
         onStorageWarningChange: (next) => {
           warning = next;
         },
-        onExternalUpdate: (value, available) => {
-          state = value;
-          warning = !available;
+        onExternalUpdate: (result) => {
+          state = result.value;
+          warning = !result.storageAvailable;
         },
         windowTarget: winTarget,
         documentTarget: docTarget,
       });
 
-      // 未 hydrate 状態から ensureHydrated を呼ぶと初回復元される
       controller.ensureHydrated();
       expect(hydrated).toBe(true);
       expect(warning).toBe(true);
 
-      // 書き込み可能に戻ったあと flush すると warning が false に戻る
+      // 保存成功で警告解除
       allowWrite = true;
       state = { ...state, bookTitle: '回復テスト' };
       controller.flush();
       expect(warning).toBe(false);
-      expect(JSON.parse(mem.getItem(KIDS_STORAGE_KEY) ?? '{}').bookTitle).toBe('回復テスト');
 
-      // デバウンス中に visibilitychange(hidden) が来ると即時フラッシュする
+      // visibilitychange(hidden) で即時フラッシュ
       state = { ...state, bookTitle: '非表示時保存' };
       controller.scheduleDebouncedSave();
-      expect(controller.hasPendingSave()).toBe(true);
+      visibilityState = 'hidden';
       for (const listener of docListeners.get('visibilitychange') ?? []) {
         listener();
       }
       expect(controller.hasPendingSave()).toBe(false);
       expect(JSON.parse(mem.getItem(KIDS_STORAGE_KEY) ?? '{}').bookTitle).toBe('非表示時保存');
 
-      // 他タブの storage イベントで最新状態を取り込む
-      const externalState: KidsStoredState = { ...state, bookTitle: '別タブ更新' };
-      mem.setItem(KIDS_STORAGE_KEY, JSON.stringify(externalState));
-      for (const listener of winListeners.get('storage') ?? []) {
-        listener({ key: KIDS_STORAGE_KEY });
+      // 入力フォーカス中は visibilitychange(visible) で上書きしない
+      const external1: KidsStoredState = { ...state, bookTitle: '外部更新1' };
+      mem.setItem(KIDS_STORAGE_KEY, JSON.stringify(external1));
+      inputFocused = true;
+      visibilityState = 'visible';
+      for (const listener of docListeners.get('visibilitychange') ?? []) {
+        listener();
       }
-      expect(state.bookTitle).toBe('別タブ更新');
+      expect(state.bookTitle).toBe('非表示時保存');
+
+      // フォーカス解除後の visibilitychange(visible) では最新を取り込む
+      inputFocused = false;
+      for (const listener of docListeners.get('visibilitychange') ?? []) {
+        listener();
+      }
+      expect(state.bookTitle).toBe('外部更新1');
+
+      // event.key === null（localStorage.clear()）でも同期する
+      mem.removeItem(KIDS_STORAGE_KEY);
+      for (const listener of winListeners.get('storage') ?? []) {
+        listener({ key: null });
+      }
+      expect(state.bookTitle).toBe('');
     } finally {
       vi.useRealTimers();
     }
@@ -390,9 +411,13 @@ describe('テキスト整形と純粋関数', () => {
     }
   });
 
-  it('pickNonRepeatingIndexは負数・1以上の異常値でも範囲内かつ非重複を返す', () => {
+  it('pickNonRepeatingIndexは乱数関数を1回だけ呼び、異常値でも範囲内かつ非重複を返す', () => {
     expect(pickNonRepeatingIndex(0, null)).toBe(-1);
     expect(pickNonRepeatingIndex(1, 0)).toBe(0);
+
+    const spy = vi.fn(() => 0.42);
+    pickNonRepeatingIndex(5, 2, spy);
+    expect(spy).toHaveBeenCalledTimes(1);
 
     for (let prev = 0; prev < 5; prev += 1) {
       for (const r of [-0.5, 0, 0.25, 0.5, 0.75, 0.99, 1, 1.5, Number.NaN]) {

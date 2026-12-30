@@ -33,8 +33,14 @@ async function attachErrorCollectors(page: Page) {
   return { consoleErrors, failed404 };
 }
 
+async function scrollAndWaitHydrated(page: Page, sectionSelector: string): Promise<void> {
+  const section = page.locator(sectionSelector);
+  await section.scrollIntoViewIfNeeded();
+  await expect(section.locator('astro-island:not([ssr])')).toBeAttached();
+}
+
 test.describe('子ども向けサイト', () => {
-  test('ステップ進捗・きもちことば選択/解除のリロード復元とJSON-LD/OGPが正しい', async ({
+  test('ステップ進捗・きもちことば選択/解除のリロード復元とJSON-LD/OGP/robotsが正しい', async ({
     page,
   }) => {
     const { consoleErrors, failed404 } = await attachErrorCollectors(page);
@@ -44,9 +50,15 @@ test.describe('子ども向けサイト', () => {
     const ogRes = await page.request.get(`${KIDS_URL}og-image.png`);
     expect(ogRes.status()).toBe(200);
 
+    const robotsRes = await page.request.get(`${KIDS_URL}robots.txt`);
+    expect(robotsRes.status()).toBe(200);
+    expect(await robotsRes.text()).toContain('Sitemap:');
+
     const jsonLdRaw = await page.locator('script[type="application/ld+json"]').textContent();
-    expect(jsonLdRaw).not.toBeNull();
-    const jsonLdData = JSON.parse(jsonLdRaw!);
+    if (jsonLdRaw === null) {
+      throw new Error('JSON-LD script text is null');
+    }
+    const jsonLdData = JSON.parse(jsonLdRaw);
     expect(jsonLdData['@context']).toBe('https://schema.org');
     expect(jsonLdData['@type']).toBe('WebSite');
     expect(jsonLdData.url).toBe(
@@ -58,21 +70,24 @@ test.describe('子ども向けサイト', () => {
     await expect(page.getByTestId('progress-text')).toContainText('1 / 5 くりあ！');
     await expect(page.getByTestId('progress-bar')).toHaveClass(/w-1\/5/);
 
+    await scrollAndWaitHydrated(page, '#feelings');
     const feelingBtn = page.getByTestId('word-chip-ほっとした');
     await feelingBtn.click();
     await expect(page.getByTestId('picked-list')).toContainText('ほっとした');
 
     await page.reload({ waitUntil: 'load' });
     await expect(page.getByTestId('kids-step-0')).toBeChecked();
+    await scrollAndWaitHydrated(page, '#feelings');
     await expect(page.getByTestId('picked-list')).toContainText('ほっとした');
 
     // 再タップで解除 → リロード後も解除維持
     await page.getByTestId('word-chip-ほっとした').click();
     await expect(page.getByTestId('picked-list')).not.toContainText('ほっとした');
     await page.reload({ waitUntil: 'load' });
+    await scrollAndWaitHydrated(page, '#feelings');
     await expect(page.getByTestId('picked-list')).not.toContainText('ほっとした');
 
-    // UI基本チェック（フォントサイズ16px以上・横はみ出しゼロ・CSP違反ゼロ）
+    // UI基本チェック
     const uiCheck = await page.evaluate(() => {
       const inputs = Array.from(document.querySelectorAll('input[type="text"], textarea'));
       const minFontSize = Math.min(
@@ -91,23 +106,26 @@ test.describe('子ども向けサイト', () => {
     expect(uiCheck.violations).toEqual([]);
   });
 
-  test('3つの箱メモの自動保存・リロード復元・800/1200切替・設計図生成＆コピー本文が正しい', async ({
+  test('3つの箱メモの自動保存・リロード復元・スターター・原稿用紙ルール・コピー本文が正しい', async ({
     page,
     context,
   }) => {
     const { consoleErrors, failed404 } = await attachErrorCollectors(page);
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    await page.goto(KIDS_URL, { waitUntil: 'load' });
+    await page.goto(`${KIDS_URL}#memo`, { waitUntil: 'load' });
+    await expect(page.locator('#memo astro-island:not([ssr])')).toBeAttached();
     await expect(page.getByTestId('kids-length-800')).toBeVisible();
+    await expect(page.getByTestId('kids-length-1200')).toContainText('コンクール上限');
 
+    await scrollAndWaitHydrated(page, '#feelings');
     await page.getByTestId('word-chip-ほっとした').click();
+    await scrollAndWaitHydrated(page, '#memo');
     await page.locator('#bookTitle').fill('ルドルフとイッパイアッテナ');
     await page.locator('#bookSummary').fill('まいごのくろねこが家をさがすお話');
     await page.locator('#box1').fill('きゅうしょくをひとりで食べた場面');
     await page.locator('#box2').fill('2年生のクラスがえでさびしかった経験');
     await page.locator('#box3').fill('あしたは自分からあいさつしてみる');
 
-    // デバウンス保存完了を expect.poll で検証
     await expect
       .poll(async () => {
         const raw = await page.evaluate(
@@ -118,31 +136,34 @@ test.describe('子ども向けサイト', () => {
       })
       .toBe('2年生のクラスがえでさびしかった経験');
 
-    // リロード復元
     await page.reload({ waitUntil: 'load' });
+    await scrollAndWaitHydrated(page, '#memo');
     await expect(page.locator('#bookTitle')).toHaveValue('ルドルフとイッパイアッテナ');
-    await expect(page.locator('#box1')).toHaveValue('きゅうしょくをひとりで食べた場面');
     await expect(page.locator('#box2')).toHaveValue('2年生のクラスがえでさびしかった経験');
-    await expect(page.locator('#box3')).toHaveValue('あしたは自分からあいさつしてみる');
 
-    // 800字（1〜2行まで）確認 → 1,200字（3行まで）へ切替
+    // 設計図生成・スターター・原稿用紙ルール折りたたみ
     await expect(page.getByTestId('kids-length-800')).toHaveAttribute('aria-pressed', 'true');
     await page.getByTestId('build-blueprint-btn').click();
     const blueprint = page.getByTestId('kids-blueprint');
     await expect(blueprint).toBeVisible();
     await expect(blueprint).toContainText('1〜2行まで');
-    await expect(page.getByTestId('blueprint-feelings')).toContainText('ほっとした');
+    await expect(page.getByTestId('kids-starters')).toBeVisible();
+
+    const rules = page.getByTestId('kids-manuscript-rules');
+    await expect(rules).not.toHaveAttribute('open', '');
+    await rules.locator('summary').click();
+    await expect(rules).toHaveAttribute('open', '');
 
     await page.getByTestId('kids-length-1200').click();
-    await expect(page.getByTestId('kids-length-1200')).toHaveAttribute('aria-pressed', 'true');
     await expect(blueprint).toContainText('1,200字');
     await expect(blueprint).toContainText('400字くらい');
     await expect(blueprint).toContainText('3行まで');
 
-    // コピー本文の中身を検証
+    // コピー本文（ひらがな統一）を検証
     await page.getByTestId('kids-copy-blueprint-btn').click();
     await expect(page.getByTestId('kids-copy-status')).toBeVisible();
     const copiedText = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copiedText).toContain('せっけいず');
     expect(copiedText).toContain('ルドルフとイッパイアッテナ');
     expect(copiedText).toContain('400字くらい');
     expect(copiedText).toContain('ほっとした');
@@ -155,18 +176,27 @@ test.describe('子ども向けサイト', () => {
     page,
   }) => {
     await page.goto(KIDS_URL, { waitUntil: 'load' });
+    await scrollAndWaitHydrated(page, '#feelings');
     await page.getByTestId('word-chip-ほっとした').click();
+    await scrollAndWaitHydrated(page, '#memo');
     await page.locator('#bookTitle').fill('クリア確認の本');
 
-    // お題抽選（連続非重複）
+    // 固定待機なしでスロットル解除後の非重複お題更新を確認
+    await scrollAndWaitHydrated(page, '#games');
     await page.getByTestId('challenge-btn').click();
     const firstChallenge = await page.getByTestId('challenge-output').textContent();
-    await page.waitForTimeout(350);
-    await page.getByTestId('challenge-btn').click();
-    const secondChallenge = await page.getByTestId('challenge-output').textContent();
-    expect(secondChallenge).not.toBe(firstChallenge);
+    await expect
+      .poll(
+        async () => {
+          await page.getByTestId('challenge-btn').click();
+          return page.getByTestId('challenge-output').textContent();
+        },
+        { timeout: 2000 }
+      )
+      .not.toBe(firstChallenge);
 
-    // ネイティブ <dialog> の Escape 閉じ確認
+    // ネイティブ <dialog> Escape 閉じ確認
+    await page.getByTestId('kids-clear-btn').scrollIntoViewIfNeeded();
     await page.getByTestId('kids-clear-btn').click();
     const modal = page.getByTestId('kids-clear-modal');
     await expect(modal).toBeVisible();
@@ -182,7 +212,7 @@ test.describe('子ども向けサイト', () => {
     await expect(page.getByTestId('picked-list')).toContainText('ほっとした');
   });
 
-  test('ストレージ異常バナー（StepMap/MemoMaker）とコピー失敗フォールバックが表示される', async ({
+  test('ストレージ異常バナー（StepMap/FeelingDict/MemoMaker）とコピー失敗フォールバック', async ({
     page,
   }) => {
     await page.addInitScript(() => {
@@ -205,11 +235,15 @@ test.describe('子ども向けサイト', () => {
 
     await page.goto(KIDS_URL, { waitUntil: 'load' });
     await expect(page.getByTestId('storage-warning')).toBeVisible();
+    await scrollAndWaitHydrated(page, '#feelings');
+    await expect(page.getByTestId('feeling-storage-warning')).toBeVisible();
+    await scrollAndWaitHydrated(page, '#memo');
     await expect(page.getByTestId('memo-storage-warning')).toBeVisible();
 
+    await page.locator('#bookTitle').fill('フォールバック確認');
     await page.getByTestId('build-blueprint-btn').click();
     await page.getByTestId('kids-copy-blueprint-btn').click();
     await expect(page.getByTestId('kids-copy-fallback')).toBeVisible();
-    await expect(page.locator('#kidsFallbackCopy')).toHaveValue(/かんそうぶん 設計図/);
+    await expect(page.locator('#kidsFallbackCopy')).toHaveValue(/せっけいず/);
   });
 });

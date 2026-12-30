@@ -49,6 +49,25 @@
 </script>
 
 <div class="min-w-0">
+  {#if kidsStore.storageWarning || kidsStore.recoveryReason}
+    <div
+      role="status"
+      aria-live="polite"
+      data-testid="feeling-storage-warning"
+      class="mb-4 rounded-2xl border-2 border-[#D97706] bg-[#FEF3C7] px-4 py-3 text-sm font-bold text-[#1F2937]"
+    >
+      <span aria-hidden="true">⚠️</span>
+      {#if kidsStore.recoveryReason === 'unsupported-version'}
+        あたらしい バージョンの データが あるため、こわれないように ほごしているよ。
+      {:else if kidsStore.recoveryReason === 'corrupted'}
+        ほぞんデータが うまく よめなかったので、さいしょの じょうたいから スタートしたよ。
+      {:else}
+        このブラウザでは <ruby>自動<rp>(</rp><rt aria-hidden="true">じどう</rt><rp>)</rp></ruby
+        >ほぞんが できない じょうたいだよ。えらんだ ことばは メモして のこしてね！
+      {/if}
+    </div>
+  {/if}
+
   <p class="mt-0 mb-3 text-[15px] text-[#374151]">
     「おもしろい」「かなしい」の ほかにも、きもちの ことばは たくさん あるよ。ぴったりな ことばを
     タップしてみよう！（もう1回 タップすると けせるよ）

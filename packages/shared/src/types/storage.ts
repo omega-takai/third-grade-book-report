@@ -3,6 +3,9 @@ import type { TargetLength } from './domain.ts';
 /** 5ステップの完了状態タプル */
 export type StepsTuple = [boolean, boolean, boolean, boolean, boolean];
 
+/** ストレージ復元時の異常・保護理由 */
+export type RecoveryReason = 'corrupted' | 'unsupported-version';
+
 /** 子ども向けサイトの保存状態（スキーマv1） */
 export interface KidsStoredState {
   version: 1;
@@ -32,6 +35,8 @@ export interface StorageReadResult<T> {
   readonly storageAvailable: boolean;
   readonly migrated: boolean;
   readonly recoveredFromError: boolean;
+  readonly readOnlyMode: boolean;
+  readonly recoveryReason?: RecoveryReason;
 }
 
 /** 安全ストレージ書き込み結果 */

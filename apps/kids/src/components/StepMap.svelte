@@ -34,20 +34,29 @@
 </script>
 
 <div class="min-w-0">
-  {#if kidsStore.storageWarning}
+  {#if kidsStore.storageWarning || kidsStore.recoveryReason}
     <div
       role="status"
       aria-live="polite"
       data-testid="storage-warning"
       class="mb-4 rounded-2xl border-2 border-[#D97706] bg-[#FEF3C7] px-4 py-3 text-sm font-bold text-[#1F2937]"
     >
-      <span aria-hidden="true">⚠️</span> このブラウザでは 自動ほぞんが できない じょうたいだよ。つくった
-      メモや 設計図は コピーして のこしてね！
+      <span aria-hidden="true">⚠️</span>
+      {#if kidsStore.recoveryReason === 'unsupported-version'}
+        あたらしい バージョンの データが あるため、こわれないように ほごしているよ。
+      {:else if kidsStore.recoveryReason === 'corrupted'}
+        ほぞんデータが うまく よめなかったので、さいしょの じょうたいから スタートしたよ。
+      {:else}
+        このブラウザでは <ruby>自動<rp>(</rp><rt aria-hidden="true">じどう</rt><rp>)</rp></ruby
+        >ほぞんが できない じょうたいだよ。つくった メモや
+        <ruby>設計図<rp>(</rp><rt aria-hidden="true">せっけいず</rt><rp>)</rp></ruby>は コピーして
+        のこしてね！
+      {/if}
     </div>
   {/if}
 
   <p class="mt-0 mb-3 text-[15px] text-[#374151]">
-    できた ステップに チェックを いれよう！（3日〜5日に わけると ラクだよ）
+    できた ステップに チェックを いれよう！（めやす3日〜5日に わけると ラクだよ）
   </p>
 
   <div
@@ -85,7 +94,10 @@
           done ? 'border-[#059669] bg-[#ECFDF5]' : 'border-[#64748B] bg-[#F8FAFC]'
         }`}
       >
-        <span class="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center">
+        <label
+          for={inputId}
+          class="flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center"
+        >
           <input
             id={inputId}
             type="checkbox"
@@ -95,7 +107,7 @@
             onchange={(e) => setKidsStep(step.id, e.currentTarget.checked)}
             class="h-6 w-6 cursor-pointer accent-[#059669]"
           />
-        </span>
+        </label>
         <div class="min-w-0 flex-1">
           <h3 class="m-0 mb-1 text-[17px] font-bold text-[#1F2937]">
             <label for={inputId} class="cursor-pointer">{step.title}</label>

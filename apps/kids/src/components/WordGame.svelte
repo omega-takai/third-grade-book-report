@@ -7,13 +7,13 @@
 
   const challengeText = $derived.by(() => {
     if (currentIndex === null) {
-      return 'ボタンを おして おだい（お題）を だそう！';
+      return 'ボタンを おして おだいを だそう！';
     }
     const item = WORD_CHALLENGES[currentIndex];
     if (!item) {
-      return 'ボタンを おして おだい（お題）を だそう！';
+      return 'ボタンを おして おだいを だそう！';
     }
-    return `お題：「${item.prompt}」について、「たのしかった」を つかわずに 30びょう 話してみよう！`;
+    return `おだい：「${item.prompt}」について、「たのしかった」を つかわずに 30びょう 話してみよう！`;
   });
 
   function handleNextChallenge(): void {

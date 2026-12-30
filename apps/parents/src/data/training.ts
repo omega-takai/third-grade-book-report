@@ -3,6 +3,7 @@ export interface TrainingRow {
   readonly timing: string;
   readonly method: string;
   readonly detail: string;
+  readonly isTrialTool?: boolean;
 }
 
 /** 普段からできる低負荷なトレーニング一覧 */
@@ -18,17 +19,19 @@ export const TRAINING_ROWS: readonly TrainingRow[] = [
     method: '3行日記（一言日記）または 3行読書日記',
     detail:
       '「事実（あったこと）＋感想・理由」を3行だけ書きます。細かく赤ペン添削せず、読んだ反応やスタンプで返すのが継続のコツです。',
+    isTrialTool: true,
   },
   {
     timing: '移動中・団らん',
-    method: '言葉あそび（「楽しかったです」禁止／反対ことばハンター）',
+    method: '言葉あそび（「楽しかったです」なしゲーム／反対ことばハンター）',
     detail:
       '大雑把な言葉を封印して具体的に言い換える遊びや、ジェスチャーから対義語（強い⇔弱い等）を当てるゲームで、語彙力と具体化力を楽しく伸ばします。',
+    isTrialTool: true,
   },
   {
-    timing: '週末の親子時間',
+    timing: '週末のおうち時間',
     method: '映画・アニメ感想シェア ／ 家庭版ミニ・ビブリオバトル',
     detail:
-      '本にこだわらず映像作品の感想を言い合ったり、親子でお気に入りの1冊（図鑑でも可）を紹介し合ったりすることで、相手に伝える楽しさを体感できます。',
+      '本にこだわらず映像作品の感想を言い合ったり、お気に入りの1冊（図鑑でも可）を紹介し合ったりすることで、相手に伝える楽しさを体感できます。',
   },
 ] as const;

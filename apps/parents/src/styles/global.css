@@ -14,6 +14,7 @@
   --color-parents-rose-soft: #fff1f2;
   --color-parents-text: #1f2937;
   --color-parents-muted: #4b5563;
+  --color-parents-control-border: #64748b;
   --color-parents-border: #e5e7eb;
   --font-parents:
     'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', -apple-system, BlinkMacSystemFont,
@@ -29,6 +30,13 @@
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
     }
   }
 
@@ -55,12 +63,12 @@
 
   textarea::placeholder,
   input::placeholder {
-    color: #4b5563;
+    color: var(--color-parents-muted);
     opacity: 1;
   }
 
   :focus-visible {
-    outline: 3px solid #2563eb;
+    outline: 3px solid var(--color-parents-accent);
     outline-offset: 2px;
   }
 
@@ -107,6 +115,7 @@
   }
 }
 
+/* Tailwind v4 の @layer utilities より確実に優先させるため @media print は @layer 外に配置する */
 @media print {
   nav.sticky-nav,
   .no-print {
@@ -116,7 +125,12 @@
   body {
     background: #ffffff;
     color: #111827;
-    font-size: 11.5pt;
+    font-size: 11pt;
+    line-height: 1.6;
+  }
+
+  h2 {
+    break-after: avoid;
   }
 
   .parents-header {
@@ -137,6 +151,29 @@
   .parents-section {
     box-shadow: none;
     border-color: #cbd5e1;
+  }
+
+  .overflow-x-auto {
+    overflow: visible !important;
+  }
+
+  table {
+    min-width: 0 !important;
+    table-layout: fixed;
+    width: 100%;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  table tr {
+    break-inside: avoid;
+  }
+
+  td,
+  th {
+    overflow-wrap: anywhere;
   }
 
   .print-keep {

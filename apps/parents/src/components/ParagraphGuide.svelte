@@ -56,6 +56,10 @@
 </script>
 
 <div class="min-w-0">
+  <p class="mt-0 mb-3 text-[14px] text-[#4B5563]">
+    4段落構成は書き出しを助ける「取り外し可能な仮の足場」です。慣れてきたら順序を入れ替えたり、自分の言葉で自由に構成したりして構いません。
+  </p>
+
   <div
     role="tablist"
     aria-label="原稿用紙の字数モード"
@@ -66,6 +70,7 @@
       type="button"
       role="tab"
       id="parents-tab-1200"
+      aria-controls="parents-panel-1200"
       data-testid="parents-mode-1200"
       aria-selected={mode === 1200}
       tabindex={mode === 1200 ? 0 : -1}
@@ -75,8 +80,8 @@
       onkeydown={handleKeydown}
       class={`min-h-[44px] min-w-[44px] cursor-pointer rounded-lg px-4 py-2 text-[14px] font-bold transition-colors ${
         mode === 1200
-          ? 'bg-white text-[#1E3A5F] shadow-sm'
-          : 'bg-transparent text-[#374151] hover:bg-white/60'
+          ? 'border border-[#1E3A5F] bg-white text-[#1E3A5F] shadow-sm'
+          : 'border border-transparent bg-transparent text-[#374151] hover:bg-white/60'
       }`}
     >
       1,200字（原稿用紙3枚）
@@ -86,6 +91,7 @@
       type="button"
       role="tab"
       id="parents-tab-800"
+      aria-controls="parents-panel-800"
       data-testid="parents-mode-800"
       aria-selected={mode === 800}
       tabindex={mode === 800 ? 0 : -1}
@@ -95,8 +101,8 @@
       onkeydown={handleKeydown}
       class={`min-h-[44px] min-w-[44px] cursor-pointer rounded-lg px-4 py-2 text-[14px] font-bold transition-colors ${
         mode === 800
-          ? 'bg-white text-[#1E3A5F] shadow-sm'
-          : 'bg-transparent text-[#374151] hover:bg-white/60'
+          ? 'border border-[#1E3A5F] bg-white text-[#1E3A5F] shadow-sm'
+          : 'border border-transparent bg-transparent text-[#374151] hover:bg-white/60'
       }`}
     >
       800字（原稿用紙2枚）
@@ -105,6 +111,7 @@
 
   <div
     role="tabpanel"
+    id={mode === 1200 ? 'parents-panel-1200' : 'parents-panel-800'}
     aria-labelledby={mode === 1200 ? 'parents-tab-1200' : 'parents-tab-800'}
     tabindex="0"
   >
@@ -132,6 +139,6 @@
   >
     <span aria-hidden="true">💡</span>
     <strong>バランス確認のコツ：</strong
-    >清書前の音読時に「本の話」と「自分の話（経験・気持ち）」のどちらが長いか親子で数えてみてください。自分の気持ちや意見が半分以上を占めていれば、あらすじ沼を脱出できています。
+    >清書前の音読時に「本の話」と「自分の話（経験・気持ち）」のどちらが長いか一緒に数えてみてください。自分の気持ちや意見が半分以上を占めていれば、あらすじ沼を脱出できています。
   </div>
 </div>
