@@ -1,0 +1,62 @@
+name: Deploy Kids
+
+on:
+  workflow_run:
+    workflows: ['CI']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-kids-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Kids Site
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Setup environment
+        uses: ./.github/actions/setup
+
+      - name: Build kids app
+        run: pnpm --filter @bookreport/kids build
+
+      - name: Upload kids dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-kids
+          path: apps/kids/dist
+          retention-days: 1
+
+  deploy:
+    name: Deploy Kids Site
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Download kids dist artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-kids
+          path: apps/kids/dist
+
+      - name: Deploy kids to Cloudflare Workers
+        uses: ./.github/actions/deploy-worker
+        with:
+          working-directory: apps/kids
+          cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

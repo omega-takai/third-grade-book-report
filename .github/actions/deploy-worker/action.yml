@@ -1,0 +1,44 @@
+name: Deploy Cloudflare Worker
+description: Validate Cloudflare Secrets, install Wrangler v4, and deploy static assets
+
+inputs:
+  working-directory:
+    description: Target app directory containing wrangler.jsonc
+    required: true
+  cloudflare-api-token:
+    description: Cloudflare API Token
+    required: true
+  cloudflare-account-id:
+    description: Cloudflare Account ID
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version-file: '.node-version'
+
+    - name: Check Cloudflare Secrets
+      shell: bash
+      env:
+        CLOUDFLARE_API_TOKEN: ${{ inputs.cloudflare-api-token }}
+        CLOUDFLARE_ACCOUNT_ID: ${{ inputs.cloudflare-account-id }}
+      run: |
+        if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
+          echo "::error::CLOUDFLARE_API_TOKEN と CLOUDFLARE_ACCOUNT_ID を GitHub Secrets に設定してください。"
+          exit 1
+        fi
+
+    - name: Install Wrangler CLI
+      shell: bash
+      run: npm install -g wrangler@4
+
+    - name: Deploy to Cloudflare Workers
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        CLOUDFLARE_API_TOKEN: ${{ inputs.cloudflare-api-token }}
+        CLOUDFLARE_ACCOUNT_ID: ${{ inputs.cloudflare-account-id }}
+      run: wrangler deploy

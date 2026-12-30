@@ -64,16 +64,17 @@ mise run verify
 - `mise run check` — TypeScript / Astro / Svelte 型チェック
 - `mise run test` — Vitest 単体テスト
 - `mise run build` — 両サイトのビルド
-- `mise run test-e2e` — Playwright E2Eテスト
+- `mise run test-e2e` — Playwright E2Eテスト（ローカル実行専用・CIには含めません）
 
 ## CI / CD・デプロイ
 
-GitHub Actions は CI と CD の2つのワークフローに分かれています。
+GitHub Actions は共通の Composite Action（`.github/actions/setup`・`.github/actions/deploy-worker`）と、3つのワークフローで構成されています。
 
-- **CI（`.github/workflows/ci.yml`）**: `main` への push / PR で品質ゲート（`audit` / `lint` / `check` / `test` / `build` / `test:e2e`）を実行
-- **CD（`.github/workflows/cd.yml`）**: `main` 上の CI 成功後（または手動実行 `workflow_dispatch`）に `apps/kids` と `apps/parents` を Cloudflare Workers Static Assets へデプロイ
+- **CI（`.github/workflows/ci.yml`）**: `main` への push / PR で `audit` / `lint` / `typecheck` / `test` / `build` を並列実行（E2Eは含まない）
+- **Deploy Kids（`.github/workflows/deploy-kids.yml`）**: `main` 上の CI 成功後（または手動実行 `workflow_dispatch`）に子ども向けサイトのみビルド＆デプロイ
+- **Deploy Parents（`.github/workflows/deploy-parents.yml`）**: `main` 上の CI 成功後（または手動実行 `workflow_dispatch`）に保護者向けサイトのみビルド＆デプロイ
 
-CD の自動デプロイには以下の GitHub Secrets が必要です。
+デプロイワークフローには以下の GitHub Secrets が必要です。
 
 - `CLOUDFLARE_API_TOKEN`
 - `CLOUDFLARE_ACCOUNT_ID`
