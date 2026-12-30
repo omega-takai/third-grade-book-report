@@ -66,10 +66,14 @@ mise run verify
 - `mise run build` — 両サイトのビルド
 - `mise run test-e2e` — Playwright E2Eテスト
 
-## デプロイ
+## CI / CD・デプロイ
 
-GitHub Actions（`.github/workflows/ci-deploy.yml`）で品質ゲート実行後に `apps/kids` と `apps/parents` を Cloudflare Workers Static Assets へデプロイします。  
-CI自動デプロイには以下の GitHub Secrets が必要です。
+GitHub Actions は CI と CD の2つのワークフローに分かれています。
+
+- **CI（`.github/workflows/ci.yml`）**: `main` への push / PR で品質ゲート（`audit` / `lint` / `check` / `test` / `build` / `test:e2e`）を実行
+- **CD（`.github/workflows/cd.yml`）**: `main` 上の CI 成功後（または手動実行 `workflow_dispatch`）に `apps/kids` と `apps/parents` を Cloudflare Workers Static Assets へデプロイ
+
+CD の自動デプロイには以下の GitHub Secrets が必要です。
 
 - `CLOUDFLARE_API_TOKEN`
 - `CLOUDFLARE_ACCOUNT_ID`

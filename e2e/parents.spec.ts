@@ -41,6 +41,16 @@ test.describe('保護者向けサイト主要フロー', () => {
     const ogRes = await page.request.get(`${PARENTS_URL}og-image.png`);
     expect(ogRes.status()).toBe(200);
 
+    // JSON-LD が未エスケープの有効なJSONとして出力されていること
+    const jsonLdRaw = await page.locator('script[type="application/ld+json"]').textContent();
+    expect(jsonLdRaw).not.toBeNull();
+    const jsonLdData = JSON.parse(jsonLdRaw!);
+    expect(jsonLdData['@context']).toBe('https://schema.org');
+    expect(jsonLdData['@type']).toBe('WebSite');
+    expect(jsonLdData.url).toBe(
+      'https://third-grade-book-report-parents.omega-playground.workers.dev/'
+    );
+
     // ステップチェック → リロード復元
     await page.getByTestId('parent-step-0').check();
     await page.reload({ waitUntil: 'networkidle' });

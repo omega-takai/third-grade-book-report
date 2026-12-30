@@ -25,6 +25,7 @@ const jsonLd = {
     url: repoUrl,
   },
 };
+const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
@@ -51,7 +52,8 @@ const jsonLd = {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
 
-    <script is:inline type="application/ld+json" set:text={JSON.stringify(jsonLd)} />
+    {/* eslint-disable-next-line astro/no-set-html-directive */}
+    <script is:inline type="application/ld+json" set:html={jsonLdHtml} />
   </head>
   <body>
     <slot />

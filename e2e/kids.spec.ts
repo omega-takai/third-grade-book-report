@@ -41,6 +41,16 @@ test.describe('子ども向けサイト主要フロー', () => {
     const ogRes = await page.request.get(`${KIDS_URL}og-image.png`);
     expect(ogRes.status()).toBe(200);
 
+    // JSON-LD が未エスケープの有効なJSONとして出力されていること
+    const jsonLdRaw = await page.locator('script[type="application/ld+json"]').textContent();
+    expect(jsonLdRaw).not.toBeNull();
+    const jsonLdData = JSON.parse(jsonLdRaw!);
+    expect(jsonLdData['@context']).toBe('https://schema.org');
+    expect(jsonLdData['@type']).toBe('WebSite');
+    expect(jsonLdData.url).toBe(
+      'https://third-grade-book-report-kids.omega-playground.workers.dev/'
+    );
+
     // ステップチェック → 進捗バー変化
     await page.getByTestId('kids-step-0').check();
     await expect(page.getByTestId('progress-text')).toContainText('1 / 5 くりあ！');
