@@ -1,0 +1,110 @@
+<script lang="ts">
+  import { STEP_COUNT } from '@bookreport/shared';
+  import { KIDS_STEPS, type FusenTag } from '../data/steps-kids';
+  import { hydrateKidsState, kidsStore, setKidsStep } from '../lib/kids-state.svelte';
+
+  $effect(() => {
+    hydrateKidsState();
+  });
+
+  const completedCount = $derived(kidsStore.data.steps.filter(Boolean).length);
+  const progressWidthClass = $derived.by(() => {
+    const classes = ['w-0', 'w-1/5', 'w-2/5', 'w-3/5', 'w-4/5', 'w-full'] as const;
+    return classes[completedCount] ?? 'w-0';
+  });
+  const progressMessage = $derived.by(() => {
+    if (completedCount === 0) {
+      return `0 / ${STEP_COUNT} くりあ！ さあ、ステップ1から はじめよう！`;
+    }
+    if (completedCount < STEP_COUNT) {
+      return `${completedCount} / ${STEP_COUNT} くりあ！ すごいぞ、そのちょうし！`;
+    }
+    return `🎉 ${STEP_COUNT} / ${STEP_COUNT} ぜんぶ くりあ！ かんそうぶん マスターだ！`;
+  });
+
+  function fusenClass(color: FusenTag['color']): string {
+    if (color === 'yellow') {
+      return 'bg-[#FEF08A] text-[#1F2937] border border-[#EAB308]';
+    }
+    if (color === 'blue') {
+      return 'bg-[#BAE6FD] text-[#1F2937] border border-[#0284C7]';
+    }
+    return 'bg-[#FECDD3] text-[#1F2937] border border-[#E11D48]';
+  }
+</script>
+
+<div class="min-w-0">
+  {#if kidsStore.storageWarning}
+    <div
+      role="status"
+      aria-live="polite"
+      data-testid="storage-warning"
+      class="mb-4 rounded-2xl border-2 border-[#D97706] bg-[#FEF3C7] px-4 py-3 text-sm font-bold text-[#1F2937]"
+    >
+      ⚠️ このブラウザでは 自動ほぞんが できない じょうたいだよ。つくった メモや 設計図は コピーして
+      のこしてね！
+    </div>
+  {/if}
+
+  <p class="mt-0 mb-3 text-[15px] text-[#374151]">
+    できた ステップに チェックを いれよう！（3日〜5日に わけると ラクだよ）
+  </p>
+
+  <div
+    class="relative my-3 h-6 overflow-hidden rounded-full bg-[#E2E8F0]"
+    role="progressbar"
+    aria-label="ぼうけんマップの すすみぐあい"
+    aria-valuemin={0}
+    aria-valuemax={STEP_COUNT}
+    aria-valuenow={completedCount}
+  >
+    <div
+      data-testid="progress-bar"
+      class={`h-full rounded-full bg-gradient-to-r from-[#34D399] to-[#38BDF8] transition-[width] duration-300 ease-out ${progressWidthClass}`}
+    ></div>
+  </div>
+
+  <p
+    data-testid="progress-text"
+    aria-live="polite"
+    class="mb-4 text-[15px] font-bold text-[#0369A1]"
+  >
+    {progressMessage}
+  </p>
+
+  <div class="flex flex-col gap-3">
+    {#each KIDS_STEPS as step (step.id)}
+      {@const done = kidsStore.data.steps[step.id]}
+      <label
+        class={`flex min-w-0 cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition-colors ${
+          done ? 'border-[#10B981] bg-[#ECFDF5]' : 'border-[#CBD5E1] bg-[#F8FAFC]'
+        }`}
+      >
+        <span class="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center">
+          <input
+            type="checkbox"
+            checked={done}
+            data-testid={`kids-step-${step.id}`}
+            onchange={(e) => setKidsStep(step.id, e.currentTarget.checked)}
+            class="h-6 w-6 cursor-pointer accent-[#059669]"
+          />
+        </span>
+        <div class="min-w-0 flex-1">
+          <h3 class="m-0 mb-1 text-[17px] font-bold text-[#1F2937]">{step.title}</h3>
+          <p class="m-0 text-[15px] leading-relaxed text-[#374151]">{step.body}</p>
+          {#if step.fusenTags && step.fusenTags.length > 0}
+            <div class="mt-2.5 flex flex-wrap gap-2">
+              {#each step.fusenTags as tag (tag.label)}
+                <span
+                  class={`rounded-lg px-2.5 py-1 text-[13.5px] font-bold ${fusenClass(tag.color)}`}
+                >
+                  {tag.label}
+                </span>
+              {/each}
+            </div>
+          {/if}
+        </div>
+      </label>
+    {/each}
+  </div>
+</div>

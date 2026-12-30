@@ -1,0 +1,89 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-parents-bg: #f6f7f9;
+  --color-parents-surface: #ffffff;
+  --color-parents-navy: #1e3a5f;
+  --color-parents-accent: #2563eb;
+  --color-parents-accent-soft: #eff6ff;
+  --color-parents-teal: #0f766e;
+  --color-parents-teal-soft: #f0fdfa;
+  --color-parents-amber: #b45309;
+  --color-parents-amber-soft: #fffbeb;
+  --color-parents-rose: #be123c;
+  --color-parents-rose-soft: #fff1f2;
+  --color-parents-text: #1f2937;
+  --color-parents-muted: #4b5563;
+  --color-parents-border: #e5e7eb;
+  --font-parents:
+    'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', -apple-system, BlinkMacSystemFont,
+    sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-parents);
+    background-color: var(--color-parents-bg);
+    color: var(--color-parents-text);
+    line-height: 1.75;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
+
+  section[id] {
+    scroll-margin-top: 84px;
+  }
+
+  textarea,
+  input[type='text'] {
+    font-size: 16px;
+    color: var(--color-parents-text);
+  }
+
+  textarea::placeholder,
+  input::placeholder {
+    color: #4b5563;
+    opacity: 1;
+  }
+
+  :focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 2px;
+  }
+}
+
+.parents-header {
+  background: linear-gradient(135deg, #1e3a5f 0%, #2b5282 100%);
+  color: #ffffff;
+}
+
+.parents-section {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+@media print {
+  nav.sticky-nav,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+    font-size: 12pt;
+  }
+
+  .parents-section,
+  .print-keep {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+}

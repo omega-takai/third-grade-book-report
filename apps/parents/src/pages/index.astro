@@ -1,0 +1,370 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ParentSteps from '../components/ParentSteps.svelte';
+import ParagraphGuide from '../components/ParagraphGuide.svelte';
+import QaFilter from '../components/QaFilter.svelte';
+import InterviewMemo from '../components/InterviewMemo.svelte';
+import { BOUNDARY_ROWS } from '../data/boundary';
+import { TRAINING_ROWS } from '../data/training';
+
+const pageTitle = '小学3年生の読書感想文 伴走サポートガイド｜保護者向け';
+const pageDescription =
+  '小学3年生の読書感想文で「書けない」「あらすじばかり」「親子げんか」を防ぐ保護者向け伴走ガイド。5ステップ計画、4段落800/1,200字配分、開いた質問＆OK/NG声かけ、親子インタビューメモ帳を収録。';
+const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-report'].join('/');
+---
+
+<Layout title={pageTitle} description={pageDescription}>
+  <header class="parents-header px-4 pt-8 pb-10">
+    <div class="mx-auto max-w-[940px]">
+      <span
+        class="mb-3 inline-block rounded-full bg-white/15 px-3 py-1 text-[12.5px] font-bold tracking-wider text-white"
+      >
+        保護者向け 伴走ガイド
+      </span>
+      <h1 class="m-0 mb-2.5 text-[clamp(22px,4vw,30px)] leading-snug font-bold text-white">
+        小学3年生の読書感想文 サポートナビ
+      </h1>
+      <p class="m-0 max-w-[720px] text-[15px] text-white/90">
+        「書けない」「あらすじばかり」「毎年親子げんかになる」を卒業するための、考え方の転換・5ステップ伴走法・開いた質問集・日常トレーニングを1ページにまとめました。
+      </p>
+    </div>
+  </header>
+
+  <nav
+    aria-label="ページ内ナビゲーション"
+    class="sticky-nav sticky top-0 z-20 border-b border-[#E5E7EB] bg-white/95 backdrop-blur-sm"
+  >
+    <div class="mx-auto flex max-w-[940px] gap-1.5 overflow-x-auto px-3.5 py-2">
+      <a
+        href="#why"
+        class="inline-flex min-h-[44px] shrink-0 items-center rounded-lg px-3 text-[13.5px] font-bold whitespace-nowrap text-[#1E3A5F] no-underline transition-colors hover:bg-[#EFF6FF] hover:text-[#2563EB]"
+      >
+        1. なぜ小3でつまずく？
+      </a>
+      <a
+        href="#roadmap"
+        class="inline-flex min-h-[44px] shrink-0 items-center rounded-lg px-3 text-[13.5px] font-bold whitespace-nowrap text-[#1E3A5F] no-underline transition-colors hover:bg-[#EFF6FF] hover:text-[#2563EB]"
+      >
+        2. 5ステップ伴走
+      </a>
+      <a
+        href="#structure"
+        class="inline-flex min-h-[44px] shrink-0 items-center rounded-lg px-3 text-[13.5px] font-bold whitespace-nowrap text-[#1E3A5F] no-underline transition-colors hover:bg-[#EFF6FF] hover:text-[#2563EB]"
+      >
+        3. 4段落構成
+      </a>
+      <a
+        href="#questions"
+        class="inline-flex min-h-[44px] shrink-0 items-center rounded-lg px-3 text-[13.5px] font-bold whitespace-nowrap text-[#1E3A5F] no-underline transition-colors hover:bg-[#EFF6FF] hover:text-[#2563EB]"
+      >
+        4. 開いた質問＆OK/NG
+      </a>
+      <a
+        href="#interview"
+        class="inline-flex min-h-[44px] shrink-0 items-center rounded-lg px-3 text-[13.5px] font-bold whitespace-nowrap text-[#1E3A5F] no-underline transition-colors hover:bg-[#EFF6FF] hover:text-[#2563EB]"
+      >
+        5. インタビューメモ帳
+      </a>
+      <a
+        href="#boundary"
+        class="inline-flex min-h-[44px] shrink-0 items-center rounded-lg px-3 text-[13.5px] font-bold whitespace-nowrap text-[#1E3A5F] no-underline transition-colors hover:bg-[#EFF6FF] hover:text-[#2563EB]"
+      >
+        6. サポートと代筆
+      </a>
+      <a
+        href="#daily"
+        class="inline-flex min-h-[44px] shrink-0 items-center rounded-lg px-3 text-[13.5px] font-bold whitespace-nowrap text-[#1E3A5F] no-underline transition-colors hover:bg-[#EFF6FF] hover:text-[#2563EB]"
+      >
+        7. 普段のトレーニング
+      </a>
+    </div>
+  </nav>
+
+  <main class="mx-auto max-w-[940px] px-4 pt-6 pb-16">
+    <!-- 1. なぜ小3でつまずくのか -->
+    <section id="why" class="parents-section mb-5 p-5 sm:p-6">
+      <div
+        class="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-[#EEF2F7] pb-2.5"
+      >
+        <h2 class="m-0 text-[19px] font-bold text-[#1E3A5F]">
+          1. なぜ小学3年生で急に書けなくなるのか？
+        </h2>
+        <span class="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[12px] font-bold text-[#1D4ED8]">
+          原因とマインドセット
+        </span>
+      </div>
+      <p class="mt-0 mb-4 text-[15px]">
+        つまずきの原因は意欲や才能の不足ではなく、<strong>「9歳の壁（抽象思考への移行期）」</strong
+        >と<strong>「中学年からの急激な要求水準の変化」</strong>、そして<strong
+          >「書く前の準備不足」</strong
+        >にあります。
+      </p>
+
+      <div class="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+        <div class="min-w-0 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] p-4">
+          <h3 class="mt-0 mb-2 text-[15.5px] font-bold text-[#1E3A5F]">
+            📏 規定字数が一気に1.5倍へ
+          </h3>
+          <div class="my-2.5">
+            <div class="mb-1 flex justify-between text-[13.5px] font-bold">
+              <span>小1・2（低学年）</span>
+              <span>800字以内（2枚）</span>
+            </div>
+            <div class="h-4.5 overflow-hidden rounded-full bg-[#E2E8F0]">
+              <div class="h-full w-2/3 rounded-full bg-[#64748B]"></div>
+            </div>
+          </div>
+          <div class="my-2.5">
+            <div class="mb-1 flex justify-between text-[13.5px] font-bold">
+              <span>小3・4（中学年）</span>
+              <span class="text-[#1D4ED8]">1,200字以内（3枚）</span>
+            </div>
+            <div class="h-4.5 overflow-hidden rounded-full bg-[#E2E8F0]">
+              <div class="h-full w-full rounded-full bg-[#2563EB]"></div>
+            </div>
+          </div>
+          <p class="mt-2 mb-0 text-[13px] text-[#4B5563]">
+            ※全国コンクールの規定（句読点・改行の空白マス含む、題名・氏名は除く）。学校により800〜1,200字と異なります。
+          </p>
+        </div>
+
+        <div class="min-w-0 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] p-4">
+          <h3 class="mt-0 mb-2 text-[15.5px] font-bold text-[#1E3A5F]">
+            🧠 あらすじばかりになる構造的理由
+          </h3>
+          <ul class="m-0 list-disc space-y-1.5 pl-5 text-[14.2px] text-[#1F2937]">
+            <li>小3・4は出来事を順番に正確に思い出す力が伸びるため、「何が起きたか」は書ける。</li>
+            <li>一方、「自分はどう思ったか」は問いかけられないと頭に浮かびにくい。</li>
+            <li>
+              学習指導要領でも「順序立てる」から「筋道立てて段落を構成し推敲する」へ一段階上がる。
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="min-w-0 rounded-xl border border-[#99F6E4] bg-[#F0FDFA] p-3.5">
+          <strong class="mb-1 block text-[14.5px] text-[#0F766E]">① 語彙力より「細分化力」</strong>
+          <p class="m-0 text-[13.5px] text-[#1F2937]">
+            難しい熟語は不要。「どのセリフの、どこが」と細かく絞るだけで自分だけの言葉になります。
+          </p>
+        </div>
+        <div class="min-w-0 rounded-xl border border-[#99F6E4] bg-[#F0FDFA] p-3.5">
+          <strong class="mb-1 block text-[14.5px] text-[#0F766E]">
+            ② 「面白かった」は出発点
+          </strong>
+          <p class="m-0 text-[13.5px] text-[#1F2937]">
+            心が動いた合図です。否定せず受け止め、問いかけで言葉へつなぎます。
+          </p>
+        </div>
+        <div class="min-w-0 rounded-xl border border-[#99F6E4] bg-[#F0FDFA] p-3.5">
+          <strong class="mb-1 block text-[14.5px] text-[#0F766E]">③ 優等生的な教訓は不要</strong>
+          <p class="m-0 text-[13.5px] text-[#1F2937]">
+            「納得できない」「自分ならしない」といった違和感や価値観のぶつかりこそ感想の宝です。
+          </p>
+        </div>
+        <div class="min-w-0 rounded-xl border border-[#99F6E4] bg-[#F0FDFA] p-3.5">
+          <strong class="mb-1 block text-[14.5px] text-[#0F766E]">
+            ④ 友達におしゃべりする感覚
+          </strong>
+          <p class="m-0 text-[13.5px] text-[#1F2937]">
+            型に縛る前に「誰に何を伝えたいか」を想像しながら話すところから始めます。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 5ステップ伴走チェックリスト -->
+    <section id="roadmap" class="parents-section mb-5 p-5 sm:p-6">
+      <div
+        class="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-[#EEF2F7] pb-2.5"
+      >
+        <h2 class="m-0 text-[19px] font-bold text-[#1E3A5F]">
+          2. 1日で終わらせない「5ステップ伴走スケジュール」
+        </h2>
+        <span class="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[12px] font-bold text-[#1D4ED8]">
+          3〜6日に分割
+        </span>
+      </div>
+      <ParentSteps client:load />
+    </section>
+
+    <!-- 3. 4段落構成ガイド -->
+    <section id="structure" class="parents-section mb-5 p-5 sm:p-6">
+      <div
+        class="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-[#EEF2F7] pb-2.5"
+      >
+        <h2 class="m-0 text-[19px] font-bold text-[#1E3A5F]">
+          3. あらすじ沼を防ぐ「4段落構成」配分ガイド
+        </h2>
+        <span class="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[12px] font-bold text-[#1D4ED8]">
+          800字・1,200字対応
+        </span>
+      </div>
+      <ParagraphGuide client:load />
+    </section>
+
+    <!-- 4. 開いた質問＆OK/NG声かけ -->
+    <section id="questions" class="parents-section mb-5 p-5 sm:p-6">
+      <div
+        class="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-[#EEF2F7] pb-2.5"
+      >
+        <h2 class="m-0 text-[19px] font-bold text-[#1E3A5F]">
+          4. そのまま使える「開いた質問」＆ OK/NG声かけ集
+        </h2>
+        <span class="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[12px] font-bold text-[#1D4ED8]">
+          場面別フィルター
+        </span>
+      </div>
+      <QaFilter client:load />
+    </section>
+
+    <!-- 5. 親子インタビュー・メモ帳 -->
+    <section id="interview" class="parents-section mb-5 p-5 sm:p-6">
+      <div
+        class="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-[#EEF2F7] pb-2.5"
+      >
+        <h2 class="m-0 text-[19px] font-bold text-[#1E3A5F]">
+          5. 親子インタビュー・メモ帳（自動保存つき）
+        </h2>
+        <span class="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[12px] font-bold text-[#1D4ED8]">
+          実践ツール
+        </span>
+      </div>
+      <InterviewMemo client:load />
+    </section>
+
+    <!-- 6. サポートと代筆の境界線 -->
+    <section id="boundary" class="parents-section mb-5 p-5 sm:p-6">
+      <div
+        class="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-[#EEF2F7] pb-2.5"
+      >
+        <h2 class="m-0 text-[19px] font-bold text-[#1E3A5F]">
+          6. 「適切なサポート」と「代筆」の境界線
+        </h2>
+        <span class="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[12px] font-bold text-[#1D4ED8]">
+          親子げんか予防
+        </span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-[14px]">
+          <thead>
+            <tr>
+              <th
+                class="w-[18%] border border-[#E5E7EB] bg-[#F1F5F9] px-3 py-2.5 text-left font-bold text-[#1E3A5F]"
+              >
+                工程
+              </th>
+              <th
+                class="w-[41%] border border-[#E5E7EB] bg-[#F1F5F9] px-3 py-2.5 text-left font-bold text-[#1E3A5F]"
+              >
+                積極的にやってよいサポート（OK）
+              </th>
+              <th
+                class="w-[41%] border border-[#E5E7EB] bg-[#F1F5F9] px-3 py-2.5 text-left font-bold text-[#1E3A5F]"
+              >
+                避けるべき代筆・過干渉（NG）
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              BOUNDARY_ROWS.map((row) => (
+                <tr>
+                  <td class="border border-[#E5E7EB] px-3 py-2.5 align-top font-bold text-[#1F2937]">
+                    {row.stage}
+                  </td>
+                  <td class="border border-[#E5E7EB] px-3 py-2.5 align-top text-[#1F2937]">
+                    {row.ok}
+                  </td>
+                  <td class="border border-[#E5E7EB] px-3 py-2.5 align-top text-[#1F2937]">
+                    {row.ng}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <div
+        class="mt-3.5 rounded-lg border-l-4 border-[#F59E0B] bg-[#FFFBEB] px-3.5 py-3 text-[14px] text-[#1F2937]"
+      >
+        <strong>親の「直したい衝動」を抑えるコツ：</strong
+        >「直す」より「聞く（ここはどんなことが言いたかったの？）」を選びましょう。たどたどしくても自分の言葉で書き切った経験こそが、次につながる自信になります。
+      </div>
+    </section>
+
+    <!-- 7. 普段のトレーニング -->
+    <section id="daily" class="parents-section mb-5 p-5 sm:p-6">
+      <div
+        class="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-[#EEF2F7] pb-2.5"
+      >
+        <h2 class="m-0 text-[19px] font-bold text-[#1E3A5F]">
+          7. 普段からできる！低負荷な国語力・感想力トレーニング
+        </h2>
+        <span class="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[12px] font-bold text-[#1D4ED8]">
+          日常のスキマ時間
+        </span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-[14px]">
+          <thead>
+            <tr>
+              <th
+                class="w-[22%] border border-[#E5E7EB] bg-[#F1F5F9] px-3 py-2.5 text-left font-bold text-[#1E3A5F]"
+              >
+                タイミング
+              </th>
+              <th
+                class="w-[30%] border border-[#E5E7EB] bg-[#F1F5F9] px-3 py-2.5 text-left font-bold text-[#1E3A5F]"
+              >
+                トレーニング方法
+              </th>
+              <th
+                class="border border-[#E5E7EB] bg-[#F1F5F9] px-3 py-2.5 text-left font-bold text-[#1E3A5F]"
+              >
+                具体的なやり方と効果
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              TRAINING_ROWS.map((row) => (
+                <tr>
+                  <td class="border border-[#E5E7EB] px-3 py-2.5 align-top font-bold text-[#1F2937]">
+                    {row.timing}
+                  </td>
+                  <td class="border border-[#E5E7EB] px-3 py-2.5 align-top text-[#1F2937]">
+                    {row.method}
+                  </td>
+                  <td class="border border-[#E5E7EB] px-3 py-2.5 align-top text-[#1F2937]">
+                    {row.detail}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="px-4 py-6 text-center text-[13px] text-[#4B5563]">
+    <p class="m-0 mb-1 font-bold text-[#1E3A5F]">
+      小学3年生の読書感想文
+      伴走サポートガイド｜「本を読んで、親とおしゃべりして、自分の言葉で形にできた」成功体験を大切に。
+    </p>
+    <p class="m-0">
+      運営：omega-takai（
+      <a
+        href={repoUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="font-bold text-[#2563EB] underline hover:text-[#1D4ED8]"
+      >
+        GitHub: omega-takai/third-grade-book-report
+      </a>
+      ）｜入力されたメモはお使いのブラウザ内のみに保存され、外部へ送信されません。
+    </p>
+  </footer>
+</Layout>

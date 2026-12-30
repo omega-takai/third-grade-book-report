@@ -1,0 +1,36 @@
+{
+  "name": "third-grade-book-report",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": ">=26.0.0",
+    "pnpm": ">=12.0.0"
+  },
+  "scripts": {
+    "dev:kids": "pnpm --filter @bookreport/kids dev",
+    "dev:parents": "pnpm --filter @bookreport/parents dev",
+    "build": "pnpm --filter @bookreport/kids build && pnpm --filter @bookreport/parents build",
+    "check": "pnpm --filter @bookreport/shared check && pnpm --filter @bookreport/kids check && pnpm --filter @bookreport/parents check",
+    "lint": "eslint --max-warnings=0 . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@eslint/js": "catalog:",
+    "@playwright/test": "catalog:",
+    "eslint": "catalog:",
+    "eslint-config-prettier": "catalog:",
+    "eslint-plugin-astro": "catalog:",
+    "eslint-plugin-svelte": "catalog:",
+    "globals": "catalog:",
+    "prettier": "catalog:",
+    "prettier-plugin-astro": "catalog:",
+    "prettier-plugin-svelte": "catalog:",
+    "typescript": "catalog:",
+    "typescript-eslint": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="かんそうぶん たんけんたい">
+  <rect width="64" height="64" rx="16" fill="#FF8A3D" />
+  <path d="M14 19c0-2.2 1.8-4 4-4h11c2.2 0 4 1.8 4 4v29c-2-1.8-5-2.6-8-2.6H18c-2.2 0-4-1.8-4-4V19Z" fill="#FFFBF2" stroke="#1F2937" stroke-width="2.5" stroke-linejoin="round" />
+  <path d="M50 19c0-2.2-1.8-4-4-4H35c-2.2 0-4 1.8-4 4v29c2-1.8 5-2.6 8-2.6h7c2.2 0 4-1.8 4-4V19Z" fill="#FFFBF2" stroke="#1F2937" stroke-width="2.5" stroke-linejoin="round" />
+  <circle cx="44" cy="24" r="4" fill="#38BDF8" stroke="#1F2937" stroke-width="2" />
+</svg>

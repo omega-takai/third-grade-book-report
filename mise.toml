@@ -1,0 +1,51 @@
+[tools]
+node = "26"
+pnpm = "12"
+
+[tasks.install]
+description = "依存パッケージをインストールする"
+run = "pnpm install"
+
+[tasks.install-frozen]
+description = "ロックファイル厳格一致で依存パッケージを検証する"
+run = "pnpm install --frozen-lockfile"
+
+[tasks.audit]
+description = "High以上の脆弱性を検査する"
+run = "pnpm audit --audit-level=high"
+
+[tasks.lint]
+description = "ESLint（警告ゼロ）とPrettierフォーマットを検査する"
+run = "pnpm lint"
+
+[tasks.format]
+description = "Prettierで全ファイルを整形する"
+run = "pnpm format"
+
+[tasks.check]
+description = "TypeScriptとAstro/Svelteの型チェックを実行する"
+run = "pnpm check"
+
+[tasks.test]
+description = "Vitestで単体テストを実行する"
+run = "pnpm test"
+
+[tasks.build]
+description = "子ども向け・保護者向けの両サイトをビルドする"
+run = "pnpm build"
+
+[tasks.test-e2e]
+description = "Playwrightで両サイトのE2Eテストを実行する"
+run = "pnpm test:e2e"
+
+[tasks.dev-kids]
+description = "子ども向けサイトの開発サーバーを起動する"
+run = "pnpm dev:kids"
+
+[tasks.dev-parents]
+description = "保護者向けサイトの開発サーバーを起動する"
+run = "pnpm dev:parents"
+
+[tasks.verify]
+description = "Step 0〜2の品質ゲート一式を実行する"
+run = "pnpm install --frozen-lockfile && pnpm audit --audit-level=high && pnpm lint && pnpm check && pnpm test && pnpm build && pnpm test:e2e"
