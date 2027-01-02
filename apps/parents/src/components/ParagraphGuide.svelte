@@ -5,6 +5,7 @@
     type TargetLength,
   } from '@bookreport/shared';
   import { PARAGRAPH_GUIDE_COPY } from '../data/paragraphs-parents';
+  import { getKidsSiteUrl } from '../lib/kids-links';
 
   let mode = $state<TargetLength>(DEFAULT_PARENTS_TARGET_LENGTH);
   let btn1200: HTMLButtonElement | undefined;
@@ -16,6 +17,7 @@
     return allocations.map((alloc, idx) => ({
       ...alloc,
       title: copies[idx]?.title ?? '',
+      kidsSource: copies[idx]?.kidsSource ?? '',
       desc: copies[idx]?.desc ?? '',
     }));
   });
@@ -128,6 +130,11 @@
             <span>{item.chars}字（{item.ratioLabel}）</span>
           </div>
           <h3 class="m-0 mb-1.5 text-[14.5px] font-bold text-[#1F2937]">{item.title}</h3>
+          <span
+            class="mb-1.5 inline-block rounded-full border border-[#FDBA74] bg-[#FFF7ED] px-2 py-0.5 text-[11px] font-bold text-[#9A3412]"
+          >
+            {item.kidsSource}
+          </span>
           <p class="m-0 text-[13.5px] leading-relaxed text-[#4B5563]">{item.desc}</p>
         </div>
       {/each}
@@ -140,5 +147,16 @@
     <span aria-hidden="true">💡</span>
     <strong>バランス確認のコツ：</strong
     >清書前の音読時に「本の話」と「自分の話（経験・気持ち）」のどちらが長いか一緒に数えてみてください。自分の気持ちや意見が半分以上を占めていれば、あらすじ沼を脱出できています。
+  </div>
+
+  <div class="no-print mt-3">
+    <a
+      href={getKidsSiteUrl('memo')}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="inline-flex min-h-[44px] items-center rounded-lg border border-[#C2410C] bg-[#FFF7ED] px-3.5 py-1.5 text-[13.5px] font-bold text-[#9A3412] no-underline transition-colors hover:bg-[#FFEDD5]"
+    >
+      子ども版「3つの はこメモ＆設計図メーカー」を開く（別タブ） ↗
+    </a>
   </div>
 </div>

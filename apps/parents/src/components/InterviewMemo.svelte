@@ -1,6 +1,7 @@
 <script lang="ts">
   import { copyTextToClipboard, countGraphemes, PARENTS_INPUT_LIMITS } from '@bookreport/shared';
   import { formatParentInterviewText } from '../lib/interview-text';
+  import { getKidsSiteUrl } from '../lib/kids-links';
   import {
     clearInterviewFields,
     flushParentsState,
@@ -115,15 +116,22 @@
 
   <div class="grid gap-3">
     <div class="min-w-0">
-      <div class="mb-1 flex items-baseline justify-between gap-2">
+      <div class="mb-1 flex flex-wrap items-baseline justify-between gap-2">
         <label for="iv1" class="text-[14.5px] font-bold text-[#1E3A5F]">
           Q1. 「いちばん心に残ったのはどのページ？」「ドキドキしたのはどこ？」
         </label>
-        {#if remainingCharsHint(parentsStore.data.iv1, PARENTS_INPUT_LIMITS.iv1)}
-          <span class="shrink-0 text-[12px] font-bold text-[#4B5563]">
-            {remainingCharsHint(parentsStore.data.iv1, PARENTS_INPUT_LIMITS.iv1)}
+        <div class="flex flex-wrap items-center gap-2">
+          <span
+            class="rounded-full border border-[#FDBA74] bg-[#FFF7ED] px-2.5 py-0.5 text-[11.5px] font-bold text-[#9A3412]"
+          >
+            子ども版対応：王さまふせん → はこ①（本の どこで）
           </span>
-        {/if}
+          {#if remainingCharsHint(parentsStore.data.iv1, PARENTS_INPUT_LIMITS.iv1)}
+            <span class="shrink-0 text-[12px] font-bold text-[#4B5563]">
+              {remainingCharsHint(parentsStore.data.iv1, PARENTS_INPUT_LIMITS.iv1)}
+            </span>
+          {/if}
+        </div>
       </div>
       <textarea
         id="iv1"
@@ -137,15 +145,30 @@
     </div>
 
     <div class="min-w-0">
-      <div class="mb-1 flex items-baseline justify-between gap-2">
+      <div class="mb-1 flex flex-wrap items-baseline justify-between gap-2">
         <label for="iv2" class="text-[14.5px] font-bold text-[#1E3A5F]">
           Q2. 「そのときどんな気持ちだった？（うれしい？くやしい？びっくり？それとも…）」
         </label>
-        {#if remainingCharsHint(parentsStore.data.iv2, PARENTS_INPUT_LIMITS.iv2)}
-          <span class="shrink-0 text-[12px] font-bold text-[#4B5563]">
-            {remainingCharsHint(parentsStore.data.iv2, PARENTS_INPUT_LIMITS.iv2)}
+        <div class="flex flex-wrap items-center gap-2">
+          <span
+            class="rounded-full border border-[#FDBA74] bg-[#FFF7ED] px-2.5 py-0.5 text-[11.5px] font-bold text-[#9A3412]"
+          >
+            子ども版対応：きもちことば ずかん
           </span>
-        {/if}
+          <a
+            href={getKidsSiteUrl('feelings')}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="no-print text-[12px] font-bold text-[#2563EB] underline hover:text-[#1D4ED8]"
+          >
+            ずかんを開く（別タブ） ↗
+          </a>
+          {#if remainingCharsHint(parentsStore.data.iv2, PARENTS_INPUT_LIMITS.iv2)}
+            <span class="shrink-0 text-[12px] font-bold text-[#4B5563]">
+              {remainingCharsHint(parentsStore.data.iv2, PARENTS_INPUT_LIMITS.iv2)}
+            </span>
+          {/if}
+        </div>
       </div>
       <textarea
         id="iv2"
@@ -159,15 +182,22 @@
     </div>
 
     <div class="min-w-0">
-      <div class="mb-1 flex items-baseline justify-between gap-2">
+      <div class="mb-1 flex flex-wrap items-baseline justify-between gap-2">
         <label for="iv3" class="text-[14.5px] font-bold text-[#1E3A5F]">
           Q3. 「もし自分が主人公だったらどうしてた？ 同じようなこと前になかった？」★最重要
         </label>
-        {#if remainingCharsHint(parentsStore.data.iv3, PARENTS_INPUT_LIMITS.iv3)}
-          <span class="shrink-0 text-[12px] font-bold text-[#4B5563]">
-            {remainingCharsHint(parentsStore.data.iv3, PARENTS_INPUT_LIMITS.iv3)}
+        <div class="flex flex-wrap items-center gap-2">
+          <span
+            class="rounded-full border border-[#2563EB] bg-[#EFF6FF] px-2.5 py-0.5 text-[11.5px] font-bold text-[#1D4ED8]"
+          >
+            子ども版対応：はこ② ★いちばん大事
           </span>
-        {/if}
+          {#if remainingCharsHint(parentsStore.data.iv3, PARENTS_INPUT_LIMITS.iv3)}
+            <span class="shrink-0 text-[12px] font-bold text-[#4B5563]">
+              {remainingCharsHint(parentsStore.data.iv3, PARENTS_INPUT_LIMITS.iv3)}
+            </span>
+          {/if}
+        </div>
       </div>
       <textarea
         id="iv3"
@@ -181,15 +211,22 @@
     </div>
 
     <div class="min-w-0">
-      <div class="mb-1 flex items-baseline justify-between gap-2">
+      <div class="mb-1 flex flex-wrap items-baseline justify-between gap-2">
         <label for="iv4" class="text-[14.5px] font-bold text-[#1E3A5F]">
           Q4. 「主人公と自分でちがうところは？ 明日からやってみたい小さなことは？」
         </label>
-        {#if remainingCharsHint(parentsStore.data.iv4, PARENTS_INPUT_LIMITS.iv4)}
-          <span class="shrink-0 text-[12px] font-bold text-[#4B5563]">
-            {remainingCharsHint(parentsStore.data.iv4, PARENTS_INPUT_LIMITS.iv4)}
+        <div class="flex flex-wrap items-center gap-2">
+          <span
+            class="rounded-full border border-[#FDBA74] bg-[#FFF7ED] px-2.5 py-0.5 text-[11.5px] font-bold text-[#9A3412]"
+          >
+            子ども版対応：はこ③（だから 思ったこと）
           </span>
-        {/if}
+          {#if remainingCharsHint(parentsStore.data.iv4, PARENTS_INPUT_LIMITS.iv4)}
+            <span class="shrink-0 text-[12px] font-bold text-[#4B5563]">
+              {remainingCharsHint(parentsStore.data.iv4, PARENTS_INPUT_LIMITS.iv4)}
+            </span>
+          {/if}
+        </div>
       </div>
       <textarea
         id="iv4"
@@ -263,12 +300,22 @@
     </div>
   {/if}
 
-  <p
-    class="mt-3 mb-0 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-3.5 py-2.5 text-[13.5px] text-[#1F2937]"
+  <div
+    class="mt-3 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-3.5 py-2.5 text-[13.5px] text-[#1F2937]"
   >
-    <strong>次のステップのコツ：</strong>
-    コピーしたメモを子どもと一緒に見ながら、「3つの箱（場面・自分の経験・これからの行動）」へ分けて書き出してみましょう。
-  </p>
+    <p class="m-0">
+      <strong>次のステップのコツ：</strong>
+      コピーしたメモを子どもと一緒に見ながら、子ども版の「3つの はこメモ メーカー」（はこ①〜③）へ分けて書き出してみましょう。
+    </p>
+    <a
+      href={getKidsSiteUrl('memo')}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="no-print mt-2 inline-flex min-h-[44px] items-center rounded-lg border border-[#C2410C] bg-[#FFF7ED] px-3.5 py-1.5 text-[13.5px] font-bold text-[#9A3412] no-underline transition-colors hover:bg-[#FFEDD5]"
+    >
+      子ども版「3つの はこメモ メーカー」を開く（別タブ） ↗
+    </a>
+  </div>
 
   <p class="no-print mt-2.5 mb-0 text-[13px] text-[#4B5563]">
     ※ ブラウザの仕様（Safari

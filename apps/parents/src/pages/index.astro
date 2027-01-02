@@ -6,6 +6,7 @@ import QaFilter from '../components/QaFilter.svelte';
 import InterviewMemo from '../components/InterviewMemo.svelte';
 import { BOUNDARY_ROWS } from '../data/boundary';
 import { TRAINING_ROWS } from '../data/training';
+import { getKidsSiteUrl } from '../lib/kids-links';
 
 const pageTitle = '小学3年生の読書感想文 伴走サポートガイド｜保護者向け';
 const pageDescription =
@@ -29,6 +30,17 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
       <p class="m-0 max-w-[720px] text-[15px] text-white/90">
         「書けない」「あらすじばかり」「毎年親子げんかになる」を卒業するための、考え方の転換・5ステップ伴走法・開いた質問集・日常トレーニングを1ページにまとめました。
       </p>
+      <div class="no-print mt-4">
+        <a
+          href={getKidsSiteUrl()}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-testid="parents-kids-site-link"
+          class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-white/40 bg-white px-4 py-2 text-[14px] font-bold text-[#1E3A5F] no-underline shadow-sm transition-colors hover:bg-[#FFF7ED]"
+        >
+          <span aria-hidden="true">📚</span> 子ども向けサイトを開く（別タブ） ↗
+        </a>
+      </div>
     </div>
   </header>
 
@@ -50,22 +62,22 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
         2. 5ステップ伴走
       </a>
       <a
+        href="#interview"
+        class="inline-flex min-h-[44px] shrink-0 items-center rounded-lg px-3 text-[13.5px] font-bold whitespace-nowrap text-[#1E3A5F] no-underline transition-colors hover:bg-[#EFF6FF] hover:text-[#2563EB]"
+      >
+        3. インタビューメモ帳
+      </a>
+      <a
         href="#structure"
         class="inline-flex min-h-[44px] shrink-0 items-center rounded-lg px-3 text-[13.5px] font-bold whitespace-nowrap text-[#1E3A5F] no-underline transition-colors hover:bg-[#EFF6FF] hover:text-[#2563EB]"
       >
-        3. 4段落構成
+        4. 4段落構成
       </a>
       <a
         href="#questions"
         class="inline-flex min-h-[44px] shrink-0 items-center rounded-lg px-3 text-[13.5px] font-bold whitespace-nowrap text-[#1E3A5F] no-underline transition-colors hover:bg-[#EFF6FF] hover:text-[#2563EB]"
       >
-        4. 開いた質問＆OK/NG
-      </a>
-      <a
-        href="#interview"
-        class="inline-flex min-h-[44px] shrink-0 items-center rounded-lg px-3 text-[13.5px] font-bold whitespace-nowrap text-[#1E3A5F] no-underline transition-colors hover:bg-[#EFF6FF] hover:text-[#2563EB]"
-      >
-        5. インタビューメモ帳
+        5. 開いた質問＆OK/NG
       </a>
       <a
         href="#boundary"
@@ -242,49 +254,49 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
       <ParentSteps client:load />
     </section>
 
-    <!-- 3. 4段落構成ガイド -->
-    <section id="structure" class="parents-section mb-5 p-5 sm:p-6">
-      <div
-        class="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-[#EEF2F7] pb-2.5"
-      >
-        <h2 class="m-0 text-[19px] font-bold text-[#1E3A5F]">
-          3. あらすじ沼を防ぐ「4段落構成」配分ガイド
-        </h2>
-        <span class="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[12px] font-bold text-[#1D4ED8]">
-          800字・1,200字対応
-        </span>
-      </div>
-      <ParagraphGuide client:visible={{ rootMargin: '200px' }} />
-    </section>
-
-    <!-- 4. 開いた質問＆OK/NG声かけ -->
-    <section id="questions" class="parents-section mb-5 p-5 sm:p-6">
-      <div
-        class="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-[#EEF2F7] pb-2.5"
-      >
-        <h2 class="m-0 text-[19px] font-bold text-[#1E3A5F]">
-          4. そのまま使える「開いた質問」＆ OK/NG声かけ集
-        </h2>
-        <span class="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[12px] font-bold text-[#1D4ED8]">
-          場面別フィルター
-        </span>
-      </div>
-      <QaFilter client:visible={{ rootMargin: '200px' }} />
-    </section>
-
-    <!-- 5. 親子インタビュー・メモ帳 -->
+    <!-- 3. 親子インタビュー・メモ帳（ステップ3連動） -->
     <section id="interview" class="parents-section mb-5 p-5 sm:p-6">
       <div
         class="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-[#EEF2F7] pb-2.5"
       >
         <h2 class="m-0 text-[19px] font-bold text-[#1E3A5F]">
-          5. 親子インタビュー・メモ帳（自動保存つき）
+          3. 親子インタビュー・メモ帳（自動保存つき）
         </h2>
-        <span class="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[12px] font-bold text-[#1D4ED8]">
-          実践ツール
+        <span class="rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[12px] font-bold text-[#9A3412]">
+          ステップ3連動
         </span>
       </div>
       <InterviewMemo client:visible={{ rootMargin: '200px' }} />
+    </section>
+
+    <!-- 4. 4段落構成ガイド（ステップ4連動） -->
+    <section id="structure" class="parents-section mb-5 p-5 sm:p-6">
+      <div
+        class="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-[#EEF2F7] pb-2.5"
+      >
+        <h2 class="m-0 text-[19px] font-bold text-[#1E3A5F]">
+          4. あらすじ沼を防ぐ「4段落構成」配分ガイド
+        </h2>
+        <span class="rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[12px] font-bold text-[#9A3412]">
+          ステップ4連動（800字・1,200字）
+        </span>
+      </div>
+      <ParagraphGuide client:visible={{ rootMargin: '200px' }} />
+    </section>
+
+    <!-- 5. 開いた質問＆OK/NG声かけ（ステップ1〜5対応） -->
+    <section id="questions" class="parents-section mb-5 p-5 sm:p-6">
+      <div
+        class="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-[#EEF2F7] pb-2.5"
+      >
+        <h2 class="m-0 text-[19px] font-bold text-[#1E3A5F]">
+          5. そのまま使える「開いた質問」＆ OK/NG声かけ集
+        </h2>
+        <span class="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[12px] font-bold text-[#1D4ED8]">
+          ステップ1〜5対応
+        </span>
+      </div>
+      <QaFilter client:visible={{ rootMargin: '200px' }} />
     </section>
 
     <!-- 6. サポートと代筆の境界線 -->
@@ -421,6 +433,17 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
           </tbody>
         </table>
       </div>
+      <p class="no-print mt-3 mb-0 text-[13.5px] text-[#1F2937]">
+        子どもと一緒に遊べるお題ツールもあります：
+        <a
+          href={getKidsSiteUrl('games')}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-[44px] items-center font-bold text-[#2563EB] underline hover:text-[#1D4ED8]"
+        >
+          子ども版「ことばあそび」を開く（別タブ） ↗
+        </a>
+      </p>
     </section>
 
     <!-- 8. 参考文献・制作スタンス（折りたたみ） -->

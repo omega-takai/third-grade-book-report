@@ -47,6 +47,15 @@ test.describe('保護者向けサイト', () => {
     await page.goto(PARENTS_URL, { waitUntil: 'load' });
     await expect(page.getByTestId('parents-accommodations')).toBeVisible();
     await expect(page.getByTestId('parents-stop-rule')).toBeVisible();
+    await expect(page.getByTestId('parents-kids-site-link')).toHaveAttribute(
+      'href',
+      'https://third-grade-book-report-kids.omega-playground.workers.dev/'
+    );
+    const sectionOrder = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('main > section[id]')).map((el) => el.id)
+    );
+    expect(sectionOrder.indexOf('interview')).toBeLessThan(sectionOrder.indexOf('structure'));
+    expect(sectionOrder.indexOf('structure')).toBeLessThan(sectionOrder.indexOf('questions'));
 
     const ogRes = await page.request.get(`${PARENTS_URL}og-image.png`);
     expect(ogRes.status()).toBe(200);

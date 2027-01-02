@@ -1,5 +1,6 @@
 <script lang="ts">
   import { PARENT_STEPS } from '../data/steps-parents';
+  import { getKidsSiteUrl } from '../lib/kids-links';
   import { hydrateParentsState, parentsStore, setParentStep } from '../lib/parents-state.svelte';
 
   $effect(() => {
@@ -91,7 +92,34 @@
               </span>
             {/if}
           </h3>
+          <p
+            class="mt-1.5 mb-2 rounded-lg border border-[#FDBA74] bg-[#FFF7ED] px-3 py-1.5 text-[13.5px] leading-relaxed text-[#1F2937]"
+          >
+            <strong class="text-[#9A3412]">子ども側のやること：</strong>{step.kidsAction}
+          </p>
           <p id={descId} class="m-0 text-[14px] leading-relaxed text-[#4B5563]">{step.body}</p>
+          {#if step.parentToolLink || step.kidsLink}
+            <div class="no-print mt-2.5 flex flex-wrap gap-2">
+              {#if step.parentToolLink}
+                <a
+                  href={step.parentToolLink.href}
+                  class="inline-flex min-h-[44px] items-center rounded-lg border border-[#2563EB] bg-[#EFF6FF] px-3 py-1.5 text-[13px] font-bold text-[#1D4ED8] no-underline transition-colors hover:bg-[#DBEAFE]"
+                >
+                  {step.parentToolLink.label} ↓
+                </a>
+              {/if}
+              {#if step.kidsLink}
+                <a
+                  href={getKidsSiteUrl(step.kidsLink.hash)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex min-h-[44px] items-center rounded-lg border border-[#C2410C] bg-[#FFF7ED] px-3 py-1.5 text-[13px] font-bold text-[#9A3412] no-underline transition-colors hover:bg-[#FFEDD5]"
+                >
+                  {step.kidsLink.label}（別タブ） ↗
+                </a>
+              {/if}
+            </div>
+          {/if}
         </div>
       </div>
     {/each}
