@@ -82,12 +82,12 @@ test.describe('保護者向けサイト', () => {
     await page.getByTestId('parents-mode-800').click();
     await expect(page.getByTestId('parents-para-grid')).toContainText('250字');
 
-    // OK/NG場面フィルター切替 → 再クリックで全7件復帰
+    // OK/NG場面フィルター切替 → 再クリックで全8件復帰
     await scrollAndWaitHydrated(page, '#questions');
     await page.getByTestId('qa-filter-select').click();
-    await expect(page.locator('[data-testid^="qa-card-"]')).toHaveCount(2);
+    await expect(page.locator('[data-testid^="qa-card-"]')).toHaveCount(3);
     await page.getByTestId('qa-filter-select').click();
-    await expect(page.locator('[data-testid^="qa-card-"]')).toHaveCount(7);
+    await expect(page.locator('[data-testid^="qa-card-"]')).toHaveCount(8);
 
     // 参考文献折りたたみ開閉
     const refs = page.getByTestId('parents-references-details');

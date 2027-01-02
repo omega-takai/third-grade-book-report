@@ -1,6 +1,6 @@
 <script lang="ts">
   import { STEP_COUNT } from '@bookreport/shared';
-  import { KIDS_STEPS, type FusenTag } from '../data/steps-kids';
+  import { KIDS_STEPS } from '../data/steps-kids';
   import { hydrateKidsState, kidsStore, setKidsStep } from '../lib/kids-state.svelte';
 
   $effect(() => {
@@ -21,16 +21,6 @@
     }
     return `${STEP_COUNT} / ${STEP_COUNT} ぜんぶ くりあ！ かんそうぶん マスターだ！`;
   });
-
-  function fusenClass(color: FusenTag['color']): string {
-    if (color === 'yellow') {
-      return 'bg-[#FEF08A] text-[#1F2937] border border-[#CA8A04]';
-    }
-    if (color === 'blue') {
-      return 'bg-[#BAE6FD] text-[#1F2937] border border-[#0284C7]';
-    }
-    return 'bg-[#FECDD3] text-[#1F2937] border border-[#E11D48]';
-  }
 </script>
 
 <div class="min-w-0">
@@ -113,16 +103,30 @@
             <label for={inputId} class="cursor-pointer">{step.title}</label>
           </h3>
           <p id={descId} class="m-0 text-[15px] leading-relaxed text-[#374151]">{step.body}</p>
-          {#if step.fusenTags && step.fusenTags.length > 0}
-            <div class="mt-2.5 flex flex-wrap gap-2">
-              {#each step.fusenTags as tag (tag.label)}
-                <span
-                  class={`rounded-lg px-2.5 py-1 text-[13.5px] font-bold ${fusenClass(tag.color)}`}
-                >
-                  {tag.label}
-                </span>
-              {/each}
+          {#if step.rules && step.rules.length > 0}
+            <div class="mt-2.5 rounded-xl border-2 border-[#C2410C] bg-[#FFF7ED] px-3.5 py-2.5">
+              {#if step.rulesTitle}
+                <p class="m-0 mb-1.5 text-[14.5px] font-bold text-[#9A3412]">
+                  <span aria-hidden="true">📌</span>
+                  {step.rulesTitle}
+                </p>
+              {/if}
+              <ul
+                class="m-0 list-none space-y-1 p-0 text-[14px] leading-relaxed font-bold text-[#1F2937]"
+              >
+                {#each step.rules as rule (rule)}
+                  <li>{rule}</li>
+                {/each}
+              </ul>
             </div>
+          {/if}
+          {#if step.tip}
+            <p
+              class="mt-2.5 mb-0 rounded-xl border border-[#D97706] bg-[#FFFBEB] px-3 py-2 text-[13.5px] font-bold text-[#1F2937]"
+            >
+              <span aria-hidden="true">💡</span>
+              {step.tip}
+            </p>
           {/if}
         </div>
       </div>

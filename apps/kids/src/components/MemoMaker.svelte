@@ -39,8 +39,8 @@
       badgeClass: 'bg-[#38BDF8]',
       cardClass: 'border-2 border-[#64748B] bg-[#F8FAFC]',
       textareaClass: 'border-[#64748B]',
-      label: 'ふせんを はった ばめんは？',
-      hint: '1つだけに しぼろう！',
+      label: 'いちばんの ふせんの ばめんは？',
+      hint: 'たくさん はっても、王さまの 1ばめんだけに しぼろう！',
       placeholder:
         'れい：しゅじんこうが てんこうした日、きゅうしょくを だれとも 話さずに たべた ばめん',
     },
