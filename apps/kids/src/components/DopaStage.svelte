@@ -1,5 +1,6 @@
 <script lang="ts">
   import { dopaStore } from '../lib/dopa-effects.svelte';
+  import { getRarityBadgeText } from '../lib/dopa-gacha';
 
   interface Particle {
     x: number;
@@ -16,13 +17,33 @@
     vRot: number;
   }
 
-  const COLORS = ['#FF8A3D', '#38BDF8', '#34D399', '#FBBF24', '#FB7185', '#A78BFA'] as const;
-  const MAX_PARTICLES = 180;
+  interface FloatingText {
+    x: number;
+    y: number;
+    vy: number;
+    label: string;
+    color: string;
+    size: number;
+    life: number;
+    maxLife: number;
+  }
+
+  const COLORS = ['#22D3EE', '#E879F9', '#A3E635', '#FACC15', '#FB7185', '#FF8A3D'] as const;
+  const MAX_PARTICLES = 200;
 
   let canvasEl = $state<HTMLCanvasElement>();
   let particles: Particle[] = [];
+  let floats: FloatingText[] = [];
   let rafId: number | null = null;
   let lastBurstId = 0;
+  let lastImpactId = 0;
+  let speedTick = 0;
+
+  function ensureLoop(): void {
+    if (rafId === null) {
+      rafId = window.requestAnimationFrame(drawFrame);
+    }
+  }
 
   function spawnBurst(
     kind: 'spark' | 'confetti',
@@ -34,10 +55,8 @@
     if (!canvas) {
       return;
     }
-    const width = canvas.width;
-    const height = canvas.height;
-    const originX = width * xRatio;
-    const originY = height * yRatio;
+    const originX = canvas.width * xRatio;
+    const originY = canvas.height * yRatio;
 
     for (let i = 0; i < count; i += 1) {
       if (particles.length >= MAX_PARTICLES) {
@@ -45,29 +64,65 @@
       }
       const angle =
         kind === 'confetti'
-          ? -Math.PI / 2 + (Math.random() - 0.5) * 1.9
+          ? -Math.PI / 2 + (Math.random() - 0.5) * 2.0
           : Math.random() * Math.PI * 2;
-      const speed = kind === 'confetti' ? 3 + Math.random() * 6 : 2 + Math.random() * 5;
-      const color = COLORS[i % COLORS.length] ?? '#FF8A3D';
+      const speed = kind === 'confetti' ? 3.5 + Math.random() * 6.5 : 2.5 + Math.random() * 5.5;
+      const color = COLORS[i % COLORS.length] ?? '#22D3EE';
       particles.push({
         x: originX,
         y: originY,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - (kind === 'confetti' ? 2 : 1),
-        size: kind === 'confetti' ? 6 + Math.random() * 5 : 4 + Math.random() * 4,
+        vy: Math.sin(angle) * speed - (kind === 'confetti' ? 2.2 : 1),
+        size: kind === 'confetti' ? 7 + Math.random() * 5 : 4 + Math.random() * 4,
         color,
         life: 0,
-        maxLife: kind === 'confetti' ? 75 + Math.random() * 35 : 32 + Math.random() * 20,
+        maxLife: kind === 'confetti' ? 75 + Math.random() * 35 : 34 + Math.random() * 20,
         gravity: kind === 'confetti' ? 0.14 : 0.18,
         shape: kind === 'confetti' ? 'rect' : 'circle',
         rotation: Math.random() * Math.PI * 2,
-        vRot: (Math.random() - 0.5) * 0.25,
+        vRot: (Math.random() - 0.5) * 0.28,
       });
     }
+    ensureLoop();
+  }
 
-    if (rafId === null) {
-      rafId = window.requestAnimationFrame(drawFrame);
+  function spawnFloat(label: string, isCritical: boolean): void {
+    const canvas = canvasEl;
+    if (!canvas) {
+      return;
     }
+    floats.push({
+      x: canvas.width * (0.28 + Math.random() * 0.44),
+      y: canvas.height * (0.36 + Math.random() * 0.16),
+      vy: isCritical ? -2.8 : -2.0,
+      label,
+      color: isCritical ? '#FACC15' : '#22D3EE',
+      size: isCritical ? 30 : 22,
+      life: 0,
+      maxLife: isCritical ? 48 : 34,
+    });
+    ensureLoop();
+  }
+
+  function drawSpeedLines(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+    speedTick += 1;
+    const cx = w * 0.5;
+    const cy = h * 0.5;
+    const radius = Math.hypot(cx, cy);
+    const lines = 22;
+    ctx.save();
+    for (let i = 0; i < lines; i += 1) {
+      const angle = (i / lines) * Math.PI * 2 + speedTick * 0.04;
+      const inner = radius * (0.58 + ((i * 7 + speedTick) % 10) * 0.02);
+      ctx.strokeStyle = COLORS[(i + Math.floor(speedTick * 0.2)) % COLORS.length] ?? '#FACC15';
+      ctx.lineWidth = 3;
+      ctx.globalAlpha = 0.42;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(angle) * inner, cy + Math.sin(angle) * inner);
+      ctx.lineTo(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   function drawFrame(): void {
@@ -79,8 +134,12 @@
     }
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const nextParticles: Particle[] = [];
 
+    if (dopaStore.feverActive && dopaStore.dopaEnabled) {
+      drawSpeedLines(ctx, canvas.width, canvas.height);
+    }
+
+    const nextParticles: Particle[] = [];
     for (const p of particles) {
       p.life += 1;
       if (p.life >= p.maxLife) {
@@ -107,9 +166,36 @@
       ctx.restore();
       nextParticles.push(p);
     }
-
     particles = nextParticles;
-    if (particles.length > 0) {
+
+    const nextFloats: FloatingText[] = [];
+    for (const f of floats) {
+      f.life += 1;
+      if (f.life >= f.maxLife) {
+        continue;
+      }
+      f.y += f.vy;
+      f.vy *= 0.96;
+      const alpha = Math.max(0, 1 - f.life / f.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = `900 ${f.size}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#0B1026';
+      ctx.strokeText(f.label, f.x, f.y);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.label, f.x, f.y);
+      ctx.restore();
+      nextFloats.push(f);
+    }
+    floats = nextFloats;
+
+    if (
+      particles.length > 0 ||
+      floats.length > 0 ||
+      (dopaStore.feverActive && dopaStore.dopaEnabled)
+    ) {
       rafId = window.requestAnimationFrame(drawFrame);
     } else {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -145,17 +231,38 @@
     }
   });
 
+  $effect(() => {
+    const impact = dopaStore.lastImpact;
+    if (impact && impact.id !== lastImpactId && dopaStore.dopaEnabled) {
+      lastImpactId = impact.id;
+      spawnFloat(impact.label, impact.isCritical);
+    }
+  });
+
+  $effect(() => {
+    if (dopaStore.feverActive && dopaStore.dopaEnabled) {
+      ensureLoop();
+    }
+  });
+
   function cutInClass(tone: 'spark' | 'combo' | 'bonus' | 'celebrate'): string {
     if (tone === 'celebrate') {
-      return 'border-[#C2410C] bg-[#FEF08A] text-[#1F2937]';
+      return 'border-[#FACC15] bg-[#1E1B4B] text-[#FEF08A]';
     }
     if (tone === 'bonus') {
-      return 'border-[#059669] bg-[#ECFDF5] text-[#065F46]';
+      return 'border-[#A3E635] bg-[#064E3B] text-[#ECFDF5]';
     }
     if (tone === 'combo') {
-      return 'border-[#1D4ED8] bg-[#DBEAFE] text-[#1E3A8A]';
+      return 'border-[#22D3EE] bg-[#0C4A6E] text-[#E0F2FE]';
     }
-    return 'border-[#C2410C] bg-[#FFEDD5] text-[#9A3412]';
+    return 'border-[#E879F9] bg-[#3B0764] text-[#FDF4FF]';
+  }
+
+  function gachaToastClass(rarity: 'N' | 'R' | 'SR' | 'SSR'): string {
+    if (rarity === 'SSR') return 'dopa-rainbow-border border-[#FACC15] bg-[#1E1B4B] text-[#FEF08A]';
+    if (rarity === 'SR') return 'border-[#E879F9] bg-[#3B0764] text-[#FAE8FF]';
+    if (rarity === 'R') return 'border-[#22D3EE] bg-[#0C4A6E] text-[#E0F2FE]';
+    return 'border-[#94A3B8] bg-[#1E293B] text-[#F1F5F9]';
   }
 </script>
 
@@ -163,8 +270,21 @@
   <canvas bind:this={canvasEl} class="block h-full w-full"></canvas>
 </div>
 
+{#if dopaStore.feverActive && dopaStore.dopaEnabled}
+  <div
+    data-testid="dopa-fever-banner"
+    class="no-print pointer-events-none fixed inset-x-0 top-1 z-50 flex justify-center px-3"
+  >
+    <p
+      class="dopa-rainbow-border m-0 rounded-full border-2 bg-[#0B1026]/95 px-5 py-1 text-[15px] font-black tracking-wider text-[#FACC15] shadow-lg"
+    >
+      🔥 FEVER TIME!! パワー2ばい!! 🔥
+    </p>
+  </div>
+{/if}
+
 <div
-  class="no-print pointer-events-none fixed inset-x-0 top-4 z-50 flex justify-center px-3"
+  class="no-print pointer-events-none fixed inset-x-0 top-10 z-50 flex justify-center px-3"
   role="status"
   aria-live="polite"
 >
@@ -172,10 +292,32 @@
     {#key dopaStore.cutIn.id}
       <div
         data-testid="dopa-cutin"
-        class={`dopa-cutin-pop max-w-[92vw] rounded-2xl border-[3px] px-5 py-2.5 text-center shadow-lg ${cutInClass(dopaStore.cutIn.tone)}`}
+        class={`dopa-cutin-pop max-w-[92vw] rounded-2xl border-[3px] px-5 py-2 text-center shadow-2xl ${cutInClass(dopaStore.cutIn.tone)}`}
       >
-        <p class="m-0 text-[17px] font-bold">{dopaStore.cutIn.headline}</p>
-        <p class="m-0 mt-0.5 text-[13px] font-bold text-[#1F2937]">{dopaStore.cutIn.subtext}</p>
+        <p class="m-0 text-[17px] font-black">{dopaStore.cutIn.headline}</p>
+        <p class="m-0 mt-0.5 text-[12.5px] font-bold opacity-95">{dopaStore.cutIn.subtext}</p>
+      </div>
+    {/key}
+  {/if}
+</div>
+
+<div class="no-print pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-3">
+  {#if dopaStore.lastGachaResult && dopaStore.dopaEnabled}
+    {#key dopaStore.lastGachaResult.id}
+      {@const res = dopaStore.lastGachaResult}
+      <div
+        data-testid="dopa-gacha-toast"
+        class={`dopa-gacha-pop max-w-[92vw] rounded-2xl border-[3px] px-5 py-3 text-center shadow-2xl ${gachaToastClass(res.card.rarity)}`}
+      >
+        <p class="m-0 text-[12px] font-black tracking-wider">
+          🎰 ガチャ GET! {getRarityBadgeText(res.card.rarity)}
+          {res.isDuplicate ? `（Lv.${res.count}）` : '（NEW!）'}
+        </p>
+        <p class="m-0 mt-0.5 text-[17px] font-black">
+          <span aria-hidden="true">{res.card.emoji}</span>
+          {res.card.name}
+        </p>
+        <p class="m-0 mt-0.5 text-[12px] font-bold opacity-95">{res.card.tip}</p>
       </div>
     {/key}
   {/if}

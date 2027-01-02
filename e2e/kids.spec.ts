@@ -45,12 +45,22 @@ test.describe('子ども向けサイト（ドパガキ クエスト版）', () =
     await page.goto(KIDS_URL, { waitUntil: 'load' });
     await waitQuestHydrated(page);
 
-    // 初期画面は1ミッションのみ（長文「3つのひみつ」はおまけへ退避済み）
+    // 初期画面はダークネオン＋1ミッション＋スプリットスクリーン
+    await expect(page.getByTestId('kids-app-shell')).toHaveAttribute('data-theme', 'dopagaki');
     await expect(page.getByTestId('quest-card')).toBeVisible();
     await expect(page.getByTestId('quest-progress-bar')).toBeVisible();
     await expect(page.getByTestId('dopa-buddy')).toBeVisible();
+    await expect(page.getByTestId('dopa-split-canvas')).toBeVisible();
     await expect(page.locator('#secrets')).toHaveCount(0);
     await expect(page.getByTestId('kids-length-1200')).toContainText('コンクール上限');
+
+    // スプリットスクリーン3モード切替
+    await page.getByTestId('dopa-bg-slime').click();
+    await expect(page.getByTestId('dopa-bg-slime')).toHaveAttribute('aria-pressed', 'true');
+    await page.getByTestId('dopa-bg-breakout').click();
+    await expect(page.getByTestId('dopa-bg-breakout')).toHaveAttribute('aria-pressed', 'true');
+    await page.getByTestId('dopa-bg-runner').click();
+    await expect(page.getByTestId('dopa-bg-runner')).toHaveAttribute('aria-pressed', 'true');
 
     const ogRes = await page.request.get(`${KIDS_URL}og-image.png`);
     expect(ogRes.status()).toBe(200);
@@ -69,15 +79,19 @@ test.describe('子ども向けサイト（ドパガキ クエスト版）', () =
       'https://third-grade-book-report-kids.omega-playground.workers.dev/'
     );
 
-    // 演出ON/ひかえめ・おとON/ミュート切替
+    // 演出ON/ひかえめ・おとON/ミュート切替（ひかえめで calm テーマ＆スプリット非表示）
     const soundToggle = page.getByTestId('dopa-sound-toggle');
     const modeToggle = page.getByTestId('dopa-mode-toggle');
     await soundToggle.click();
     await expect(soundToggle).toHaveAttribute('aria-pressed', 'false');
     await modeToggle.click();
     await expect(modeToggle).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByTestId('kids-app-shell')).toHaveAttribute('data-theme', 'calm');
+    await expect(page.getByTestId('dopa-split-canvas')).toHaveCount(0);
     await modeToggle.click();
     await expect(modeToggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByTestId('kids-app-shell')).toHaveAttribute('data-theme', 'dopagaki');
+    await expect(page.getByTestId('dopa-split-canvas')).toBeVisible();
 
     // UI基本チェック
     const uiCheck = await page.evaluate(() => {
@@ -106,9 +120,12 @@ test.describe('子ども向けサイト（ドパガキ クエスト版）', () =
     await page.goto(KIDS_URL, { waitUntil: 'load' });
     await waitQuestHydrated(page);
 
-    // STAGE 1: たいとる
+    // STAGE 1: たいとる（入力でフォーカス外れずドデカコンボ表示→つぎへでガチャ発動）
     await page.locator('#bookTitle').fill('ルドルフとイッパイアッテナ');
+    await expect(page.locator('#bookTitle')).toBeFocused();
+    await expect(page.getByTestId('dopa-big-combo')).toBeVisible();
     await page.getByTestId('quest-next-btn').click();
+    await expect(page.getByTestId('dopa-gacha-toast')).toBeVisible();
 
     // STAGE 2: ふせんのやくそく
     await expect(page.getByTestId('quest-card')).toContainText(

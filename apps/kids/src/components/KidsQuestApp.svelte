@@ -36,9 +36,11 @@
     type ExtrasTab,
     type KidsAppView,
   } from '../lib/quest-stages';
+  import { GACHA_CARDS, getRarityBadgeText } from '../lib/dopa-gacha';
   import BlueprintPreview from './BlueprintPreview.svelte';
   import ClearConfirmDialog from './ClearConfirmDialog.svelte';
   import DopaControls from './DopaControls.svelte';
+  import DopaSplitCanvas from './DopaSplitCanvas.svelte';
   import FeelingDict from './FeelingDict.svelte';
   import MemoMaker from './MemoMaker.svelte';
   import StepMap from './StepMap.svelte';
@@ -55,6 +57,9 @@
   let blueprintEl: HTMLDivElement | undefined;
   let bumpField = $state<string | null>(null);
   let bumpTimer: ReturnType<typeof setTimeout> | null = null;
+  let isShaking = $state(false);
+  let shakeTimer: ReturnType<typeof setTimeout> | null = null;
+  let lastShakeSeq = 0;
 
   function applyHash(): void {
     if (typeof window === 'undefined') {
@@ -78,11 +83,33 @@
     };
   });
 
+  $effect(() => {
+    const seq = dopaStore.shakeSeq;
+    if (seq > lastShakeSeq && dopaStore.dopaEnabled) {
+      lastShakeSeq = seq;
+      isShaking = false;
+      requestAnimationFrame(() => {
+        isShaking = true;
+      });
+      if (shakeTimer) {
+        clearTimeout(shakeTimer);
+      }
+      shakeTimer = setTimeout(() => {
+        isShaking = false;
+        shakeTimer = null;
+      }, 160);
+    }
+  });
+
   const currentStage = $derived(QUEST_STAGES[stageIndex] ?? QUEST_STAGES[0]);
   const blueprintModel = $derived(buildKidsBlueprint(kidsStore.data));
   const rank = $derived(getCurrentExplorerRank());
   const bonusItems = $derived(getAwardedBonusItems());
   const goalResult = $derived(calcGoalGrade(kidsStore.data, bonusItems.length));
+  const dark = $derived(dopaStore.dopaEnabled);
+  const collectedCards = $derived(
+    GACHA_CARDS.filter((card) => (dopaStore.gachaCollection[card.id] ?? 0) > 0)
+  );
 
   const buddyEmoji = $derived.by(() => {
     if (dopaStore.buddyMood === 'goal') return '🏆';
@@ -264,7 +291,11 @@
   }
 </script>
 
-<div class="min-w-0">
+<div
+  data-testid="kids-app-shell"
+  data-theme={dark ? 'dopagaki' : 'calm'}
+  class={`min-w-0 overflow-x-clip transition-colors ${dark ? 'dopa-dark-shell p-2.5 sm:p-4' : ''}`}
+>
   {#if kidsStore.storageWarning || kidsStore.recoveryReason}
     <div
       role="status"
@@ -340,71 +371,115 @@
     </button>
   </div>
 
-  <!-- ビュー1：1画面＝1ミッション クエストモード -->
+  <!-- ビュー1：1画面＝1ミッション クエストモード（ON時はスプリットスクリーン） -->
   {#if activeView === 'quest' && currentStage}
-    <div class="mx-auto max-w-[820px]">
-      <!-- 冒険ステージバー（モバイルでも横はみ出しゼロの4列→8列グリッド） -->
-      <nav
-        aria-label="クエスト ステージ"
-        data-testid="quest-progress-bar"
-        class="no-print mb-3 grid grid-cols-4 gap-1.5 sm:grid-cols-8"
-      >
-        {#each QUEST_STAGES as st (st.id)}
-          {@const isCurrent = st.index === stageIndex}
-          {@const isPast = st.index < stageIndex}
-          <button
-            type="button"
-            data-testid={`quest-step-${st.id}`}
-            aria-current={isCurrent ? 'step' : undefined}
-            onclick={() => goToStage(st.index)}
-            class={`min-h-[44px] min-w-0 cursor-pointer rounded-xl border-2 px-1 py-1 text-center text-[11.5px] leading-tight font-bold transition-colors ${
-              isCurrent
-                ? st.isBoss
-                  ? 'border-[#BE123C] bg-[#FECDD3] text-[#1F2937]'
-                  : 'border-[#C2410C] bg-[#FF8A3D] text-[#1F2937]'
-                : isPast
-                  ? 'border-[#059669] bg-[#ECFDF5] text-[#065F46]'
-                  : 'border-[#CBD5E1] bg-white text-[#4B5563] hover:bg-[#FFF7ED]'
-            }`}
-          >
-            <span class="block text-[10.5px] opacity-80">{st.index + 1}</span>
-            <span class="block truncate">{st.shortLabel}</span>
-          </button>
-        {/each}
-      </nav>
+    <div
+      class={dark
+        ? 'mx-auto grid grid-cols-1 items-start gap-3 lg:grid-cols-12'
+        : 'mx-auto max-w-[820px]'}
+    >
+      <div class={dark ? 'min-w-0 lg:col-span-8' : 'min-w-0'}>
+        <!-- 冒険ステージバー（モバイルでも横はみ出しゼロの4列→8列グリッド） -->
+        <nav
+          aria-label="クエスト ステージ"
+          data-testid="quest-progress-bar"
+          class="no-print mb-3 grid grid-cols-4 gap-1.5 sm:grid-cols-8"
+        >
+          {#each QUEST_STAGES as st (st.id)}
+            {@const isCurrent = st.index === stageIndex}
+            {@const isPast = st.index < stageIndex}
+            <button
+              type="button"
+              data-testid={`quest-step-${st.id}`}
+              aria-current={isCurrent ? 'step' : undefined}
+              onclick={() => goToStage(st.index)}
+              class={`min-h-[44px] min-w-0 cursor-pointer rounded-xl border-2 px-1 py-1 text-center text-[11.5px] leading-tight font-bold transition-colors ${
+                isCurrent
+                  ? st.isBoss
+                    ? 'border-[#FB7185] bg-[#BE123C] text-white'
+                    : dark
+                      ? 'border-[#FACC15] bg-[#FACC15] text-[#0B1026]'
+                      : 'border-[#C2410C] bg-[#FF8A3D] text-[#1F2937]'
+                  : isPast
+                    ? dark
+                      ? 'border-[#A3E635] bg-[#1A2E05] text-[#ECFCCB]'
+                      : 'border-[#059669] bg-[#ECFDF5] text-[#065F46]'
+                    : dark
+                      ? 'border-[#334155] bg-[#1E293B] text-[#CBD5E1] hover:bg-[#334155]'
+                      : 'border-[#CBD5E1] bg-white text-[#4B5563] hover:bg-[#FFF7ED]'
+              }`}
+            >
+              <span class="block text-[10.5px] opacity-80">{st.index + 1}</span>
+              <span class="block truncate">{st.shortLabel}</span>
+            </button>
+          {/each}
+        </nav>
 
-      <!-- 1枚クエストカード -->
-      {#key currentStage.id}
+        <!-- 1枚クエストカード（シェイクはフォーカス維持のためクラス付け替えで実行） -->
         <section
           data-testid="quest-card"
-          class={`kids-card dopa-stage-enter p-4 sm:p-6 ${
-            currentStage.isBoss ? 'border-[3px] border-[#BE123C]' : ''
+          class={`rounded-2xl p-4 sm:p-6 ${
+            dark
+              ? dopaStore.feverActive
+                ? 'dopa-neon-card dopa-rainbow-border'
+                : 'dopa-neon-card'
+              : 'kids-card'
+          } ${currentStage.isBoss ? 'border-[3px] border-[#FB7185]' : ''} ${
+            isShaking ? 'dopa-shake' : ''
           }`}
         >
-          <!-- 相棒キャラ＆ステージバッジ -->
+          <!-- 相棒キャラ＆ステージバッジ＆視線直近のドデカコンボ -->
           <div class="no-print mb-3 flex flex-wrap items-center justify-between gap-2">
             <span
               class={`inline-flex items-center rounded-full px-3 py-1 text-[12.5px] font-bold ${
                 currentStage.isBoss
-                  ? 'border border-[#BE123C] bg-[#FFE4E6] text-[#9F1239]'
-                  : 'border border-[#C2410C] bg-[#FFF7ED] text-[#9A3412]'
+                  ? 'border border-[#FB7185] bg-[#9F1239] text-white'
+                  : dark
+                    ? 'border border-[#22D3EE] bg-[#0C4A6E] text-[#E0F2FE]'
+                    : 'border border-[#C2410C] bg-[#FFF7ED] text-[#9A3412]'
               }`}
             >
               {currentStage.badge}（{stageIndex + 1} / {QUEST_STAGES.length}）
             </span>
-            <div
-              data-testid="dopa-buddy"
-              class="inline-flex items-center gap-1.5 rounded-full border-2 border-[#0284C7] bg-[#F0F9FF] px-3 py-1 text-[13px] font-bold text-[#1F2937]"
-            >
-              <span aria-hidden="true" class="text-[18px] leading-none">{buddyEmoji}</span>
-              <span>{dopaStore.buddyLine}</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              {#if dopaStore.combo > 0}
+                <span
+                  data-testid="dopa-big-combo"
+                  class={`rounded-full border-2 px-3 py-0.5 text-[14px] font-black ${
+                    dark
+                      ? 'dopa-combo-bump border-[#FACC15] bg-[#E879F9] text-[#0B1026]'
+                      : 'border-[#C2410C] bg-[#FF8A3D] text-[#1F2937]'
+                  }`}
+                >
+                  🔥 {dopaStore.combo} COMBO!!
+                </span>
+              {/if}
+              <div
+                data-testid="dopa-buddy"
+                class={`inline-flex items-center gap-1.5 rounded-full border-2 px-3 py-1 text-[13px] font-bold ${
+                  dark
+                    ? 'border-[#E879F9] bg-[#3B0764] text-[#FAE8FF]'
+                    : 'border-[#0284C7] bg-[#F0F9FF] text-[#1F2937]'
+                }`}
+              >
+                <span aria-hidden="true" class="text-[18px] leading-none">{buddyEmoji}</span>
+                <span>{dopaStore.buddyLine}</span>
+              </div>
             </div>
           </div>
 
-          <h2 class="no-print m-0 mb-1 text-[clamp(20px,4.5vw,25px)] font-bold text-[#1F2937]">
+          <h2
+            class={`no-print m-0 mb-1 text-[clamp(21px,4.8vw,27px)] font-black ${
+              dark ? 'dopa-text-stroke text-[#FACC15]' : 'text-[#1F2937]'
+            }`}
+          >
             {currentStage.question}
           </h2>
-          <p class="no-print m-0 mb-4 text-[14.5px] font-bold text-[#4B5563]">
+          <p
+            class={`no-print m-0 mb-4 text-[14.5px] font-bold ${
+              dark ? 'text-[#E2E8F0]' : 'text-[#4B5563]'
+            }`}
+          >
             {currentStage.subline}
           </p>
 
@@ -506,7 +581,9 @@
 
             <!-- STAGE 3: きもちことばずかん -->
           {:else if currentStage.id === 'feelings'}
-            <FeelingDict />
+            <div class="rounded-2xl bg-white p-3 text-[#1F2937]">
+              <FeelingDict />
+            </div>
 
             <!-- STAGE 4: どんなお話？ -->
           {:else if currentStage.id === 'summary'}
@@ -675,15 +752,38 @@
                 </div>
               </div>
 
-              <BlueprintPreview
-                model={blueprintModel}
-                {copyStatus}
-                {fallbackCopyText}
-                onCopy={handleCopyBlueprint}
-                onBindRoot={(el) => {
-                  blueprintEl = el;
-                }}
-              />
+              {#if collectedCards.length > 0}
+                <div
+                  class="no-print rounded-2xl border-2 border-[#22D3EE] bg-[#0B1026] p-3.5 text-[#F8FAFC]"
+                >
+                  <p class="m-0 mb-2 text-[13.5px] font-black text-[#FACC15]">
+                    🎰 ゲットした ガチャしょうごう（{collectedCards.length}/{GACHA_CARDS.length}）
+                  </p>
+                  <div class="flex flex-wrap gap-1.5">
+                    {#each collectedCards as card (card.id)}
+                      <span
+                        class="rounded-full border border-[#E879F9] bg-[#1E1B4B] px-2.5 py-0.5 text-[12px] font-bold text-[#FAE8FF]"
+                      >
+                        {getRarityBadgeText(card.rarity)}
+                        {card.emoji}
+                        {card.name} ×{dopaStore.gachaCollection[card.id]}
+                      </span>
+                    {/each}
+                  </div>
+                </div>
+              {/if}
+
+              <div class="rounded-2xl bg-white p-2 text-[#1F2937] sm:p-3">
+                <BlueprintPreview
+                  model={blueprintModel}
+                  {copyStatus}
+                  {fallbackCopyText}
+                  onCopy={handleCopyBlueprint}
+                  onBindRoot={(el) => {
+                    blueprintEl = el;
+                  }}
+                />
+              </div>
 
               <div class="no-print flex flex-wrap gap-2 pt-2">
                 <button
@@ -743,12 +843,18 @@
             {/if}
           </div>
         </section>
-      {/key}
+      </div>
+
+      {#if dark}
+        <div class="min-w-0 lg:col-span-4">
+          <DopaSplitCanvas />
+        </div>
+      {/if}
     </div>
 
     <!-- ビュー2：おまけモード（5ステップ / 3つのひみつ / ことばあそび） -->
   {:else if activeView === 'extras'}
-    <div class="mx-auto max-w-[820px]">
+    <div class="mx-auto max-w-[820px] text-[#1F2937]">
       <div class="no-print mb-3 flex flex-wrap gap-2" role="group" aria-label="おまけメニュー">
         <button
           type="button"
@@ -879,7 +985,7 @@
 
     <!-- ビュー3：ぜんぶ見るモード（おうちの人確認用・従来一覧） -->
   {:else}
-    <div class="mx-auto max-w-[860px] space-y-6">
+    <div class="mx-auto max-w-[860px] space-y-6 text-[#1F2937]">
       <section class="kids-card no-print p-5 sm:p-6">
         <h2 class="mt-0 mb-3.5 text-[21px] font-bold text-[#9A3412]">
           <span aria-hidden="true">🗺️</span> 5ステップ ぼうけんマップ
