@@ -30,11 +30,10 @@
   interface BoxConfig {
     readonly field: BoxField;
     readonly badge: string;
-    readonly badgeClass: string;
-    readonly cardClass: string;
-    readonly textareaClass: string;
-    readonly label: string;
+    readonly badgeTone: 'cyan' | 'yellow' | 'lime';
+    readonly panelClass: string;
     readonly isImportant?: boolean;
+    readonly label: string;
     readonly hint: string;
     readonly placeholder: string;
   }
@@ -43,9 +42,8 @@
     {
       field: 'box1',
       badge: 'はこ① 本の どこで',
-      badgeClass: 'bg-[#38BDF8]',
-      cardClass: 'border-2 border-[#64748B] bg-[#F8FAFC]',
-      textareaClass: 'border-[#64748B]',
+      badgeTone: 'cyan',
+      panelClass: 'kids-subpanel',
       label: 'いちばんの ふせんの ばめんは？',
       hint: 'たくさん はっても、王さまの 1ばめんだけに しぼろう！',
       placeholder:
@@ -54,11 +52,10 @@
     {
       field: 'box2',
       badge: 'はこ② ★いちばん',
-      badgeClass: 'bg-[#FF8A3D]',
-      cardClass: 'border-[3px] border-[#2563EB] bg-[#EFF6FF]',
-      textareaClass: 'border-[#2563EB]',
-      label: 'じぶんに にた けいけんは？',
+      badgeTone: 'yellow',
+      panelClass: 'kids-subpanel-accent',
       isImportant: true,
+      label: 'じぶんに にた けいけんは？',
       hint: 'いつ・どこで・だれと・どんなきもち？',
       placeholder:
         'れい：2年生の クラスがえで なかよしの子と べつになって、4月の きゅうしょくを ひとりで たべて さびしかった',
@@ -66,9 +63,8 @@
     {
       field: 'box3',
       badge: 'はこ③ だから 思ったこと',
-      badgeClass: 'bg-[#34D399]',
-      cardClass: 'border-2 border-[#64748B] bg-[#F8FAFC]',
-      textareaClass: 'border-[#64748B]',
+      badgeTone: 'lime',
+      panelClass: 'kids-subpanel',
       label: 'しゅじんこうとの ちがい・あしたから やってみたいこと',
       hint: '小さな こうどうを 1つ かこう',
       placeholder:
@@ -88,7 +84,18 @@
     hydrateKidsState();
   });
 
+  const dark = $derived(dopaStore.dopaEnabled);
   const blueprintModel = $derived(buildKidsBlueprint(kidsStore.data));
+
+  function badgeClass(tone: BoxConfig['badgeTone']): string {
+    if (tone === 'yellow') {
+      return dark ? 'bg-[#FACC15] text-[#070B1A]' : 'bg-[#FF8A3D] text-[#1F2937]';
+    }
+    if (tone === 'lime') {
+      return dark ? 'bg-[#A3E635] text-[#070B1A]' : 'bg-[#34D399] text-[#1F2937]';
+    }
+    return dark ? 'bg-[#22D3EE] text-[#070B1A]' : 'bg-[#38BDF8] text-[#1F2937]';
+  }
 
   function remainingCharsHint(value: string, maxLength: number): string {
     const used = countGraphemes(value);
@@ -204,7 +211,7 @@
       role="status"
       aria-live="polite"
       data-testid="memo-storage-warning"
-      class="no-print mb-4 rounded-2xl border-2 border-[#D97706] bg-[#FEF3C7] px-4 py-3 text-sm font-bold text-[#1F2937]"
+      class="kids-warning-banner no-print mb-4 px-4 py-3 text-sm font-bold"
     >
       <span aria-hidden="true">⚠️</span>
       {#if kidsStore.recoveryReason === 'unsupported-version'}
@@ -222,13 +229,11 @@
   {/if}
 
   <div class="no-print">
-    <p class="mt-0 mb-2 text-[15px] text-[#374151]">
+    <p class="mt-0 mb-2 text-[14.5px] font-bold text-[var(--ink-secondary)]">
       文に しなくて だいじょうぶ！思いついた ことばを ならべるだけで、かんそうぶんの
       <ruby>設計図<rp>(</rp><rt aria-hidden="true">せっけいず</rt><rp>)</rp></ruby>が できるよ。
     </p>
-    <p
-      class="mt-0 mb-4 rounded-xl border border-[#D97706] bg-[#FFFBEB] px-3.5 py-2.5 text-[14px] text-[#1F2937]"
-    >
+    <p class="kids-subpanel-amber mt-0 mb-4 px-3.5 py-2.5 text-[14px]">
       <span aria-hidden="true">💡</span>
       <strong>ヒント：</strong>キーボードで
       <ruby>打<rp>(</rp><rt aria-hidden="true">う</rt><rp>)</rp></ruby>つのが たいへんなときは、<strong
@@ -241,7 +246,10 @@
 
     <!-- 800字 / 1,200字 切替ボタングループ（中立表記＋コンクール上限注記） -->
     <div class="mb-4">
-      <span id="kids-length-label" class="mb-1.5 block text-[15px] font-bold text-[#1F2937]">
+      <span
+        id="kids-length-label"
+        class="mb-1.5 block text-[14.5px] font-black text-[var(--ink-primary)]"
+      >
         <span aria-hidden="true">📏</span> げんこう<ruby
           >用紙<rp>(</rp><rt aria-hidden="true">ようし</rt><rp>)</rp></ruby
         >の まいすうを えらぼう
@@ -249,17 +257,15 @@
       <div
         role="group"
         aria-labelledby="kids-length-label"
-        class="inline-flex flex-wrap gap-2 rounded-2xl bg-[#F1F5F9] p-1.5"
+        class="kids-subpanel inline-flex flex-wrap gap-2 p-2"
       >
         <button
           type="button"
           data-testid="kids-length-800"
           aria-pressed={kidsStore.data.targetLength === 800}
           onclick={() => selectLength(800)}
-          class={`min-h-[44px] min-w-[44px] cursor-pointer rounded-xl border-2 px-4 py-2 text-[14.5px] font-bold transition-colors ${
-            kidsStore.data.targetLength === 800
-              ? 'border-[#C2410C] bg-[#FF8A3D] text-[#1F2937]'
-              : 'border-[#64748B] bg-white text-[#1F2937] hover:bg-[#FFF7ED]'
+          class={`kids-btn px-4 py-1.5 text-[14px] ${
+            kidsStore.data.targetLength === 800 ? 'kids-btn-primary' : 'kids-btn-ghost'
           }`}
         >
           800字（2まい）
@@ -269,27 +275,25 @@
           data-testid="kids-length-1200"
           aria-pressed={kidsStore.data.targetLength === 1200}
           onclick={() => selectLength(1200)}
-          class={`min-h-[44px] min-w-[44px] cursor-pointer rounded-xl border-2 px-4 py-2 text-[14.5px] font-bold transition-colors ${
-            kidsStore.data.targetLength === 1200
-              ? 'border-[#C2410C] bg-[#FF8A3D] text-[#1F2937]'
-              : 'border-[#64748B] bg-white text-[#1F2937] hover:bg-[#FFF7ED]'
+          class={`kids-btn px-4 py-1.5 text-[14px] ${
+            kidsStore.data.targetLength === 1200 ? 'kids-btn-primary' : 'kids-btn-ghost'
           }`}
         >
           1,200字（3まい・コンクール上限）
         </button>
       </div>
-      <p class="mt-1.5 mb-0 text-[13px] text-[#4B5563]">
+      <p class="mt-1.5 mb-0 text-[12.5px] font-bold text-[var(--ink-muted)]">
         学校のおたよりを みて えらぼう（コンクールは 1,200字まで）
       </p>
     </div>
 
     <div class="mb-3.5 min-w-0">
       <div class="mb-1.5 flex items-baseline justify-between gap-2">
-        <label for="bookTitle" class="text-[15.5px] font-bold text-[#1F2937]">
+        <label for="bookTitle" class="text-[15px] font-black text-[var(--ink-primary)]">
           <span aria-hidden="true">📖</span> 本の たいとる
         </label>
         {#if remainingCharsHint(kidsStore.data.bookTitle, KIDS_INPUT_LIMITS.bookTitle)}
-          <span class="text-[12.5px] font-bold text-[#4B5563]">
+          <span class="text-[12px] font-bold text-[var(--ink-muted)] tabular-nums">
             {remainingCharsHint(kidsStore.data.bookTitle, KIDS_INPUT_LIMITS.bookTitle)}
           </span>
         {/if}
@@ -306,7 +310,7 @@
             Boolean((e as InputEvent).isComposing)
           )}
         placeholder="れい：ルドルフとイッパイアッテナ"
-        class={`min-h-[44px] w-full rounded-2xl border-2 border-[#64748B] bg-white px-3.5 py-3 text-base leading-relaxed text-[#1F2937] focus:border-[#C2410C] ${
+        class={`kids-input min-h-[48px] w-full px-3.5 py-2.5 text-base leading-relaxed ${
           bumpField === 'bookTitle' ? 'dopa-card-bump' : ''
         }`}
       />
@@ -314,16 +318,19 @@
 
     <div class="mb-4 min-w-0">
       <div class="mb-1.5 flex items-baseline justify-between gap-2">
-        <label for="bookSummary" class="text-[15.5px] font-bold text-[#1F2937]">
+        <label for="bookSummary" class="text-[15px] font-black text-[var(--ink-primary)]">
           <span aria-hidden="true">📝</span> どんな お話？（1〜2行で みじかく！）
         </label>
         {#if remainingCharsHint(kidsStore.data.bookSummary, KIDS_INPUT_LIMITS.bookSummary)}
-          <span class="text-[12.5px] font-bold text-[#4B5563]">
+          <span class="text-[12px] font-bold text-[var(--ink-muted)] tabular-nums">
             {remainingCharsHint(kidsStore.data.bookSummary, KIDS_INPUT_LIMITS.bookSummary)}
           </span>
         {/if}
       </div>
-      <span id="bookSummary-hint" class="mb-1.5 block text-[13px] text-[#4B5563]">
+      <span
+        id="bookSummary-hint"
+        class="mb-1.5 block text-[12.5px] font-bold text-[var(--ink-muted)]"
+      >
         800字なら 1〜2行、1,200字なら 3行までが めやすだよ
       </span>
       <input
@@ -339,7 +346,7 @@
             Boolean((e as InputEvent).isComposing)
           )}
         placeholder="れい：まいごになった くろねこが、ともだちと 家を さがす お話"
-        class={`min-h-[44px] w-full rounded-2xl border-2 border-[#64748B] bg-white px-3.5 py-3 text-base leading-relaxed text-[#1F2937] focus:border-[#C2410C] ${
+        class={`kids-input min-h-[48px] w-full px-3.5 py-2.5 text-base leading-relaxed ${
           bumpField === 'bookSummary' ? 'dopa-card-bump' : ''
         }`}
       />
@@ -350,21 +357,27 @@
         {@const limit = KIDS_INPUT_LIMITS[box.field]}
         {@const remaining = remainingCharsHint(kidsStore.data[box.field], limit)}
         <div
-          class={`min-w-0 rounded-2xl p-3.5 ${box.cardClass} ${
+          class={`min-w-0 p-3.5 ${box.panelClass} ${
             bumpField === box.field ? 'dopa-card-bump' : ''
           }`}
         >
           <span
-            class={`mb-1.5 inline-block rounded-full px-3 py-0.5 text-[12.5px] font-bold text-[#1F2937] ${box.badgeClass}`}
+            class={`mb-2 inline-block rounded-lg px-2.5 py-0.5 text-[12px] font-black ${badgeClass(box.badgeTone)}`}
           >
             {box.badge}{#if box.isImportant}<ruby
                 >大事<rp>(</rp><rt aria-hidden="true">だいじ</rt><rp>)</rp></ruby
               >！{/if}
           </span>
-          <label for={box.field} class="mb-1 block text-[15.5px] font-bold text-[#1F2937]">
+          <label
+            for={box.field}
+            class="mb-1 block text-[15px] font-black text-[var(--ink-primary)]"
+          >
             {box.label}
           </label>
-          <span id={`${box.field}-hint`} class="mb-2 block text-[13px] text-[#374151]">
+          <span
+            id={`${box.field}-hint`}
+            class="mb-2 block text-[12.5px] font-bold text-[var(--ink-secondary)]"
+          >
             {box.hint}
           </span>
           <textarea
@@ -381,10 +394,14 @@
               )}
             onkeydown={(e) => handleTextareaKeydown(e, box.field)}
             placeholder={box.placeholder}
-            class={`w-full rounded-xl border-2 bg-white p-3 text-base leading-relaxed text-[#1F2937] ${box.textareaClass}`}
+            class={`kids-input w-full p-3 text-base leading-relaxed ${
+              box.isImportant ? 'kids-input-boss' : ''
+            }`}
           ></textarea>
           {#if remaining}
-            <span class="mt-1 block text-right text-[12px] font-bold text-[#4B5563]">
+            <span
+              class="mt-1 block text-right text-[12px] font-bold text-[var(--ink-muted)] tabular-nums"
+            >
               {remaining}
             </span>
           {/if}
@@ -397,7 +414,7 @@
         type="button"
         data-testid="build-blueprint-btn"
         onclick={handleBuildBlueprint}
-        class="kids-cta min-h-[44px] min-w-[44px] cursor-pointer rounded-full border-2 border-[#C2410C] px-6 py-3 text-[16px] font-bold transition-transform hover:-translate-y-0.5"
+        class="kids-btn kids-btn-primary px-6 py-3 text-[15.5px]"
       >
         <span aria-hidden="true">✨</span> 4つの だんらく
         <ruby>設計図<rp>(</rp><rt aria-hidden="true">せっけいず</rt><rp>)</rp></ruby>を つくる！
@@ -408,7 +425,7 @@
         onclick={() => {
           showClearModal = true;
         }}
-        class="min-h-[44px] min-w-[44px] cursor-pointer rounded-full border-2 border-[#64748B] bg-[#E2E8F0] px-5 py-3 text-[15.5px] font-bold text-[#1F2937] hover:bg-[#CBD5E1]"
+        class="kids-btn kids-btn-ghost px-5 py-3 text-[14.5px]"
       >
         ぜんぶ けす
       </button>

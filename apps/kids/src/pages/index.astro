@@ -13,31 +13,39 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
 <Layout title={pageTitle} description={pageDescription}>
   <a href="#main-content" class="skip-link no-print">ほんぶんへ すすむ</a>
 
-  <header class="kids-header no-print px-4 pt-4 pb-5 text-center">
-    <div class="mx-auto flex max-w-[820px] flex-wrap items-center justify-center gap-2">
-      <h1 class="m-0 text-[clamp(20px,4.5vw,26px)] font-bold tracking-wide text-[#1F2937]">
+  <header class="kids-topbar no-print px-2.5 py-2 sm:px-4 sm:py-2.5">
+    <div
+      class="mx-auto flex max-w-[1180px] flex-nowrap items-center justify-center gap-1.5 sm:gap-2"
+    >
+      <h1
+        class="kids-topbar-title m-0 text-[clamp(15px,4.1vw,22px)] leading-tight font-black tracking-wide whitespace-nowrap"
+      >
         <span aria-hidden="true">📚</span> かんそうぶん たんけんたい！
       </h1>
-      <span
-        class="rounded-full border border-[#C2410C]/40 bg-white/90 px-3 py-0.5 text-[12.5px] font-bold text-[#1F2937]"
-      >
-        <span aria-hidden="true">⚡</span> ドパガキ エディション
+      <span class="kids-topbar-badge shrink-0">
+        <span aria-hidden="true">⚡</span> DOPAGAKI
       </span>
     </div>
   </header>
 
-  <main id="main-content" tabindex="-1" class="mx-auto max-w-[1180px] px-2 pt-3 pb-10 sm:px-4">
+  <main
+    id="main-content"
+    tabindex="-1"
+    class="mx-auto max-w-[1180px] px-2.5 pt-2.5 pb-6 sm:px-4 sm:pt-3"
+  >
     <KidsQuestApp client:load />
   </main>
 
-  <footer class="no-print px-4 py-5 text-center text-[13px] text-[#4B5563]">
+  <footer
+    class="kids-footer no-print px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom))] text-center text-[12.5px]"
+  >
     <p class="m-0">
       <ruby>運営<rp>(</rp><rt aria-hidden="true">うんえい</rt><rp>)</rp></ruby>：omega-takai（
       <a
         href={repoUrl}
         target="_blank"
         rel="noopener noreferrer"
-        class="font-bold text-[#1D4ED8] underline hover:text-[#1E40AF]"
+        class="kids-footer-link font-bold underline"
       >
         GitHub
       </a>

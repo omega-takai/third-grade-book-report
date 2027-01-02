@@ -37,17 +37,15 @@
   aria-describedby="kids-clear-modal-desc"
   data-testid="kids-clear-modal"
   onclose={handleClose}
-  class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border-2 border-[#BE123C] bg-white p-6 text-[#1F2937] shadow-xl"
+  class="kids-panel kids-panel-boss m-auto w-[calc(100%-2rem)] max-w-md p-6 shadow-2xl"
 >
-  <h2 id="kids-clear-modal-title" class="m-0 mb-2 text-[18px] font-bold text-[#1F2937]">
+  <h2 id="kids-clear-modal-title" class="m-0 mb-2 text-[19px] font-black text-[var(--ink-primary)]">
     ほんとうに けしても いい？
   </h2>
-  <p id="kids-clear-modal-desc" class="m-0 mb-2 text-[15px] text-[#374151]">
+  <p id="kids-clear-modal-desc" class="m-0 mb-3 text-[15px] text-[var(--ink-secondary)]">
     「3つの はこメモ」に 書いた タイトル・あらすじ・はこ①〜③が ぜんぶ きえます。
   </p>
-  <p
-    class="m-0 mb-5 rounded-xl border border-[#FCD34D] bg-[#FFFBEB] px-3 py-2 text-[13.5px] font-bold text-[#1F2937]"
-  >
+  <p class="kids-subpanel-amber m-0 mb-5 px-3.5 py-2 text-[13.5px] font-bold">
     ※ えらんだ「きもちことば」は そのまま のこるよ。
   </p>
   <form method="dialog" class="flex flex-wrap justify-end gap-3">
@@ -57,7 +55,7 @@
       value="cancel"
       autofocus
       data-testid="kids-clear-cancel"
-      class="min-h-[44px] min-w-[44px] cursor-pointer rounded-full border-2 border-[#64748B] bg-[#E2E8F0] px-5 py-2.5 text-[15px] font-bold text-[#1F2937] hover:bg-[#CBD5E1]"
+      class="kids-btn kids-btn-ghost px-5 py-2.5 text-[15px]"
     >
       やめる
     </button>
@@ -65,7 +63,7 @@
       type="submit"
       value="confirm"
       data-testid="kids-clear-confirm"
-      class="min-h-[44px] min-w-[44px] cursor-pointer rounded-full border-2 border-[#BE123C] bg-[#FB7185] px-5 py-2.5 text-[15px] font-bold text-[#1F2937] hover:bg-[#FDA4AF]"
+      class="kids-btn kids-btn-danger px-5 py-2.5 text-[15px]"
     >
       ぜんぶ けす
     </button>

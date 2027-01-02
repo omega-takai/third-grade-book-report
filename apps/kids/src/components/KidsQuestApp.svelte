@@ -284,24 +284,24 @@
     setBuddyState('idle', 'もう1さつ チャレンジしよう！');
   }
 
-  function gradeClass(grade: 'S' | 'A' | 'B'): string {
-    if (grade === 'S') return 'border-[#C2410C] bg-[#FEF08A] text-[#9A3412]';
-    if (grade === 'A') return 'border-[#0284C7] bg-[#BAE6FD] text-[#1E3A8A]';
-    return 'border-[#059669] bg-[#ECFDF5] text-[#065F46]';
+  function gradePanelClass(grade: 'S' | 'A' | 'B'): string {
+    if (grade === 'S') return 'kids-subpanel-amber';
+    if (grade === 'A') return 'kids-subpanel-accent';
+    return 'kids-subpanel-lime';
   }
 </script>
 
 <div
   data-testid="kids-app-shell"
   data-theme={dark ? 'dopagaki' : 'calm'}
-  class={`min-w-0 overflow-x-clip transition-colors ${dark ? 'dopa-dark-shell p-2.5 sm:p-4' : ''}`}
+  class="min-w-0 overflow-x-clip"
 >
   {#if kidsStore.storageWarning || kidsStore.recoveryReason}
     <div
       role="status"
       aria-live="polite"
       data-testid="storage-warning"
-      class="no-print mb-3 rounded-2xl border-2 border-[#D97706] bg-[#FEF3C7] px-4 py-2.5 text-sm font-bold text-[#1F2937]"
+      class="kids-warning-banner no-print mb-3 px-4 py-2.5 text-sm font-bold"
     >
       <span aria-hidden="true">⚠️</span>
       {#if kidsStore.recoveryReason === 'unsupported-version'}
@@ -315,12 +315,12 @@
     </div>
   {/if}
 
-  <!-- コンパクト HUD（演出ON/ひかえめ・音ON/ミュート・ランク・パワー・コンボ） -->
+  <!-- コンパクト HUD（統一計器群・演出ON/ひかえめ・音・FEVERバー） -->
   <DopaControls />
 
-  <!-- ビュー切替バー -->
+  <!-- 一体型3等分セグメントビュー切替（1行固定） -->
   <div
-    class="no-print mx-auto mb-3.5 flex max-w-[820px] flex-wrap items-center justify-center gap-2"
+    class="kids-seg-track no-print mx-auto mb-3 max-w-[540px]"
     role="group"
     aria-label="画面の きりかえ"
   >
@@ -331,11 +331,7 @@
       onclick={() => {
         activeView = 'quest';
       }}
-      class={`min-h-[44px] cursor-pointer rounded-full border-2 px-4 py-1.5 text-[14px] font-bold transition-colors ${
-        activeView === 'quest'
-          ? 'border-[#C2410C] bg-[#FF8A3D] text-[#1F2937]'
-          : 'border-[#64748B] bg-white text-[#1F2937] hover:bg-[#FFF7ED]'
-      }`}
+      class={`kids-seg-btn ${activeView === 'quest' ? 'kids-seg-btn-active-yellow' : ''}`}
     >
       <span aria-hidden="true">🎮</span> クエスト
     </button>
@@ -346,11 +342,7 @@
       onclick={() => {
         activeView = 'extras';
       }}
-      class={`min-h-[44px] cursor-pointer rounded-full border-2 px-4 py-1.5 text-[14px] font-bold transition-colors ${
-        activeView === 'extras'
-          ? 'border-[#0284C7] bg-[#38BDF8] text-[#1F2937]'
-          : 'border-[#64748B] bg-white text-[#1F2937] hover:bg-[#F0F9FF]'
-      }`}
+      class={`kids-seg-btn ${activeView === 'extras' ? 'kids-seg-btn-active-cyan' : ''}`}
     >
       <span aria-hidden="true">🎲</span> おまけ
     </button>
@@ -361,13 +353,9 @@
       onclick={() => {
         activeView = 'all';
       }}
-      class={`min-h-[44px] cursor-pointer rounded-full border-2 px-4 py-1.5 text-[14px] font-bold transition-colors ${
-        activeView === 'all'
-          ? 'border-[#059669] bg-[#34D399] text-[#1F2937]'
-          : 'border-[#64748B] bg-white text-[#1F2937] hover:bg-[#ECFDF5]'
-      }`}
+      class={`kids-seg-btn ${activeView === 'all' ? 'kids-seg-btn-active-lime' : ''}`}
     >
-      <span aria-hidden="true">📋</span> ぜんぶ見る
+      <span aria-hidden="true">📋</span> ぜんぶ
     </button>
   </div>
 
@@ -379,11 +367,11 @@
         : 'mx-auto max-w-[820px]'}
     >
       <div class={dark ? 'min-w-0 lg:col-span-8' : 'min-w-0'}>
-        <!-- 冒険ステージバー（モバイルでも横はみ出しゼロの4列→8列グリッド） -->
+        <!-- 冒険ステージバー（モバイル4列→PC8列） -->
         <nav
           aria-label="クエスト ステージ"
           data-testid="quest-progress-bar"
-          class="no-print mb-3 grid grid-cols-4 gap-1.5 sm:grid-cols-8"
+          class="no-print mb-2.5 grid grid-cols-4 gap-1.5 sm:grid-cols-8"
         >
           {#each QUEST_STAGES as st (st.id)}
             {@const isCurrent = st.index === stageIndex}
@@ -393,23 +381,23 @@
               data-testid={`quest-step-${st.id}`}
               aria-current={isCurrent ? 'step' : undefined}
               onclick={() => goToStage(st.index)}
-              class={`min-h-[44px] min-w-0 cursor-pointer rounded-xl border-2 px-1 py-1 text-center text-[11.5px] leading-tight font-bold transition-colors ${
+              class={`min-h-[44px] min-w-0 cursor-pointer rounded-xl border-2 px-1 py-1 text-center text-[11px] leading-tight font-black transition-all ${
                 isCurrent
                   ? st.isBoss
-                    ? 'border-[#FB7185] bg-[#BE123C] text-white'
-                    : dark
-                      ? 'border-[#FACC15] bg-[#FACC15] text-[#0B1026]'
-                      : 'border-[#C2410C] bg-[#FF8A3D] text-[#1F2937]'
+                    ? 'border-[#FB7185] bg-[#BE123C] text-white shadow-[0_3px_0_#881337]'
+                    : 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--ink-on-accent)] shadow-[0_3px_0_var(--accent-primary-shadow)]'
                   : isPast
                     ? dark
-                      ? 'border-[#A3E635] bg-[#1A2E05] text-[#ECFCCB]'
+                      ? 'border-[#A3E635] bg-[#0F2920] text-[#ECFCCB]'
                       : 'border-[#059669] bg-[#ECFDF5] text-[#065F46]'
                     : dark
-                      ? 'border-[#334155] bg-[#1E293B] text-[#CBD5E1] hover:bg-[#334155]'
+                      ? 'border-[#28355F] bg-[#101730] text-[#94A3B8] hover:border-[#3B4F8C] hover:text-[#F8FAFC]'
                       : 'border-[#CBD5E1] bg-white text-[#4B5563] hover:bg-[#FFF7ED]'
               }`}
             >
-              <span class="block text-[10.5px] opacity-80">{st.index + 1}</span>
+              <span class="block text-[10px] font-extrabold tabular-nums opacity-85">
+                {isPast ? '✓' : st.index + 1}
+              </span>
               <span class="block truncate">{st.shortLabel}</span>
             </button>
           {/each}
@@ -418,25 +406,19 @@
         <!-- 1枚クエストカード（シェイクはフォーカス維持のためクラス付け替えで実行） -->
         <section
           data-testid="quest-card"
-          class={`rounded-2xl p-4 sm:p-6 ${
-            dark
-              ? dopaStore.feverActive
-                ? 'dopa-neon-card dopa-rainbow-border'
-                : 'dopa-neon-card'
-              : 'kids-card'
-          } ${currentStage.isBoss ? 'border-[3px] border-[#FB7185]' : ''} ${
-            isShaking ? 'dopa-shake' : ''
-          }`}
+          class={`kids-panel p-4 sm:p-6 ${currentStage.isBoss ? 'kids-panel-boss' : ''} ${
+            dark && dopaStore.feverActive ? 'dopa-rainbow-border' : ''
+          } ${isShaking ? 'dopa-shake' : ''}`}
         >
           <!-- 相棒キャラ＆ステージバッジ＆視線直近のドデカコンボ -->
           <div class="no-print mb-3 flex flex-wrap items-center justify-between gap-2">
             <span
-              class={`inline-flex items-center rounded-full px-3 py-1 text-[12.5px] font-bold ${
+              class={`inline-flex items-center rounded-lg border-2 px-2.5 py-0.5 text-[12px] font-black tracking-wide tabular-nums ${
                 currentStage.isBoss
-                  ? 'border border-[#FB7185] bg-[#9F1239] text-white'
+                  ? 'border-[#FB7185] bg-[#9F1239] text-white'
                   : dark
-                    ? 'border border-[#22D3EE] bg-[#0C4A6E] text-[#E0F2FE]'
-                    : 'border border-[#C2410C] bg-[#FFF7ED] text-[#9A3412]'
+                    ? 'border-[#22D3EE] bg-[#0C223F] text-[#E0F2FE]'
+                    : 'border-[#C2410C] bg-[#FFF7ED] text-[#9A3412]'
               }`}
             >
               {currentStage.badge}（{stageIndex + 1} / {QUEST_STAGES.length}）
@@ -445,9 +427,9 @@
               {#if dopaStore.combo > 0}
                 <span
                   data-testid="dopa-big-combo"
-                  class={`rounded-full border-2 px-3 py-0.5 text-[14px] font-black ${
+                  class={`rounded-lg border-2 px-2.5 py-0.5 text-[13px] font-black tabular-nums ${
                     dark
-                      ? 'dopa-combo-bump border-[#FACC15] bg-[#E879F9] text-[#0B1026]'
+                      ? 'dopa-combo-bump border-[#FACC15] bg-[#E879F9] text-[#070B1A]'
                       : 'border-[#C2410C] bg-[#FF8A3D] text-[#1F2937]'
                   }`}
                 >
@@ -456,36 +438,32 @@
               {/if}
               <div
                 data-testid="dopa-buddy"
-                class={`inline-flex items-center gap-1.5 rounded-full border-2 px-3 py-1 text-[13px] font-bold ${
+                class={`inline-flex items-center gap-1.5 rounded-lg border-2 px-2.5 py-0.5 text-[12.5px] font-bold ${
                   dark
-                    ? 'border-[#E879F9] bg-[#3B0764] text-[#FAE8FF]'
+                    ? 'border-[#E879F9] bg-[#23103B] text-[#FAE8FF]'
                     : 'border-[#0284C7] bg-[#F0F9FF] text-[#1F2937]'
                 }`}
               >
-                <span aria-hidden="true" class="text-[18px] leading-none">{buddyEmoji}</span>
+                <span aria-hidden="true" class="text-[17px] leading-none">{buddyEmoji}</span>
                 <span>{dopaStore.buddyLine}</span>
               </div>
             </div>
           </div>
 
           <h2
-            class={`no-print m-0 mb-1 text-[clamp(21px,4.8vw,27px)] font-black ${
+            class={`no-print m-0 mb-1 text-[clamp(20px,4.8vw,26px)] leading-snug font-black [text-wrap:balance] ${
               dark ? 'dopa-text-stroke text-[#FACC15]' : 'text-[#1F2937]'
             }`}
           >
             {currentStage.question}
           </h2>
-          <p
-            class={`no-print m-0 mb-4 text-[14.5px] font-bold ${
-              dark ? 'text-[#E2E8F0]' : 'text-[#4B5563]'
-            }`}
-          >
+          <p class="no-print m-0 mb-4 text-[14.5px] font-bold text-[var(--ink-secondary)]">
             {currentStage.subline}
           </p>
 
           <!-- STAGE 1: 本のたいとる -->
           {#if currentStage.id === 'title'}
-            <div class="space-y-4">
+            <div class="space-y-3.5">
               <div>
                 <label for="bookTitle" class="sr-only">本の たいとる</label>
                 <input
@@ -500,34 +478,38 @@
                       Boolean((e as InputEvent).isComposing)
                     )}
                   placeholder="ここに 本の たいとるを 入力！"
-                  class={`min-h-[52px] w-full rounded-2xl border-2 border-[#64748B] bg-white px-4 py-3 text-[17px] font-bold text-[#1F2937] focus:border-[#C2410C] ${
+                  class={`kids-input min-h-[52px] w-full px-4 py-3 text-[17px] ${
                     bumpField === 'bookTitle' ? 'dopa-card-bump' : ''
                   }`}
                 />
                 {#if remainingCharsHint(kidsStore.data.bookTitle, KIDS_INPUT_LIMITS.bookTitle)}
-                  <p class="m-0 mt-1 text-right text-[12px] font-bold text-[#4B5563]">
+                  <p
+                    class="m-0 mt-1 text-right text-[12px] font-bold text-[var(--ink-muted)] tabular-nums"
+                  >
                     {remainingCharsHint(kidsStore.data.bookTitle, KIDS_INPUT_LIMITS.bookTitle)}
                   </p>
                 {/if}
               </div>
 
-              <div class="rounded-2xl border border-[#CBD5E1] bg-[#F8FAFC] p-3">
+              <div class="kids-subpanel p-3">
                 <span
                   id="quest-length-label"
-                  class="mb-1.5 block text-[13.5px] font-bold text-[#1F2937]"
+                  class="mb-2 block text-[13px] font-bold text-[var(--ink-primary)]"
                 >
                   <span aria-hidden="true">📏</span> まいすうを えらぼう（学校のおたよりを チェック）
                 </span>
-                <div role="group" aria-labelledby="quest-length-label" class="flex flex-wrap gap-2">
+                <div
+                  role="group"
+                  aria-labelledby="quest-length-label"
+                  class="grid grid-cols-1 gap-2 sm:grid-cols-2"
+                >
                   <button
                     type="button"
                     data-testid="kids-length-800"
                     aria-pressed={kidsStore.data.targetLength === 800}
                     onclick={() => selectLength(800)}
-                    class={`min-h-[44px] cursor-pointer rounded-xl border-2 px-4 py-1.5 text-[14px] font-bold ${
-                      kidsStore.data.targetLength === 800
-                        ? 'border-[#C2410C] bg-[#FF8A3D] text-[#1F2937]'
-                        : 'border-[#64748B] bg-white text-[#1F2937] hover:bg-[#FFF7ED]'
+                    class={`kids-btn px-3 py-2 text-[13.5px] ${
+                      kidsStore.data.targetLength === 800 ? 'kids-btn-primary' : 'kids-btn-ghost'
                     }`}
                   >
                     800字（2まい）
@@ -537,10 +519,8 @@
                     data-testid="kids-length-1200"
                     aria-pressed={kidsStore.data.targetLength === 1200}
                     onclick={() => selectLength(1200)}
-                    class={`min-h-[44px] cursor-pointer rounded-xl border-2 px-4 py-1.5 text-[14px] font-bold ${
-                      kidsStore.data.targetLength === 1200
-                        ? 'border-[#C2410C] bg-[#FF8A3D] text-[#1F2937]'
-                        : 'border-[#64748B] bg-white text-[#1F2937] hover:bg-[#FFF7ED]'
+                    class={`kids-btn px-3 py-2 text-[13.5px] ${
+                      kidsStore.data.targetLength === 1200 ? 'kids-btn-primary' : 'kids-btn-ghost'
                     }`}
                   >
                     1,200字（3まい・コンクール上限）
@@ -549,13 +529,11 @@
               </div>
 
               {#if currentStage.example}
-                <details class="rounded-xl border border-[#D97706] bg-[#FFFBEB] px-3.5 py-2">
-                  <summary
-                    class="min-h-[44px] cursor-pointer py-2 text-[14px] font-bold text-[#92400E]"
-                  >
+                <details class="kids-details px-3.5 py-1.5">
+                  <summary class="min-h-[44px] cursor-pointer py-2 text-[14px] font-black">
                     💡 れいを 見る
                   </summary>
-                  <p class="m-0 pb-2 text-[14.5px] font-bold text-[#1F2937]">
+                  <p class="m-0 pb-2 text-[14.5px] font-bold text-[var(--ink-primary)]">
                     {currentStage.example}
                   </p>
                 </details>
@@ -565,25 +543,21 @@
             <!-- STAGE 2: ふせんの3つのやくそく -->
           {:else if currentStage.id === 'fusen'}
             <div class="space-y-3">
-              <div class="rounded-2xl border-2 border-[#C2410C] bg-[#FFF7ED] p-4">
-                <ul class="m-0 list-none space-y-2.5 p-0 text-[16px] font-bold text-[#1F2937]">
+              <div class="kids-subpanel-amber p-4">
+                <ul class="m-0 list-none space-y-2.5 p-0 text-[15.5px] font-bold">
                   <li>① 本1さつぜんぶ あわせて 3〜5まいまで！</li>
                   <li>② さいしょに 手もとに 5まいだけ 出す（たばは しまう！）</li>
                   <li>③ 6こめは、まえの 1まいを はがして はりかえる</li>
                 </ul>
               </div>
-              <p
-                class="m-0 rounded-xl border border-[#059669] bg-[#ECFDF5] px-3.5 py-2.5 text-[14.5px] font-bold text-[#065F46]"
-              >
+              <p class="kids-subpanel-lime m-0 px-3.5 py-2.5 text-[14.5px] font-bold">
                 <span aria-hidden="true">✅</span> 1色だけで OK！文字なし OK！1まい 見つかったら クリア！
               </p>
             </div>
 
-            <!-- STAGE 3: きもちことばずかん -->
+            <!-- STAGE 3: きもちことばずかん（白ラッパー撤去で完全統一） -->
           {:else if currentStage.id === 'feelings'}
-            <div class="rounded-2xl bg-white p-3 text-[#1F2937]">
-              <FeelingDict />
-            </div>
+            <FeelingDict />
 
             <!-- STAGE 4: どんなお話？ -->
           {:else if currentStage.id === 'summary'}
@@ -601,12 +575,14 @@
                     Boolean((e as InputEvent).isComposing)
                   )}
                 placeholder="ひとことで 打ってみよう！"
-                class={`min-h-[52px] w-full rounded-2xl border-2 border-[#64748B] bg-white px-4 py-3 text-[16px] font-bold text-[#1F2937] focus:border-[#C2410C] ${
+                class={`kids-input min-h-[52px] w-full px-4 py-3 text-[16px] ${
                   bumpField === 'bookSummary' ? 'dopa-card-bump' : ''
                 }`}
               />
               {#if remainingCharsHint(kidsStore.data.bookSummary, KIDS_INPUT_LIMITS.bookSummary)}
-                <p class="m-0 text-right text-[12px] font-bold text-[#4B5563]">
+                <p
+                  class="m-0 text-right text-[12px] font-bold text-[var(--ink-muted)] tabular-nums"
+                >
                   {remainingCharsHint(kidsStore.data.bookSummary, KIDS_INPUT_LIMITS.bookSummary)}
                 </p>
               {/if}
@@ -617,7 +593,7 @@
                       type="button"
                       data-testid={`starter-chip-${chip}`}
                       onclick={() => insertChip('bookSummary', chip)}
-                      class="min-h-[44px] cursor-pointer rounded-full border-2 border-[#0284C7] bg-[#F0F9FF] px-3.5 py-1.5 text-[14px] font-bold text-[#1F2937] hover:bg-[#BAE6FD]"
+                      class="kids-chip px-3.5 py-1.5 text-[14px]"
                     >
                       ＋ {chip}
                     </button>
@@ -625,13 +601,11 @@
                 </div>
               {/if}
               {#if currentStage.example}
-                <details class="rounded-xl border border-[#D97706] bg-[#FFFBEB] px-3.5 py-2">
-                  <summary
-                    class="min-h-[44px] cursor-pointer py-2 text-[14px] font-bold text-[#92400E]"
-                  >
+                <details class="kids-details px-3.5 py-1.5">
+                  <summary class="min-h-[44px] cursor-pointer py-2 text-[14px] font-black">
                     💡 れいを 見る
                   </summary>
-                  <p class="m-0 pb-2 text-[14.5px] font-bold text-[#1F2937]">
+                  <p class="m-0 pb-2 text-[14.5px] font-bold text-[var(--ink-primary)]">
                     {currentStage.example}
                   </p>
                 </details>
@@ -656,30 +630,34 @@
                   )}
                 onkeydown={(e) => handleTextareaKeydown(e, field)}
                 placeholder="ことばを ぽんっと 打つだけで OK！おうちの人に 打ってもらっても OK！"
-                class={`w-full rounded-2xl border-2 bg-white p-3.5 text-[16px] leading-relaxed font-bold text-[#1F2937] ${
-                  currentStage.isBoss
-                    ? 'border-[#BE123C] focus:border-[#BE123C]'
-                    : 'border-[#64748B] focus:border-[#C2410C]'
+                class={`kids-input w-full p-3.5 text-[16px] leading-relaxed ${
+                  currentStage.isBoss ? 'kids-input-boss' : ''
                 } ${bumpField === field ? 'dopa-card-bump' : ''}`}
               ></textarea>
               {#if remainingCharsHint(kidsStore.data[field], KIDS_INPUT_LIMITS[field])}
-                <p class="m-0 text-right text-[12px] font-bold text-[#4B5563]">
+                <p
+                  class="m-0 text-right text-[12px] font-bold text-[var(--ink-muted)] tabular-nums"
+                >
                   {remainingCharsHint(kidsStore.data[field], KIDS_INPUT_LIMITS[field])}
                 </p>
               {/if}
 
               {#if currentStage.id === 'box2' && kidsStore.data.pickedWords.length > 0}
-                <div class="rounded-xl border border-[#C2410C] bg-[#FFF7ED] p-2.5">
-                  <p class="m-0 mb-1.5 text-[12.5px] font-bold text-[#9A3412]">
+                <div class="kids-subpanel-amber p-3">
+                  <p
+                    class={`m-0 mb-2 text-[12.5px] font-black ${
+                      dark ? 'text-[#FEF08A]' : 'text-[#9A3412]'
+                    }`}
+                  >
                     ⭐ さっき えらんだ きもち（おすと ボーナス！）：
                   </p>
-                  <div class="flex flex-wrap gap-1.5">
+                  <div class="flex flex-wrap gap-2">
                     {#each kidsStore.data.pickedWords as word (word)}
                       <button
                         type="button"
                         data-testid={`picked-insert-chip-${word}`}
                         onclick={() => insertChip('box2', word)}
-                        class="min-h-[44px] cursor-pointer rounded-full border-2 border-[#C2410C] bg-[#FF8A3D] px-3 py-1 text-[13.5px] font-bold text-[#1F2937] hover:bg-[#FFA94D]"
+                        class="kids-chip-picked px-3 py-1 text-[13.5px]"
                       >
                         ＋ {word}
                       </button>
@@ -690,7 +668,7 @@
 
               {#if currentStage.starterChips}
                 <div>
-                  <p class="m-0 mb-1.5 text-[12.5px] font-bold text-[#4B5563]">
+                  <p class="m-0 mb-1.5 text-[12.5px] font-bold text-[var(--ink-muted)]">
                     ワンタップ おたすけチップ：
                   </p>
                   <div class="flex flex-wrap gap-2">
@@ -699,7 +677,7 @@
                         type="button"
                         data-testid={`starter-chip-${chip}`}
                         onclick={() => insertChip(field, chip)}
-                        class="min-h-[44px] cursor-pointer rounded-full border-2 border-[#0284C7] bg-[#F0F9FF] px-3.5 py-1.5 text-[14px] font-bold text-[#1F2937] hover:bg-[#BAE6FD]"
+                        class="kids-chip px-3.5 py-1.5 text-[14px]"
                       >
                         ＋ {chip}
                       </button>
@@ -709,61 +687,66 @@
               {/if}
 
               {#if currentStage.example}
-                <details class="rounded-xl border border-[#D97706] bg-[#FFFBEB] px-3.5 py-2">
-                  <summary
-                    class="min-h-[44px] cursor-pointer py-2 text-[14px] font-bold text-[#92400E]"
-                  >
+                <details class="kids-details px-3.5 py-1.5">
+                  <summary class="min-h-[44px] cursor-pointer py-2 text-[14px] font-black">
                     💡 れいを 見る
                   </summary>
-                  <p class="m-0 pb-2 text-[14.5px] font-bold text-[#1F2937]">
+                  <p class="m-0 pb-2 text-[14.5px] font-bold text-[var(--ink-primary)]">
                     {currentStage.example}
                   </p>
                 </details>
               {/if}
             </div>
 
-            <!-- STAGE 8: ゴール（リザルト＋4段落設計図） -->
+            <!-- STAGE 8: ゴール（リザルト＋ガチャ図鑑＋4段落設計図） -->
           {:else}
             <div class="space-y-4">
               <div
                 data-testid="quest-result-card"
-                class={`no-print rounded-2xl border-[3px] p-4 ${gradeClass(goalResult.grade)}`}
+                class={`no-print p-4 ${gradePanelClass(goalResult.grade)}`}
               >
                 <div class="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p class="m-0 text-[13px] font-bold">クエスト リザルト</p>
-                    <p class="m-0 text-[16px] font-bold text-[#1F2937]">{goalResult.message}</p>
+                    <p
+                      class={`m-0 text-[12px] font-black tracking-wider ${
+                        dark ? 'text-[#FACC15]' : 'text-[#9A3412]'
+                      }`}
+                    >
+                      QUEST RESULT
+                    </p>
+                    <p class="m-0 mt-0.5 text-[16px] font-black text-[var(--ink-primary)]">
+                      {goalResult.message}
+                    </p>
                   </div>
                   <span
-                    class="inline-flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-[#1F2937] bg-white text-[30px] font-bold text-[#1F2937]"
+                    class={`inline-flex h-14 w-14 items-center justify-center rounded-2xl border-2 text-[30px] font-black ${
+                      dark
+                        ? 'border-[#FACC15] bg-[#070B1A] text-[#FACC15]'
+                        : 'border-[#1F2937] bg-white text-[#1F2937]'
+                    }`}
                   >
                     {goalResult.grade}
                   </span>
                 </div>
-                <div class="mt-3 flex flex-wrap gap-2 text-[13.5px] font-bold text-[#1F2937]">
-                  <span class="rounded-full bg-white/85 px-3 py-1">
-                    Lv.{rank.level}
-                    {rank.title}
-                  </span>
-                  <span class="rounded-full bg-white/85 px-3 py-1">パワー {dopaStore.xp}P</span>
-                  <span class="rounded-full bg-white/85 px-3 py-1">
-                    さいだい {dopaStore.maxCombo} コンボ
-                  </span>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <span class="kids-stat-pill">Lv.{rank.level} {rank.title}</span>
+                  <span class="kids-stat-pill">⚡ {dopaStore.xp}P</span>
+                  <span class="kids-stat-pill">🔥 さいだい {dopaStore.maxCombo}</span>
                 </div>
               </div>
 
               {#if collectedCards.length > 0}
-                <div
-                  class="no-print rounded-2xl border-2 border-[#22D3EE] bg-[#0B1026] p-3.5 text-[#F8FAFC]"
-                >
-                  <p class="m-0 mb-2 text-[13.5px] font-black text-[#FACC15]">
+                <div class="kids-subpanel-magenta no-print p-3.5">
+                  <p
+                    class={`m-0 mb-2 text-[13px] font-black ${
+                      dark ? 'text-[#FACC15]' : 'text-[#9D174D]'
+                    }`}
+                  >
                     🎰 ゲットした ガチャしょうごう（{collectedCards.length}/{GACHA_CARDS.length}）
                   </p>
                   <div class="flex flex-wrap gap-1.5">
                     {#each collectedCards as card (card.id)}
-                      <span
-                        class="rounded-full border border-[#E879F9] bg-[#1E1B4B] px-2.5 py-0.5 text-[12px] font-bold text-[#FAE8FF]"
-                      >
+                      <span class="kids-stat-pill">
                         {getRarityBadgeText(card.rarity)}
                         {card.emoji}
                         {card.name} ×{dopaStore.gachaCollection[card.id]}
@@ -773,26 +756,25 @@
                 </div>
               {/if}
 
-              <div class="rounded-2xl bg-white p-2 text-[#1F2937] sm:p-3">
-                <BlueprintPreview
-                  model={blueprintModel}
-                  {copyStatus}
-                  {fallbackCopyText}
-                  onCopy={handleCopyBlueprint}
-                  onBindRoot={(el) => {
-                    blueprintEl = el;
-                  }}
-                />
-              </div>
+              <!-- 白ラッパー撤去で完全統一 -->
+              <BlueprintPreview
+                model={blueprintModel}
+                {copyStatus}
+                {fallbackCopyText}
+                onCopy={handleCopyBlueprint}
+                onBindRoot={(el) => {
+                  blueprintEl = el;
+                }}
+              />
 
-              <div class="no-print flex flex-wrap gap-2 pt-2">
+              <div class="no-print flex flex-wrap gap-2 pt-1">
                 <button
                   type="button"
                   data-testid="kids-clear-btn"
                   onclick={() => {
                     showClearModal = true;
                   }}
-                  class="min-h-[44px] cursor-pointer rounded-full border-2 border-[#64748B] bg-[#E2E8F0] px-5 py-2.5 text-[14.5px] font-bold text-[#1F2937] hover:bg-[#CBD5E1]"
+                  class="kids-btn kids-btn-ghost px-5 py-2.5 text-[14px]"
                 >
                   ぜんぶ けす（やりなおす）
                 </button>
@@ -800,16 +782,16 @@
             </div>
           {/if}
 
-          <!-- ステージ下部の大きな前後ナビ -->
+          <!-- ステージ下部の3Dベベル前後ナビ -->
           <div
-            class="no-print mt-5 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#FDE68A] pt-4"
+            class="no-print mt-5 flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--border-subtle)] pt-4"
           >
             <button
               type="button"
               data-testid="quest-prev-btn"
               disabled={stageIndex === 0}
               onclick={handlePrevStage}
-              class="min-h-[48px] cursor-pointer rounded-full border-2 border-[#64748B] bg-white px-5 py-2 text-[15px] font-bold text-[#1F2937] disabled:cursor-not-allowed disabled:opacity-40"
+              class="kids-btn kids-btn-ghost min-h-[48px] px-5 py-2 text-[15px]"
             >
               ← もどる
             </button>
@@ -819,7 +801,7 @@
                 type="button"
                 data-testid="quest-next-btn"
                 onclick={handleNextStage}
-                class="kids-cta min-h-[48px] cursor-pointer rounded-full border-2 border-[#C2410C] px-6 py-2 text-[16px] font-bold transition-transform hover:-translate-y-0.5"
+                class="kids-btn kids-btn-primary min-h-[48px] px-6 py-2 text-[16px]"
               >
                 {#if currentStage.id === 'fusen'}
                   わかった！つぎへ →
@@ -836,7 +818,7 @@
                   activeView = 'extras';
                   extrasTab = 'games';
                 }}
-                class="min-h-[48px] cursor-pointer rounded-full border-2 border-[#0284C7] bg-[#BAE6FD] px-5 py-2 text-[15px] font-bold text-[#1F2937] hover:bg-[#7DD3FC]"
+                class="kids-btn kids-btn-cyan min-h-[48px] px-5 py-2 text-[15px]"
               >
                 <span aria-hidden="true">🎲</span> ことばあそびへ →
               </button>
@@ -852,10 +834,11 @@
       {/if}
     </div>
 
-    <!-- ビュー2：おまけモード（5ステップ / 3つのひみつ / ことばあそび） -->
+    <!-- ビュー2：おまけモード（5ステップ / ひみつ / あそび） -->
   {:else if activeView === 'extras'}
-    <div class="mx-auto max-w-[820px] text-[#1F2937]">
-      <div class="no-print mb-3 flex flex-wrap gap-2" role="group" aria-label="おまけメニュー">
+    <div class="mx-auto max-w-[820px]">
+      <!-- 一体型3等分セグメントサブタブ（1行固定） -->
+      <div class="kids-seg-track no-print mb-3" role="group" aria-label="おまけメニュー">
         <button
           type="button"
           data-testid="extras-tab-steps"
@@ -863,11 +846,7 @@
           onclick={() => {
             extrasTab = 'steps';
           }}
-          class={`min-h-[44px] cursor-pointer rounded-full border-2 px-4 py-1.5 text-[14px] font-bold ${
-            extrasTab === 'steps'
-              ? 'border-[#C2410C] bg-[#FF8A3D] text-[#1F2937]'
-              : 'border-[#64748B] bg-white text-[#1F2937]'
-          }`}
+          class={`kids-seg-btn ${extrasTab === 'steps' ? 'kids-seg-btn-active-yellow' : ''}`}
         >
           <span aria-hidden="true">🗺️</span> 5ステップ
         </button>
@@ -878,13 +857,9 @@
           onclick={() => {
             extrasTab = 'secrets';
           }}
-          class={`min-h-[44px] cursor-pointer rounded-full border-2 px-4 py-1.5 text-[14px] font-bold ${
-            extrasTab === 'secrets'
-              ? 'border-[#C2410C] bg-[#FF8A3D] text-[#1F2937]'
-              : 'border-[#64748B] bg-white text-[#1F2937]'
-          }`}
+          class={`kids-seg-btn ${extrasTab === 'secrets' ? 'kids-seg-btn-active-cyan' : ''}`}
         >
-          <span aria-hidden="true">✨</span> 3つのひみつ
+          <span aria-hidden="true">✨</span> ひみつ
         </button>
         <button
           type="button"
@@ -893,87 +868,97 @@
           onclick={() => {
             extrasTab = 'games';
           }}
-          class={`min-h-[44px] cursor-pointer rounded-full border-2 px-4 py-1.5 text-[14px] font-bold ${
-            extrasTab === 'games'
-              ? 'border-[#C2410C] bg-[#FF8A3D] text-[#1F2937]'
-              : 'border-[#64748B] bg-white text-[#1F2937]'
-          }`}
+          class={`kids-seg-btn ${extrasTab === 'games' ? 'kids-seg-btn-active-magenta' : ''}`}
         >
-          <span aria-hidden="true">🎲</span> ことばあそび
+          <span aria-hidden="true">🎲</span> あそび
         </button>
       </div>
 
       {#if extrasTab === 'steps'}
-        <section id="steps" class="kids-card p-5 sm:p-6">
-          <h2 class="mt-0 mb-3 text-[20px] font-bold text-[#9A3412]">
-            <span aria-hidden="true">🗺️</span> 5ステップ ぼうけんマップ
-          </h2>
+        <section id="steps" class="kids-panel p-4 sm:p-6">
+          <h2 class="kids-section-title mt-0 mb-3">5ステップ ぼうけんマップ</h2>
           <StepMap />
         </section>
       {:else if extrasTab === 'secrets'}
-        <section id="secrets" class="kids-card p-5 sm:p-6">
-          <h2 class="mt-0 mb-3 text-[20px] font-bold text-[#9A3412]">
-            <span aria-hidden="true">✨</span> さいしょに 知っておこう！3つの ひみつ
-          </h2>
-          <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-            <div
-              class="min-w-0 rounded-2xl border-2 border-dashed border-[#D97706] bg-[#FFF9EB] p-4"
-            >
-              <h3 class="mt-0 mb-1.5 text-[16px] font-bold text-[#92400E]">
+        <section id="secrets" class="kids-panel p-4 sm:p-6">
+          <h2 class="kids-section-title mt-0 mb-3">さいしょに 知っておこう！3つの ひみつ</h2>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div class="kids-subpanel-amber min-w-0 p-4">
+              <h3
+                class={`mt-0 mb-1.5 text-[15.5px] font-black [text-wrap:balance] ${
+                  dark ? 'text-[#FACC15]' : 'text-[#92400E]'
+                }`}
+              >
                 ① むずかしい ことばは いらない！
               </h3>
-              <p class="m-0 text-[14.5px] text-[#1F2937]">
+              <p class="m-0 text-[14px] text-[var(--ink-secondary)]">
                 「どの ページの セリフが すきだったか」を 話すだけで、すごい かんそうになるよ！
               </p>
             </div>
-            <div
-              class="min-w-0 rounded-2xl border-2 border-dashed border-[#D97706] bg-[#FFF9EB] p-4"
-            >
-              <h3 class="mt-0 mb-1.5 text-[16px] font-bold text-[#92400E]">
+            <div class="kids-subpanel-accent min-w-0 p-4">
+              <h3
+                class={`mt-0 mb-1.5 text-[15.5px] font-black [text-wrap:balance] ${
+                  dark ? 'text-[#22D3EE]' : 'text-[#0369A1]'
+                }`}
+              >
                 ② 「おもしろかった！」が スタート
               </h3>
-              <p class="m-0 text-[14.5px] text-[#1F2937]">
+              <p class="m-0 text-[14px] text-[var(--ink-secondary)]">
                 心が うごいた さいしょの 合図！そこから 少しずつ 広げていこう。
               </p>
             </div>
-            <div
-              class="min-w-0 rounded-2xl border-2 border-dashed border-[#D97706] bg-[#FFF9EB] p-4"
-            >
-              <h3 class="mt-0 mb-1.5 text-[16px] font-bold text-[#92400E]">
+            <div class="kids-subpanel-lime min-w-0 p-4">
+              <h3
+                class={`mt-0 mb-1.5 text-[15.5px] font-black [text-wrap:balance] ${
+                  dark ? 'text-[#A3E635]' : 'text-[#065F46]'
+                }`}
+              >
                 ③ いい子の まとめは いらない！
               </h3>
-              <p class="m-0 text-[14.5px] text-[#1F2937]">
+              <p class="m-0 text-[14px] text-[var(--ink-secondary)]">
                 「えっ、なんで？」「じぶんなら こうしないな」も すばらしい かんそうだよ！
               </p>
             </div>
           </div>
         </section>
       {:else}
-        <section id="games" class="kids-card p-5 sm:p-6">
-          <h2 class="mt-0 mb-3 text-[20px] font-bold text-[#9A3412]">
-            <span aria-hidden="true">🎮</span> ふだんから できる！ことばあそび
-          </h2>
-          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div class="min-w-0 rounded-2xl border-2 border-[#F9A8D4] bg-[#FDF2F8] p-4">
-              <h3 class="mt-0 mb-1.5 text-[16.5px] font-bold text-[#1F2937]">
-                <span aria-hidden="true">🚫</span>「たのしかった」なしチャレンジ！
+        <section id="games" class="kids-panel p-4 sm:p-6">
+          <h2 class="kids-section-title mt-0 mb-3">ふだんから できる！ことばあそび</h2>
+          <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <div class="kids-subpanel-magenta min-w-0 p-4">
+              <h3
+                class={`mt-0 mb-1.5 text-[16px] font-black [text-wrap:balance] ${
+                  dark ? 'text-[#F0ABFC]' : 'text-[#9D174D]'
+                }`}
+              >
+                <span aria-hidden="true">🚫</span> 「たのしかった」なしチャレンジ！
               </h3>
-              <p class="mt-0 mb-3 text-[14.5px] text-[#374151]">
+              <p class="mt-0 mb-3 text-[14px] text-[var(--ink-secondary)]">
                 お<ruby>題<rp>(</rp><rt aria-hidden="true">だい</rt><rp>)</rp></ruby
                 >について、「たのしかった」「おもしろかった」を つかわずに 話してみよう！
               </p>
               <WordGame />
             </div>
-            <div class="min-w-0 rounded-2xl border-2 border-[#C7D2FE] bg-[#EEF2FF] p-4">
-              <h3 class="mt-0 mb-1.5 text-[16.5px] font-bold text-[#1F2937]">
+            <div class="kids-subpanel-accent min-w-0 p-4">
+              <h3
+                class={`mt-0 mb-1.5 text-[16px] font-black [text-wrap:balance] ${
+                  dark ? 'text-[#67E8F9]' : 'text-[#1E3A8A]'
+                }`}
+              >
                 <span aria-hidden="true">✏️</span> 3行にっき チャレンジ
               </h3>
               <div
-                class="rounded-xl border border-dashed border-[#6366F1] bg-white px-3.5 py-3 text-[14.5px] text-[#1F2937]"
+                class={`rounded-xl border border-dashed px-3.5 py-3 text-[14px] ${
+                  dark
+                    ? 'border-[#22D3EE] bg-[#090E22] text-[#E2E8F0]'
+                    : 'border-[#6366F1] bg-white text-[#1F2937]'
+                }`}
               >
-                <strong>1行目：</strong>きょう、ミニトマトを うえた。<br />
-                <strong>2行目：</strong>まだ 小さくて はっぱしか ない。<br />
-                <strong>3行目：</strong>はやく
+                <strong class={dark ? 'text-[#FACC15]' : ''}>1行目：</strong>きょう、ミニトマトを
+                うえた。<br />
+                <strong class={dark ? 'text-[#FACC15]' : ''}>2行目：</strong>まだ 小さくて
+                はっぱしか ない。<br />
+                <strong class={dark ? 'text-[#FACC15]' : ''}>3行目：</strong>はやく
                 <ruby>実<rp>(</rp><rt aria-hidden="true">み</rt><rp>)</rp></ruby>が なって
                 ほしいな。
               </div>
@@ -985,31 +970,25 @@
 
     <!-- ビュー3：ぜんぶ見るモード（おうちの人確認用・従来一覧） -->
   {:else}
-    <div class="mx-auto max-w-[860px] space-y-6 text-[#1F2937]">
-      <section class="kids-card no-print p-5 sm:p-6">
-        <h2 class="mt-0 mb-3.5 text-[21px] font-bold text-[#9A3412]">
-          <span aria-hidden="true">🗺️</span> 5ステップ ぼうけんマップ
-        </h2>
+    <div class="mx-auto max-w-[860px] space-y-5">
+      <section class="kids-panel no-print p-4 sm:p-6">
+        <h2 class="kids-section-title mt-0 mb-3.5">5ステップ ぼうけんマップ</h2>
         <StepMap />
       </section>
-      <section class="kids-card no-print p-5 sm:p-6">
-        <h2 class="mt-0 mb-3.5 text-[21px] font-bold text-[#9A3412]">
-          <span aria-hidden="true">💬</span> きもちことば ずかん
-        </h2>
+      <section class="kids-panel no-print p-4 sm:p-6">
+        <h2 class="kids-section-title mt-0 mb-3.5">きもちことば ずかん</h2>
         <FeelingDict />
       </section>
-      <section class="kids-card p-5 sm:p-6">
-        <h2 class="no-print mt-0 mb-3.5 text-[21px] font-bold text-[#9A3412]">
-          <span aria-hidden="true">📦</span> 「3つの はこメモ」メーカー＆<ruby
+      <section class="kids-panel p-4 sm:p-6">
+        <h2 class="kids-section-title no-print mt-0 mb-3.5">
+          「3つの はこメモ」メーカー＆<ruby
             >設計図<rp>(</rp><rt aria-hidden="true">せっけいず</rt><rp>)</rp></ruby
           >
         </h2>
         <MemoMaker />
       </section>
-      <section class="kids-card no-print p-5 sm:p-6">
-        <h2 class="mt-0 mb-3.5 text-[21px] font-bold text-[#9A3412]">
-          <span aria-hidden="true">🎮</span> ことばあそび
-        </h2>
+      <section class="kids-panel no-print p-4 sm:p-6">
+        <h2 class="kids-section-title mt-0 mb-3.5">ことばあそび</h2>
         <WordGame />
       </section>
     </div>

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { FEELING_CATEGORIES } from '../data/feelings';
-  import { triggerFeelingPick } from '../lib/dopa-effects.svelte';
+  import { dopaStore, triggerFeelingPick } from '../lib/dopa-effects.svelte';
   import {
     hydrateKidsState,
     kidsStore,
@@ -17,6 +17,7 @@
   });
 
   const activeCategory = $derived(FEELING_CATEGORIES[activeTabIndex] ?? FEELING_CATEGORIES[0]);
+  const dark = $derived(dopaStore.dopaEnabled);
 
   function handleToggleWord(word: string): void {
     const alreadyPicked = kidsStore.data.pickedWords.includes(word);
@@ -58,7 +59,7 @@
       role="status"
       aria-live="polite"
       data-testid="feeling-storage-warning"
-      class="mb-4 rounded-2xl border-2 border-[#D97706] bg-[#FEF3C7] px-4 py-3 text-sm font-bold text-[#1F2937]"
+      class="kids-warning-banner mb-4 px-4 py-3 text-sm font-bold"
     >
       <span aria-hidden="true">⚠️</span>
       {#if kidsStore.recoveryReason === 'unsupported-version'}
@@ -72,12 +73,16 @@
     </div>
   {/if}
 
-  <p class="mt-0 mb-3 text-[15px] text-[#374151]">
+  <p class="mt-0 mb-3 text-[14.5px] font-bold text-[var(--ink-secondary)]">
     「おもしろい」「かなしい」の ほかにも、きもちの ことばは たくさん あるよ。ぴったりな ことばを
     タップしてみよう！（もう1回 タップすると けせるよ）
   </p>
 
-  <div role="tablist" aria-label="きもちことばの カテゴリ" class="mb-4 flex flex-wrap gap-2">
+  <div
+    role="tablist"
+    aria-label="きもちことばの カテゴリ"
+    class="mb-3.5 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
+  >
     {#each FEELING_CATEGORIES as cat, index (cat.id)}
       {@const isSelected = index === activeTabIndex}
       <button
@@ -92,10 +97,8 @@
           activeTabIndex = index;
         }}
         onkeydown={(e) => handleTabKeydown(e, index)}
-        class={`min-h-[44px] min-w-[44px] cursor-pointer rounded-full border-2 px-4 py-2 text-[14.5px] font-bold transition-colors ${
-          isSelected
-            ? 'border-[#0284C7] bg-[#38BDF8] text-[#1F2937]'
-            : 'border-[#64748B] bg-white text-[#1F2937] hover:bg-[#F0F9FF]'
+        class={`kids-btn px-2.5 py-1.5 text-[13px] whitespace-nowrap sm:px-3.5 sm:text-[14px] ${
+          isSelected ? 'kids-btn-cyan' : 'kids-btn-ghost'
         }`}
       >
         {cat.label}
@@ -107,7 +110,7 @@
     role="tabpanel"
     id={`feeling-panel-${activeCategory.id}`}
     aria-labelledby={`feeling-tab-${activeCategory.id}`}
-    class="mb-4 flex min-h-[140px] flex-wrap content-start gap-2.5"
+    class="mb-4 flex min-h-[132px] flex-wrap content-start gap-2.5"
   >
     {#each activeCategory.words as item (item.word)}
       {@const picked = kidsStore.data.pickedWords.includes(item.word)}
@@ -116,27 +119,33 @@
         aria-pressed={picked}
         data-testid={`word-chip-${item.word}`}
         onclick={() => handleToggleWord(item.word)}
-        class={`min-h-[44px] min-w-[44px] cursor-pointer rounded-2xl border-2 px-3.5 py-2 text-left transition-transform hover:scale-[1.02] ${
-          picked
-            ? 'border-[#C2410C] bg-[#FF8A3D] text-[#1F2937]'
-            : 'border-[#0284C7] bg-[#F0F9FF] text-[#1F2937] hover:bg-[#E0F2FE]'
-        }`}
+        class={`${picked ? 'kids-chip-picked' : 'kids-chip'} px-3.5 py-2 text-left`}
       >
-        <span class="block text-[15.5px] font-bold">
+        <span class="block text-[15px] font-black">
           {picked ? `✓ ${item.word}` : item.word}
         </span>
-        <span class="block text-[12.5px] font-normal text-[#374151]">{item.desc}</span>
+        <span
+          class={`block text-[12px] font-bold ${
+            picked
+              ? 'text-[var(--ink-on-accent)] opacity-85'
+              : dark
+                ? 'text-[#CBD5E1]'
+                : 'text-[#374151]'
+          }`}
+        >
+          {item.desc}
+        </span>
       </button>
     {/each}
   </div>
 
-  <div class="rounded-2xl border-2 border-[#FB923C] bg-[#FFF7ED] p-3.5 text-[15px]">
-    <strong class="block text-[#1F2937]">
+  <div class="kids-subpanel-amber p-3.5 text-[14.5px]">
+    <strong class={`block text-[13.5px] font-black ${dark ? 'text-[#FEF08A]' : 'text-[#9A3412]'}`}>
       <span aria-hidden="true">⭐</span> えらんだ きもち（タップすると けせるよ）：
     </strong>
     <div data-testid="picked-list" class="mt-2 flex flex-wrap gap-2">
       {#if kidsStore.data.pickedWords.length === 0}
-        <span class="text-[14px] text-[#4B5563]">
+        <span class="text-[13.5px] font-bold text-[var(--ink-secondary)]">
           まだ えらばれて いないよ。上の ことばを タップしてみてね！
         </span>
       {:else}
@@ -145,7 +154,7 @@
             type="button"
             onclick={() => handleRemoveWord(word)}
             aria-label={`${word} を けす`}
-            class="min-h-[44px] min-w-[44px] cursor-pointer rounded-full border-2 border-[#C2410C] bg-[#FF8A3D] px-3.5 py-1.5 text-[14.5px] font-bold text-[#1F2937] hover:bg-[#FFA94D]"
+            class="kids-chip-picked px-3.5 py-1 text-[14px]"
           >
             {word} ×
           </button>

@@ -31,29 +31,65 @@
 
 <div
   data-testid="dopa-hud"
-  class={`no-print mx-auto mb-3 rounded-2xl border-2 px-3 py-2 shadow-sm ${
-    dark
-      ? dopaStore.feverActive
-        ? 'dopa-rainbow-border bg-[#121933] text-[#F8FAFC]'
-        : 'border-[#22D3EE] bg-[#121933] text-[#F8FAFC]'
-      : 'max-w-[820px] border-[#C2410C] bg-[#FFFBEB] text-[#1F2937]'
-  }`}
+  class={`kids-panel no-print mx-auto mb-2.5 px-2.5 py-2 sm:mb-3 sm:px-3 ${
+    dark && dopaStore.feverActive ? 'dopa-rainbow-border' : ''
+  } ${dark ? '' : 'max-w-[820px]'}`}
 >
-  <div class="flex flex-wrap items-center justify-between gap-2">
-    <div class="flex flex-wrap items-center gap-1.5">
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <!-- 左側：統一インセット計器群（等幅数字） -->
+    <div class="flex min-w-0 flex-wrap items-center justify-center gap-1.5 sm:justify-start">
+      <span
+        class={`kids-stat-pill ${
+          dark ? 'border-[#E879F9] text-[#FAE8FF]' : 'border-[#D97706] text-[#1F2937]'
+        }`}
+        title={rank.title}
+      >
+        <span aria-hidden="true">👑</span> Lv.{rank.level}
+        <span class="hidden sm:inline">{rank.title}</span>
+      </span>
+      <span
+        data-testid="dopa-xp"
+        class={`kids-stat-pill ${
+          dark ? 'border-[#A3E635] text-[#ECFCCB]' : 'border-[#059669] text-[#065F46]'
+        }`}
+      >
+        <span aria-hidden="true">⚡</span>
+        {dopaStore.xp}P
+      </span>
+      <span
+        data-testid="dopa-combo"
+        class={`kids-stat-pill ${
+          dark ? 'border-[#FACC15] text-[#FEF08A]' : 'border-[#C2410C] text-[#9A3412]'
+        } ${dopaStore.combo > 0 && dark ? 'dopa-combo-bump' : ''}`}
+      >
+        <span aria-hidden="true">🔥</span>
+        {dopaStore.combo}
+        <span class="sr-only">コンボ</span>
+      </span>
+      <span
+        data-testid="dopa-gacha-count"
+        class={`kids-stat-pill ${
+          dark ? 'border-[#22D3EE] text-[#E0F2FE]' : 'border-[#0284C7] text-[#1E3A8A]'
+        }`}
+      >
+        <span aria-hidden="true">🎰</span>
+        {gachaCount}/{GACHA_CARDS.length}
+      </span>
+    </div>
+
+    <!-- 右側：スリムな2トグル（モバイルは均等2列・44pxタップ保証） -->
+    <div class="grid shrink-0 grid-cols-2 gap-1.5 sm:flex sm:items-center">
       <button
         type="button"
         data-testid="dopa-mode-toggle"
         aria-pressed={dopaStore.dopaEnabled}
         onclick={toggleDopaEnabled}
-        class={`min-h-[44px] min-w-[44px] cursor-pointer rounded-full border-2 px-3 py-1 text-[13px] font-bold transition-colors ${
-          dark
-            ? 'border-[#FACC15] bg-[#FACC15] text-[#0B1026]'
-            : 'border-[#64748B] bg-white text-[#1F2937] hover:bg-[#F1F5F9]'
+        class={`kids-btn w-full px-2.5 py-1 text-[12px] whitespace-nowrap sm:w-auto ${
+          dark ? 'kids-btn-primary' : 'kids-btn-ghost'
         }`}
       >
         {#if dark}
-          <span aria-hidden="true">⚡</span> ガチ演出 ON
+          <span aria-hidden="true">🔥</span> ガチON
         {:else}
           <span aria-hidden="true">🌙</span> ひかえめ
         {/if}
@@ -64,79 +100,28 @@
         data-testid="dopa-sound-toggle"
         aria-pressed={dopaStore.soundEnabled}
         onclick={toggleSoundEnabled}
-        class={`min-h-[44px] min-w-[44px] cursor-pointer rounded-full border-2 px-3 py-1 text-[13px] font-bold transition-colors ${
-          dopaStore.soundEnabled
-            ? dark
-              ? 'border-[#22D3EE] bg-[#22D3EE] text-[#0B1026]'
-              : 'border-[#0284C7] bg-[#BAE6FD] text-[#1F2937]'
-            : dark
-              ? 'border-[#64748B] bg-[#1E293B] text-[#E2E8F0]'
-              : 'border-[#64748B] bg-white text-[#1F2937] hover:bg-[#F1F5F9]'
+        class={`kids-btn w-full px-2.5 py-1 text-[12px] whitespace-nowrap sm:w-auto ${
+          dopaStore.soundEnabled ? 'kids-btn-cyan' : 'kids-btn-ghost'
         }`}
       >
         {#if dopaStore.soundEnabled}
-          <span aria-hidden="true">🔊</span> おと ON
+          <span aria-hidden="true">🔊</span> おと
         {:else}
-          <span aria-hidden="true">🔇</span> ミュート
+          <span aria-hidden="true">🔇</span> 消音
         {/if}
       </button>
-    </div>
-
-    <div class="flex flex-wrap items-center gap-1.5 text-[12.5px] font-bold">
-      <span
-        class={`rounded-full border px-2.5 py-0.5 ${
-          dark
-            ? 'border-[#E879F9] bg-[#3B0764] text-[#FAE8FF]'
-            : 'border-[#D97706] bg-white text-[#1F2937]'
-        }`}
-      >
-        Lv.{rank.level}
-        {rank.title}
-      </span>
-      <span
-        data-testid="dopa-xp"
-        class={`rounded-full border px-2.5 py-0.5 ${
-          dark
-            ? 'border-[#A3E635] bg-[#1A2E05] text-[#ECFCCB]'
-            : 'border-[#059669] bg-[#ECFDF5] text-[#065F46]'
-        }`}
-      >
-        パワー {dopaStore.xp}P
-      </span>
-      <span
-        data-testid="dopa-combo"
-        class={`rounded-full border px-2.5 py-0.5 ${
-          dark
-            ? 'border-[#FACC15] bg-[#422006] text-[#FEF08A]'
-            : 'border-[#C2410C] bg-[#FFEDD5] text-[#9A3412]'
-        } ${dopaStore.combo > 0 && dark ? 'dopa-combo-bump' : ''}`}
-      >
-        {dopaStore.combo} コンボ
-      </span>
-      <span
-        data-testid="dopa-gacha-count"
-        class={`rounded-full border px-2.5 py-0.5 ${
-          dark
-            ? 'border-[#22D3EE] bg-[#0C4A6E] text-[#E0F2FE]'
-            : 'border-[#0284C7] bg-[#F0F9FF] text-[#1E3A8A]'
-        }`}
-      >
-        🎰 {gachaCount}/{GACHA_CARDS.length}
-      </span>
     </div>
   </div>
 
   {#if dark}
     <div class="mt-2 flex items-center gap-2">
-      <span class="shrink-0 text-[11.5px] font-black text-[#FACC15]">
+      <span class="shrink-0 text-[11px] font-black tracking-wider text-[#FACC15]">
         {dopaStore.feverActive ? '🔥 FEVER x2!!' : 'FEVER'}
       </span>
-      <div class="h-3 flex-1 overflow-hidden rounded-full bg-[#1E293B]">
+      <div class="h-2.5 flex-1 overflow-hidden rounded-full border border-[#28355F] bg-[#090E22]">
         <div
           class={`h-full rounded-full transition-[width] duration-200 ${
-            dopaStore.feverActive
-              ? 'bg-linear-to-r from-[#22D3EE] via-[#E879F9] to-[#FACC15]'
-              : 'bg-linear-to-r from-[#F97316] to-[#FACC15]'
+            dopaStore.feverActive ? 'dopa-fever-fill-active' : 'dopa-fever-fill'
           } ${feverWidthClass}`}
         ></div>
       </div>
@@ -147,17 +132,17 @@
     <div
       data-testid="dopa-bonus-badges"
       class={`mt-2 flex flex-wrap items-center gap-1.5 border-t pt-2 ${
-        dark ? 'border-[#334155]' : 'border-[#FCD34D]'
+        dark ? 'border-[#28355F]' : 'border-[#CBD5E1]'
       }`}
     >
-      <span class={`text-[12px] font-bold ${dark ? 'text-[#FACC15]' : 'text-[#92400E]'}`}>
+      <span class={`text-[11.5px] font-black ${dark ? 'text-[#FACC15]' : 'text-[#92400E]'}`}>
         みつけた コツ：
       </span>
       {#each bonusItems as item (item.id)}
         <span
-          class={`rounded-full border px-2.5 py-0.5 text-[12px] font-bold ${
+          class={`rounded-lg border px-2 py-0.5 text-[11.5px] font-bold ${
             dark
-              ? 'border-[#A3E635] bg-[#1A2E05] text-[#ECFCCB]'
+              ? 'border-[#A3E635] bg-[#0F2920] text-[#ECFCCB]'
               : 'border-[#059669] bg-[#ECFDF5] text-[#065F46]'
           }`}
         >

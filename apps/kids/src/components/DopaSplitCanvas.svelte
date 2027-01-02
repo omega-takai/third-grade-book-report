@@ -201,8 +201,8 @@
 
     // 背景グラデーション
     const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, fever ? '#3B0764' : '#0B1026');
-    bg.addColorStop(1, '#11193A');
+    bg.addColorStop(0, fever ? '#3B0764' : '#070B1A');
+    bg.addColorStop(1, '#101730');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
@@ -307,7 +307,7 @@
 
   function drawSlime(ctx: CanvasRenderingContext2D, w: number, h: number): void {
     const fever = dopaStore.feverActive;
-    ctx.fillStyle = '#0B1026';
+    ctx.fillStyle = '#070B1A';
     ctx.fillRect(0, 0, w, h);
 
     // ぷるぷるスライム波
@@ -355,7 +355,7 @@
   }
 
   function drawBreakout(ctx: CanvasRenderingContext2D, w: number, h: number): void {
-    ctx.fillStyle = '#0B1026';
+    ctx.fillStyle = '#070B1A';
     ctx.fillRect(0, 0, w, h);
 
     if (bricks.every((b) => !b.alive)) {
@@ -463,7 +463,7 @@
       return;
     }
     const width = Math.max(240, Math.floor(containerEl.clientWidth));
-    const height = window.innerWidth >= 1024 ? 420 : 190;
+    const height = window.innerWidth >= 1024 ? 430 : 168;
     if (canvasEl.width !== width || canvasEl.height !== height) {
       canvasEl.width = width;
       canvasEl.height = height;
@@ -505,47 +505,44 @@
   });
 
   function modeBtnClass(mode: SplitMode): string {
-    const active = dopaStore.splitMode === mode;
-    return active
-      ? 'border-[#22D3EE] bg-[#22D3EE] text-[#0B1026]'
-      : 'border-[#475569] bg-[#1E293B] text-[#E2E8F0] hover:bg-[#334155]';
+    return dopaStore.splitMode === mode ? 'kids-seg-btn-active-cyan' : '';
   }
 </script>
 
 {#if dopaStore.dopaEnabled}
   <aside
     aria-label="ドパガキ スプリット画面"
-    class={`no-print overflow-hidden rounded-2xl border-2 bg-[#0B1026] shadow-xl ${
-      dopaStore.feverActive ? 'dopa-rainbow-border border-[#FACC15]' : 'border-[#22D3EE]'
+    class={`kids-panel no-print overflow-hidden ${
+      dopaStore.feverActive ? 'dopa-rainbow-border' : ''
     }`}
   >
-    <div class="flex flex-wrap items-center justify-between gap-1.5 border-b border-[#1E293B] p-2">
+    <div class="kids-seg-track rounded-none border-x-0 border-t-0">
       <button
         type="button"
         data-testid="dopa-bg-runner"
         aria-pressed={dopaStore.splitMode === 'runner'}
         onclick={() => setSplitMode('runner')}
-        class={`min-h-[44px] flex-1 cursor-pointer rounded-xl border-2 px-2 py-1 text-[12.5px] font-bold ${modeBtnClass('runner')}`}
+        class={`kids-seg-btn ${modeBtnClass('runner')}`}
       >
-        🏃 ランナー
+        <span aria-hidden="true">🏃</span> ランナー
       </button>
       <button
         type="button"
         data-testid="dopa-bg-slime"
         aria-pressed={dopaStore.splitMode === 'slime'}
         onclick={() => setSplitMode('slime')}
-        class={`min-h-[44px] flex-1 cursor-pointer rounded-xl border-2 px-2 py-1 text-[12.5px] font-bold ${modeBtnClass('slime')}`}
+        class={`kids-seg-btn ${modeBtnClass('slime')}`}
       >
-        🫧 スライム
+        <span aria-hidden="true">🫧</span> スライム
       </button>
       <button
         type="button"
         data-testid="dopa-bg-breakout"
         aria-pressed={dopaStore.splitMode === 'breakout'}
         onclick={() => setSplitMode('breakout')}
-        class={`min-h-[44px] flex-1 cursor-pointer rounded-xl border-2 px-2 py-1 text-[12.5px] font-bold ${modeBtnClass('breakout')}`}
+        class={`kids-seg-btn ${modeBtnClass('breakout')}`}
       >
-        🧱 ブロック
+        <span aria-hidden="true">🧱</span> ブロック
       </button>
     </div>
 
@@ -555,10 +552,10 @@
         data-testid="dopa-split-canvas"
         aria-hidden="true"
         onclick={triggerVisualBoost}
-        class="block h-[190px] w-full cursor-pointer lg:h-[420px]"
+        class="block h-[168px] w-full cursor-pointer lg:h-[430px]"
       ></canvas>
       <p
-        class="pointer-events-none absolute right-2 bottom-2 m-0 rounded-full bg-black/65 px-2.5 py-0.5 text-[11px] font-bold text-[#FACC15]"
+        class="pointer-events-none absolute right-2 bottom-2 m-0 rounded-lg border border-[#FACC15]/50 bg-[#070B1A]/85 px-2.5 py-0.5 text-[11px] font-black text-[#FACC15]"
       >
         打つ＆タップで ばくそう！
       </p>

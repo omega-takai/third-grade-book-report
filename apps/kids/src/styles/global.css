@@ -24,9 +24,67 @@
 }
 
 @layer base {
+  /* デフォルト：HYPER NEON ARCADE（dopagaki） */
+  :root,
+  html[data-theme='dopagaki'] {
+    color-scheme: dark;
+    --bg-canvas: #070b1a;
+    --bg-surface: #101730;
+    --bg-elevated: #182246;
+    --bg-inset: #090e22;
+    --ink-primary: #f8fafc;
+    --ink-secondary: #cbd5e1;
+    --ink-muted: #94a3b8;
+    --ink-on-accent: #070b1a;
+    --border-subtle: #28355f;
+    --border-strong: #3b4f8c;
+    --accent-primary: #facc15;
+    --accent-primary-shadow: #a16207;
+    --accent-primary-hover: #fde047;
+    --accent-cyan: #22d3ee;
+    --accent-cyan-shadow: #0e7490;
+    --accent-magenta: #e879f9;
+    --accent-magenta-shadow: #86198f;
+    --accent-lime: #a3e635;
+    --accent-lime-shadow: #3f6212;
+    --accent-danger: #fb7185;
+    --accent-danger-shadow: #9f1239;
+    --focus-ring: #22d3ee;
+    --dialog-backdrop: rgb(4 7 20 / 0.78);
+  }
+
+  /* ひかえめモード：統一ウォームライト（calm） */
+  html[data-theme='calm'] {
+    color-scheme: light;
+    --bg-canvas: #fffbf2;
+    --bg-surface: #ffffff;
+    --bg-elevated: #f8fafc;
+    --bg-inset: #ffffff;
+    --ink-primary: #1f2937;
+    --ink-secondary: #374151;
+    --ink-muted: #4b5563;
+    --ink-on-accent: #1f2937;
+    --border-subtle: #cbd5e1;
+    --border-strong: #64748b;
+    --accent-primary: #ff8a3d;
+    --accent-primary-shadow: #c2410c;
+    --accent-primary-hover: #ffa94d;
+    --accent-cyan: #38bdf8;
+    --accent-cyan-shadow: #0284c7;
+    --accent-magenta: #f472b6;
+    --accent-magenta-shadow: #9d174d;
+    --accent-lime: #34d399;
+    --accent-lime-shadow: #047857;
+    --accent-danger: #fb7185;
+    --accent-danger-shadow: #be123c;
+    --focus-ring: #1d4ed8;
+    --dialog-backdrop: rgb(0 0 0 / 0.5);
+  }
+
   html {
     scroll-behavior: smooth;
     scrollbar-gutter: stable;
+    background-color: var(--bg-canvas);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -44,34 +102,55 @@
 
   body {
     margin: 0;
+    min-height: 100dvh;
     font-family: var(--font-kids);
-    background-color: var(--color-kids-bg);
-    color: var(--color-kids-ink);
-    line-height: 1.85;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    line-height: 1.7;
     font-size: 16px;
     overflow-wrap: anywhere;
     line-break: strict;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  /* 宇宙ネオン＋微細サイバーグリッド背景（外部アセットゼロ・純CSSのみ） */
+  html[data-theme='dopagaki'] body {
+    background-image:
+      radial-gradient(circle at 12% 0%, rgb(34 211 238 / 0.16) 0%, transparent 40%),
+      radial-gradient(circle at 88% 8%, rgb(232 121 249 / 0.14) 0%, transparent 42%),
+      radial-gradient(circle at 50% 100%, rgb(163 230 53 / 0.08) 0%, transparent 48%),
+      linear-gradient(rgb(56 189 248 / 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(56 189 248 / 0.055) 1px, transparent 1px);
+    background-size:
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      28px 28px,
+      28px 28px;
+    background-attachment: fixed;
   }
 
   ruby rt {
     font-size: 0.62em;
-    color: var(--color-kids-muted);
+    color: var(--ink-secondary);
   }
 
   input[type='text'],
   textarea {
     font-size: 16px;
-    color: var(--color-kids-ink);
+    color: var(--ink-primary);
   }
 
   input::placeholder,
   textarea::placeholder {
-    color: var(--color-kids-muted);
+    color: var(--ink-muted);
     opacity: 1;
   }
 
   :focus-visible {
-    outline: 3px solid #1d4ed8;
+    outline: 3px solid var(--focus-ring);
     outline-offset: 2px;
   }
 
@@ -80,7 +159,8 @@
   }
 
   dialog::backdrop {
-    background: rgb(0 0 0 / 0.5);
+    background: var(--dialog-backdrop);
+    backdrop-filter: blur(4px);
     overflow: hidden;
     overscroll-behavior: contain;
   }
@@ -94,9 +174,9 @@
     z-index: 60;
     padding: 0.75rem 1rem;
     border-radius: 0.75rem;
-    background: var(--color-kids-ink);
-    color: #ffffff;
-    font-weight: 700;
+    background: var(--accent-primary);
+    color: var(--ink-on-accent);
+    font-weight: 900;
     text-decoration: none;
     transform: translateY(-200%);
   }
@@ -105,29 +185,555 @@
     transform: translateY(0);
   }
 
-  .kids-header {
+  /* スリムアーケード・トップバー */
+  .kids-topbar {
+    position: relative;
+    background: linear-gradient(90deg, #0b122b 0%, #161844 50%, #0b122b 100%);
+    border-bottom: 2px solid #22d3ee;
+    box-shadow: 0 4px 18px rgb(34 211 238 / 0.18);
+  }
+
+  html[data-theme='calm'] .kids-topbar {
     background: linear-gradient(135deg, #ff9e44 0%, #ffb84d 55%, #ffd166 100%);
-    color: var(--color-kids-ink);
-    border-bottom-left-radius: 32px;
-    border-bottom-right-radius: 32px;
-    box-shadow: 0 6px 20px rgba(255, 158, 68, 0.28);
+    border-bottom: 2px solid #c2410c;
+    box-shadow: 0 4px 12px rgb(255 158 68 / 0.24);
   }
 
-  .kids-card {
-    background: var(--color-kids-card);
+  .kids-topbar-title {
+    color: #facc15;
+    text-shadow:
+      -1px -1px 0 #070b1a,
+      1px -1px 0 #070b1a,
+      -1px 1px 0 #070b1a,
+      1px 1px 0 #070b1a,
+      0 2px 0 rgb(232 121 249 / 0.55);
+  }
+
+  html[data-theme='calm'] .kids-topbar-title {
+    color: #1f2937;
+    text-shadow: none;
+  }
+
+  .kids-topbar-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    border-radius: 9999px;
+    border: 1.5px solid #e879f9;
+    background: #3b0764;
+    padding: 0.1rem 0.5rem;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    color: #fae8ff;
+    box-shadow: 0 0 10px rgb(232 121 249 / 0.35);
+    white-space: nowrap;
+  }
+
+  html[data-theme='calm'] .kids-topbar-badge {
+    border-color: rgb(194 65 12 / 0.45);
+    background: rgb(255 255 255 / 0.92);
+    color: #1f2937;
+    box-shadow: none;
+  }
+
+  .kids-footer {
+    color: var(--ink-muted);
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .kids-footer-link {
+    color: var(--accent-cyan);
+  }
+
+  html[data-theme='calm'] .kids-footer-link {
+    color: #1d4ed8;
+  }
+
+  /* メインパネル（全ビュー共通） */
+  .kids-panel {
+    background: linear-gradient(165deg, #131b3a 0%, #0d142a 100%);
+    border: 2px solid #22d3ee;
     border-radius: 20px;
-    border: 2px solid #fff0d4;
-    box-shadow: 0 6px 18px rgba(255, 138, 61, 0.12);
+    color: var(--ink-primary);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      0 10px 28px rgb(0 0 0 / 0.42),
+      0 0 18px rgb(34 211 238 / 0.12);
   }
 
-  .kids-cta {
-    background: linear-gradient(135deg, var(--color-kids-orange) 0%, #ffa94d 100%);
-    color: var(--color-kids-ink);
-    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);
+  html[data-theme='calm'] .kids-panel {
+    background: var(--bg-surface);
+    border: 2px solid #fde68a;
+    box-shadow: 0 6px 18px rgb(255 138 61 / 0.12);
   }
 
-  .kids-cta:hover {
-    background: linear-gradient(135deg, #ff7a24 0%, #ff9933 100%);
+  .kids-panel-boss {
+    background: linear-gradient(165deg, #2b0f26 0%, #140e28 100%);
+    border: 2.5px solid #fb7185;
+    box-shadow:
+      inset 0 1px 0 rgb(251 113 133 / 0.18),
+      0 10px 28px rgb(0 0 0 / 0.48),
+      0 0 22px rgb(251 113 133 / 0.25);
+  }
+
+  html[data-theme='calm'] .kids-panel-boss {
+    background: #fff1f2;
+    border: 2.5px solid #be123c;
+    box-shadow: 0 6px 18px rgb(190 18 60 / 0.12);
+  }
+
+  /* ネストパネル（役割別カラー統一） */
+  .kids-subpanel {
+    background: var(--bg-elevated);
+    border: 2px solid var(--border-subtle);
+    border-radius: 16px;
+    color: var(--ink-primary);
+  }
+
+  .kids-subpanel-accent {
+    background: #0c223f;
+    border: 2px solid #22d3ee;
+    border-radius: 16px;
+    color: var(--ink-primary);
+  }
+
+  html[data-theme='calm'] .kids-subpanel-accent {
+    background: #eff6ff;
+    border-color: #0284c7;
+  }
+
+  .kids-subpanel-magenta {
+    background: #23103b;
+    border: 2px solid #e879f9;
+    border-radius: 16px;
+    color: var(--ink-primary);
+    box-shadow: inset 0 1px 0 rgb(232 121 249 / 0.16);
+  }
+
+  html[data-theme='calm'] .kids-subpanel-magenta {
+    background: #fdf2f8;
+    border-color: #db2777;
+    box-shadow: none;
+  }
+
+  .kids-subpanel-lime {
+    background: #0f2920;
+    border: 2px solid #a3e635;
+    border-radius: 16px;
+    color: #ecfccb;
+  }
+
+  html[data-theme='calm'] .kids-subpanel-lime {
+    background: #ecfdf5;
+    border-color: #059669;
+    color: #065f46;
+  }
+
+  .kids-subpanel-amber {
+    background: #241908;
+    border: 2px solid #facc15;
+    border-radius: 16px;
+    color: var(--ink-primary);
+  }
+
+  html[data-theme='calm'] .kids-subpanel-amber {
+    background: #fff7ed;
+    border-color: #c2410c;
+  }
+
+  /* 入力欄（テキスト＆textarea共通） */
+  .kids-input {
+    background: var(--bg-inset);
+    border: 2px solid var(--border-strong);
+    border-radius: 14px;
+    color: var(--ink-primary);
+    font-size: 16px;
+    font-weight: 700;
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  .kids-input:focus {
+    outline: none;
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 0 3px rgb(34 211 238 / 0.28);
+  }
+
+  html[data-theme='calm'] .kids-input:focus {
+    border-color: #c2410c;
+    box-shadow: 0 0 0 3px rgb(255 138 61 / 0.25);
+  }
+
+  .kids-input-boss {
+    border-color: #fb7185;
+  }
+
+  .kids-input-boss:focus {
+    border-color: #fb7185;
+    box-shadow: 0 0 0 3px rgb(251 113 133 / 0.32);
+  }
+
+  /* 一体型セグメントコントロール（1行3等分） */
+  .kids-seg-track {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.3rem;
+    border-radius: 16px;
+    border: 2px solid var(--border-strong);
+    background: var(--bg-inset);
+    padding: 0.25rem;
+  }
+
+  .kids-seg-btn {
+    min-height: 44px;
+    min-width: 0;
+    cursor: pointer;
+    border-radius: 12px;
+    border: 2px solid transparent;
+    background: transparent;
+    padding: 0.4rem 0.35rem;
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease,
+      transform 0.1s ease;
+  }
+
+  .kids-seg-btn:not([aria-pressed='true']):hover {
+    background: var(--bg-elevated);
+    color: var(--ink-primary);
+  }
+
+  .kids-seg-btn-active-yellow {
+    border-color: var(--accent-primary);
+    background: var(--accent-primary);
+    color: var(--ink-on-accent);
+    box-shadow: 0 3px 0 var(--accent-primary-shadow);
+  }
+
+  .kids-seg-btn-active-cyan {
+    border-color: var(--accent-cyan);
+    background: var(--accent-cyan);
+    color: var(--ink-on-accent);
+    box-shadow: 0 3px 0 var(--accent-cyan-shadow);
+  }
+
+  .kids-seg-btn-active-lime {
+    border-color: var(--accent-lime);
+    background: var(--accent-lime);
+    color: var(--ink-on-accent);
+    box-shadow: 0 3px 0 var(--accent-lime-shadow);
+  }
+
+  .kids-seg-btn-active-magenta {
+    border-color: var(--accent-magenta);
+    background: var(--accent-magenta);
+    color: var(--ink-on-accent);
+    box-shadow: 0 3px 0 var(--accent-magenta-shadow);
+  }
+
+  /* 3Dベベル・アーケードボタン */
+  .kids-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 44px;
+    min-width: 44px;
+    cursor: pointer;
+    border-radius: 14px;
+    border-width: 2px;
+    border-style: solid;
+    font-weight: 900;
+    transition:
+      transform 0.08s ease,
+      box-shadow 0.08s ease,
+      background-color 0.15s ease;
+  }
+
+  .kids-btn:active:not(:disabled) {
+    transform: translateY(2px);
+  }
+
+  .kids-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.42;
+    box-shadow: none;
+  }
+
+  .kids-btn-primary {
+    border-color: var(--accent-primary);
+    background: var(--accent-primary);
+    color: var(--ink-on-accent);
+    box-shadow: 0 4px 0 var(--accent-primary-shadow);
+  }
+
+  .kids-btn-primary ruby rt,
+  .kids-btn-cyan ruby rt,
+  .kids-btn-lime ruby rt,
+  .kids-btn-danger ruby rt,
+  .kids-chip-picked ruby rt {
+    color: var(--ink-on-accent);
+  }
+
+  .kids-btn-primary:hover:not(:disabled) {
+    background: var(--accent-primary-hover);
+  }
+
+  .kids-btn-primary:active:not(:disabled) {
+    box-shadow: 0 2px 0 var(--accent-primary-shadow);
+  }
+
+  .kids-btn-cyan {
+    border-color: var(--accent-cyan);
+    background: var(--accent-cyan);
+    color: var(--ink-on-accent);
+    box-shadow: 0 4px 0 var(--accent-cyan-shadow);
+  }
+
+  .kids-btn-cyan:active:not(:disabled) {
+    box-shadow: 0 2px 0 var(--accent-cyan-shadow);
+  }
+
+  .kids-btn-lime {
+    border-color: var(--accent-lime);
+    background: var(--accent-lime);
+    color: var(--ink-on-accent);
+    box-shadow: 0 4px 0 var(--accent-lime-shadow);
+  }
+
+  .kids-btn-lime:active:not(:disabled) {
+    box-shadow: 0 2px 0 var(--accent-lime-shadow);
+  }
+
+  .kids-btn-ghost {
+    border-color: var(--border-strong);
+    background: var(--bg-elevated);
+    color: var(--ink-primary);
+    box-shadow: 0 3px 0 #050814;
+  }
+
+  html[data-theme='calm'] .kids-btn-ghost {
+    box-shadow: 0 3px 0 #cbd5e1;
+  }
+
+  .kids-btn-ghost:active:not(:disabled) {
+    box-shadow: 0 1px 0 #050814;
+  }
+
+  .kids-btn-danger {
+    border-color: var(--accent-danger);
+    background: var(--accent-danger);
+    color: var(--ink-on-accent);
+    box-shadow: 0 4px 0 var(--accent-danger-shadow);
+  }
+
+  /* 立体チップ（おたすけ＆きもちことば） */
+  .kids-chip {
+    min-height: 44px;
+    min-width: 44px;
+    cursor: pointer;
+    border-radius: 12px;
+    border: 2px solid var(--accent-cyan);
+    background: #0d2240;
+    color: #e0f2fe;
+    font-weight: 700;
+    box-shadow: 0 3px 0 #0e7490;
+    transition:
+      transform 0.08s ease,
+      box-shadow 0.08s ease,
+      background-color 0.15s ease;
+  }
+
+  .kids-chip:hover {
+    background: #133159;
+  }
+
+  .kids-chip:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #0e7490;
+  }
+
+  html[data-theme='calm'] .kids-chip {
+    background: #f0f9ff;
+    border-color: #0284c7;
+    color: #1f2937;
+    box-shadow: 0 2px 0 #7dd3fc;
+  }
+
+  html[data-theme='calm'] .kids-chip:hover {
+    background: #e0f2fe;
+  }
+
+  .kids-chip-picked {
+    min-height: 44px;
+    min-width: 44px;
+    cursor: pointer;
+    border-radius: 12px;
+    border: 2px solid var(--accent-primary);
+    background: var(--accent-primary);
+    color: var(--ink-on-accent);
+    font-weight: 900;
+    box-shadow: 0 3px 0 var(--accent-primary-shadow);
+    transition:
+      transform 0.08s ease,
+      box-shadow 0.08s ease;
+  }
+
+  .kids-chip-picked:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--accent-primary-shadow);
+  }
+
+  /* 折りたたみ（れい・原稿用紙ルール） */
+  .kids-details {
+    border-radius: 14px;
+    border: 2px solid #f59e0b;
+    background: #1f190b;
+    color: var(--ink-primary);
+  }
+
+  html[data-theme='calm'] .kids-details {
+    border-color: #d97706;
+    background: #fffbeb;
+  }
+
+  .kids-details summary {
+    color: #fde047;
+  }
+
+  html[data-theme='calm'] .kids-details summary {
+    color: #92400e;
+  }
+
+  /* 見出し共通スタイル（自然な改行＋ネオンアクセントバー） */
+  .kids-section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: clamp(18px, 4.5vw, 21px);
+    line-height: 1.35;
+    font-weight: 900;
+    text-wrap: balance;
+    color: var(--accent-primary);
+  }
+
+  html[data-theme='calm'] .kids-section-title {
+    color: #9a3412;
+  }
+
+  .kids-section-title::before {
+    content: '';
+    width: 5px;
+    height: 1.15em;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, var(--accent-cyan) 0%, var(--accent-magenta) 100%);
+  }
+
+  html[data-theme='calm'] .kids-section-title::before {
+    background: linear-gradient(180deg, #ff8a3d 0%, #f97316 100%);
+  }
+
+  /* 警告バナー */
+  .kids-warning-banner {
+    border-radius: 16px;
+    border: 2px solid #facc15;
+    background: #332205;
+    color: #fef08a;
+  }
+
+  html[data-theme='calm'] .kids-warning-banner {
+    border-color: #d97706;
+    background: #fef3c7;
+    color: #1f2937;
+  }
+
+  /* 電光ディスプレイ（ことばあそびのお題） */
+  .kids-display-screen {
+    border-radius: 14px;
+    border: 2px dashed #e879f9;
+    background: var(--bg-inset);
+    color: #fae8ff;
+  }
+
+  html[data-theme='calm'] .kids-display-screen {
+    border-color: #db2777;
+    background: #ffffff;
+    color: #9d174d;
+  }
+
+  /* 計器チップ（HUD数値） */
+  .kids-stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 10px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--bg-inset);
+    padding: 0.2rem 0.55rem;
+    font-size: 12px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-primary);
+    white-space: nowrap;
+  }
+
+  /* 設計図（画面時はネオンミッション仕様） */
+  .blueprint-sheet {
+    background: linear-gradient(165deg, #0b241f 0%, #0d162c 100%);
+    border: 2.5px solid #a3e635;
+    border-radius: 18px;
+    color: var(--ink-primary);
+    box-shadow: 0 0 20px rgb(163 230 53 / 0.14);
+  }
+
+  html[data-theme='calm'] .blueprint-sheet {
+    background: #f0fdf4;
+    border: 3px solid #10b981;
+    box-shadow: none;
+  }
+
+  .blueprint-para {
+    background: var(--bg-elevated);
+    color: var(--ink-primary);
+  }
+
+  .blueprint-para-main {
+    background: #14224a;
+  }
+
+  html[data-theme='calm'] .blueprint-para-main {
+    background: #eff6ff;
+  }
+
+  /* 斜めストライプ発光FEVERバー */
+  .dopa-fever-fill {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      #f97316,
+      #f97316 8px,
+      #facc15 8px,
+      #facc15 16px
+    );
+  }
+
+  .dopa-fever-fill-active {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      #22d3ee,
+      #22d3ee 8px,
+      #e879f9 8px,
+      #e879f9 16px,
+      #facc15 16px,
+      #facc15 24px
+    );
   }
 
   .dopa-cutin-pop {
@@ -158,26 +764,12 @@
     animation: dopa-rainbow-border 1.1s linear infinite;
   }
 
-  .dopa-dark-shell {
-    background: radial-gradient(circle at top left, #1e1b4b 0%, #0b1026 52%, #111827 100%);
-    border-radius: 24px;
-    color: #f8fafc;
-  }
-
-  .dopa-neon-card {
-    background: linear-gradient(160deg, #131b3a 0%, #0f172a 100%);
-    border: 2px solid #22d3ee;
-    box-shadow:
-      0 0 0 1px rgb(232 121 249 / 0.25),
-      0 10px 28px rgb(34 211 238 / 0.18);
-  }
-
   .dopa-text-stroke {
     text-shadow:
-      -1px -1px 0 #0b1026,
-      1px -1px 0 #0b1026,
-      -1px 1px 0 #0b1026,
-      1px 1px 0 #0b1026,
+      -1px -1px 0 #070b1a,
+      1px -1px 0 #070b1a,
+      -1px 1px 0 #070b1a,
+      1px 1px 0 #070b1a,
       0 3px 0 rgb(232 121 249 / 0.45);
   }
 }
@@ -303,9 +895,11 @@
     display: none !important;
   }
 
+  html,
   body {
-    background: #ffffff;
-    color: #111827;
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #111827 !important;
     font-size: 10.5pt;
     line-height: 1.6;
   }
@@ -314,15 +908,30 @@
     color: #111827 !important;
   }
 
-  .kids-card,
-  .blueprint-sheet,
-  .dopa-dark-shell,
-  .dopa-neon-card {
+  .kids-panel,
+  .kids-panel-boss,
+  .kids-subpanel,
+  .kids-subpanel-accent,
+  .kids-subpanel-magenta,
+  .kids-subpanel-lime,
+  .kids-subpanel-amber,
+  .kids-details,
+  .blueprint-sheet {
     border: none !important;
     background: #ffffff !important;
     box-shadow: none !important;
     padding: 0 !important;
     margin: 0 !important;
+    color: #111827 !important;
+  }
+
+  .kids-details {
+    border: 1px solid #111827 !important;
+    padding: 6px 10px !important;
+    margin-top: 8px !important;
+  }
+
+  .kids-details summary {
     color: #111827 !important;
   }
 

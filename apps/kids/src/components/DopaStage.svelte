@@ -301,7 +301,9 @@
   {/if}
 </div>
 
-<div class="no-print pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-3">
+<div
+  class="no-print pointer-events-none fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 flex justify-center px-3"
+>
   {#if dopaStore.lastGachaResult && dopaStore.dopaEnabled}
     {#key dopaStore.lastGachaResult.id}
       {@const res = dopaStore.lastGachaResult}

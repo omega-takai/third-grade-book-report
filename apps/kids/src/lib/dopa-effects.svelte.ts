@@ -226,6 +226,17 @@ function addFever(amount: number): void {
   }, FEVER_DURATION_MS);
 }
 
+function syncDocumentTheme(enabled: boolean): void {
+  if (typeof document === 'undefined') {
+    return;
+  }
+  document.documentElement.dataset.theme = enabled ? 'dopagaki' : 'calm';
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) {
+    themeMeta.setAttribute('content', enabled ? '#070B1A' : '#FF8A3D');
+  }
+}
+
 /** 演出設定をブラウザから読み込む（prefers-reduced-motion も尊重） */
 export function hydrateDopaPrefs(): void {
   if (hydrated || typeof window === 'undefined') {
@@ -238,26 +249,26 @@ export function hydrateDopaPrefs(): void {
   dopaStore.dopaEnabled = !prefersReduced;
   try {
     const raw = window.localStorage.getItem(PREFS_KEY);
-    if (!raw) {
-      return;
-    }
-    const parsed = JSON.parse(raw) as StoredDopaPrefs;
-    if (typeof parsed.dopaEnabled === 'boolean') {
-      dopaStore.dopaEnabled = parsed.dopaEnabled;
-    }
-    if (typeof parsed.soundEnabled === 'boolean') {
-      dopaStore.soundEnabled = parsed.soundEnabled;
-    }
-    if (
-      parsed.splitMode === 'runner' ||
-      parsed.splitMode === 'slime' ||
-      parsed.splitMode === 'breakout'
-    ) {
-      dopaStore.splitMode = parsed.splitMode;
+    if (raw) {
+      const parsed = JSON.parse(raw) as StoredDopaPrefs;
+      if (typeof parsed.dopaEnabled === 'boolean') {
+        dopaStore.dopaEnabled = parsed.dopaEnabled;
+      }
+      if (typeof parsed.soundEnabled === 'boolean') {
+        dopaStore.soundEnabled = parsed.soundEnabled;
+      }
+      if (
+        parsed.splitMode === 'runner' ||
+        parsed.splitMode === 'slime' ||
+        parsed.splitMode === 'breakout'
+      ) {
+        dopaStore.splitMode = parsed.splitMode;
+      }
     }
   } catch {
     // 破損時は既定値を使用
   }
+  syncDocumentTheme(dopaStore.dopaEnabled);
 }
 
 /** ドパガキ演出 ON / ひかえめ を切り替える */
@@ -268,6 +279,7 @@ export function toggleDopaEnabled(): void {
     dopaStore.feverActive = false;
     dopaStore.lastGachaResult = null;
   }
+  syncDocumentTheme(dopaStore.dopaEnabled);
   savePrefs();
 }
 

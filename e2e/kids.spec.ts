@@ -45,7 +45,8 @@ test.describe('子ども向けサイト（ドパガキ クエスト版）', () =
     await page.goto(KIDS_URL, { waitUntil: 'load' });
     await waitQuestHydrated(page);
 
-    // 初期画面はダークネオン＋1ミッション＋スプリットスクリーン
+    // 初期画面はルートごとダークネオン＋1ミッション＋スプリットスクリーン
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dopagaki');
     await expect(page.getByTestId('kids-app-shell')).toHaveAttribute('data-theme', 'dopagaki');
     await expect(page.getByTestId('quest-card')).toBeVisible();
     await expect(page.getByTestId('quest-progress-bar')).toBeVisible();
@@ -86,10 +87,12 @@ test.describe('子ども向けサイト（ドパガキ クエスト版）', () =
     await expect(soundToggle).toHaveAttribute('aria-pressed', 'false');
     await modeToggle.click();
     await expect(modeToggle).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'calm');
     await expect(page.getByTestId('kids-app-shell')).toHaveAttribute('data-theme', 'calm');
     await expect(page.getByTestId('dopa-split-canvas')).toHaveCount(0);
     await modeToggle.click();
     await expect(modeToggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dopagaki');
     await expect(page.getByTestId('kids-app-shell')).toHaveAttribute('data-theme', 'dopagaki');
     await expect(page.getByTestId('dopa-split-canvas')).toBeVisible();
 
@@ -211,6 +214,11 @@ test.describe('子ども向けサイト（ドパガキ クエスト版）', () =
     await expect(page.getByTestId('progress-text')).toContainText('くりあ！');
 
     await page.getByTestId('extras-tab-games').click();
+    await expect(page.locator('#games')).toBeVisible();
+    const extrasOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    );
+    expect(extrasOverflow).toBe(false);
     await page.getByTestId('challenge-btn').click();
     const firstChallenge = await page.getByTestId('challenge-output').textContent();
     await expect

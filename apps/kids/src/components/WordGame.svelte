@@ -32,7 +32,7 @@
   <div
     data-testid="challenge-output"
     aria-live="polite"
-    class="mb-3 min-h-[56px] rounded-xl border border-dashed border-[#DB2777] bg-white px-3.5 py-2.5 text-[15px] font-bold text-[#9D174D]"
+    class="kids-display-screen mb-3 min-h-[60px] px-3.5 py-3 text-[15px] leading-relaxed font-black"
   >
     {challengeText}
   </div>
@@ -40,7 +40,7 @@
     type="button"
     data-testid="challenge-btn"
     onclick={handleNextChallenge}
-    class="kids-cta min-h-[44px] min-w-[44px] cursor-pointer rounded-full border-2 border-[#C2410C] px-5 py-2.5 text-[15px] font-bold transition-transform hover:-translate-y-0.5"
+    class="kids-btn kids-btn-primary px-5 py-2.5 text-[15px]"
   >
     <span aria-hidden="true">🎲</span> お<ruby
       >題<rp>(</rp><rt aria-hidden="true">だい</rt><rp>)</rp></ruby
