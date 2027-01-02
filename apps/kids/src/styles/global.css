@@ -141,6 +141,21 @@
   .dopa-card-bump {
     animation: dopa-card-bump 0.16s ease-out;
   }
+
+  .dopa-stage-enter {
+    animation: dopa-stage-enter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes dopa-stage-enter {
+  0% {
+    opacity: 0;
+    transform: translateX(14px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
 }
 
 @keyframes dopa-cutin-pop {

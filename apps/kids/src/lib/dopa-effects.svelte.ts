@@ -16,6 +16,9 @@ const COMBO_MILESTONES = new Set([10, 25, 50, 100]);
 /** カットイン通知のトーン */
 export type CutInTone = 'spark' | 'combo' | 'bonus' | 'celebrate';
 
+/** 相棒キャラのムード */
+export type BuddyMood = 'idle' | 'happy' | 'hype' | 'boss' | 'goal';
+
 /** カットイン通知データ */
 export interface CutInNotice {
   readonly id: number;
@@ -48,6 +51,8 @@ export const dopaStore = $state<{
   cutIn: CutInNotice | null;
   pulseSeq: number;
   lastBurst: BurstRequest | null;
+  buddyMood: BuddyMood;
+  buddyLine: string;
 }>({
   dopaEnabled: true,
   soundEnabled: true,
@@ -58,6 +63,8 @@ export const dopaStore = $state<{
   cutIn: null,
   pulseSeq: 0,
   lastBurst: null,
+  buddyMood: 'idle',
+  buddyLine: 'いっしょに やろう！',
 });
 
 let hydrated = false;
@@ -198,6 +205,8 @@ export function triggerTypeBurst(addedChars: number): void {
   bumpCombo(safeAdded);
   dopaStore.xp += Math.min(safeAdded * 2, 12);
   dopaStore.pulseSeq += 1;
+  dopaStore.buddyMood = dopaStore.combo >= 10 ? 'hype' : 'happy';
+  dopaStore.buddyLine = dopaStore.combo >= 10 ? 'すごい いきおい！' : 'おおっ！いいぞ！';
 
   const hitMilestone = COMBO_MILESTONES.has(dopaStore.combo);
   if (hitMilestone) {
@@ -229,6 +238,8 @@ export function triggerTypeBurst(addedChars: number): void {
 export function triggerEnterImpact(): void {
   dopaStore.xp += 2;
   dopaStore.pulseSeq += 1;
+  dopaStore.buddyMood = 'hype';
+  dopaStore.buddyLine = 'ッターン！ナイス！';
   maybePlay('enter');
   queueBurst('spark', 18, 0.5, 0.55);
   showCutIn('ッターン！', 'リズム ばっちり！', 'spark');
@@ -238,15 +249,48 @@ export function triggerEnterImpact(): void {
 export function triggerFeelingPick(word: string): void {
   dopaStore.xp += 5;
   bumpCombo(1);
+  dopaStore.buddyMood = 'happy';
+  dopaStore.buddyLine = `「${word}」いいネ！`;
   maybePlay('chip');
   queueBurst('spark', 16, 0.5, 0.45);
   showCutIn(`「${word}」ゲット！`, 'ことばパワー +5P！', 'spark');
+}
+
+/** おたすけチップ押下時の演出 */
+export function triggerChipInsert(chipText: string): void {
+  const short = chipText.trim().slice(0, 8);
+  dopaStore.xp += 4;
+  bumpCombo(1);
+  dopaStore.pulseSeq += 1;
+  dopaStore.buddyMood = 'happy';
+  dopaStore.buddyLine = 'ナイス スタート！';
+  maybePlay('chip');
+  queueBurst('spark', 16, 0.5, 0.5);
+  showCutIn(`「${short}…」を いれたよ！`, 'つづきを すこしだけ 書いてみよう！', 'spark');
+}
+
+/** ステージ移動クリア時の演出 */
+export function triggerStageClear(stageLabel: string, isBossNext = false): void {
+  dopaStore.xp += 8;
+  dopaStore.buddyMood = isBossNext ? 'boss' : 'happy';
+  dopaStore.buddyLine = isBossNext ? 'BOSS戦！ここが しゅやく！' : 'クリア！つぎへ いこう！';
+  maybePlay('step');
+  queueBurst('confetti', 22, 0.5, 0.35);
+  showCutIn(`✓ ${stageLabel} クリア！`, 'テンポ ばっちり！ (+8P)', 'bonus');
+}
+
+/** 相棒キャラの待機メッセージを更新する */
+export function setBuddyState(mood: BuddyMood, line: string): void {
+  dopaStore.buddyMood = mood;
+  dopaStore.buddyLine = line;
 }
 
 /** ステップクリア時の演出 */
 export function triggerStepClear(completedCount: number, total: number): void {
   dopaStore.xp += 15;
   const isAllDone = completedCount >= total;
+  dopaStore.buddyMood = isAllDone ? 'goal' : 'hype';
+  dopaStore.buddyLine = isAllDone ? 'ぜんぶ クリア！' : 'すごいぞ！';
   maybePlay(isAllDone ? 'fanfare' : 'step');
   queueBurst('confetti', isAllDone ? 60 : 32, 0.5, 0.3);
   showCutIn(
@@ -259,6 +303,8 @@ export function triggerStepClear(completedCount: number, total: number): void {
 /** 4段落設計図ボタン押下時のフィナーレ演出 */
 export function triggerBlueprintCelebration(): void {
   dopaStore.xp += 20;
+  dopaStore.buddyMood = 'goal';
+  dopaStore.buddyLine = 'かんせい！さいこうだ！';
   maybePlay('fanfare');
   queueBurst('confetti', 64, 0.5, 0.28);
   showCutIn(
@@ -290,6 +336,8 @@ export function checkAndAwardLearningBonuses(state: KidsStoredState): void {
   dopaStore.xp += totalBonusXp;
   const top = newlyEarned[0];
   if (top) {
+    dopaStore.buddyMood = 'hype';
+    dopaStore.buddyLine = 'コツ はっけん！';
     maybePlay('bonus');
     queueBurst('confetti', 36, 0.5, 0.35);
     showCutIn(`ボーナス！ ${top.headline}`, `${top.subtext} (+${top.xp}P)`, 'bonus');
