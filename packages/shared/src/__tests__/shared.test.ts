@@ -74,17 +74,26 @@ describe('定数・4段落配分', () => {
     expect(STEP_COUNT).toBe(5);
   });
 
-  it('1,200字と800字の4段落配分合計が一致し第3段落のみ主役である', () => {
+  it('1,200字・800字・400字の4段落配分合計が一致し第3段落のみ主役である', () => {
     const alloc1200 = getParagraphAllocations(1200);
     const alloc800 = getParagraphAllocations(800);
+    const alloc400 = getParagraphAllocations(400);
 
     expect(alloc1200.reduce((sum, p) => sum + p.chars, 0)).toBe(1200);
     expect(alloc800.reduce((sum, p) => sum + p.chars, 0)).toBe(800);
+    expect(alloc400.reduce((sum, p) => sum + p.chars, 0)).toBe(400);
     expect(alloc1200.filter((p) => p.isMain).map((p) => p.number)).toEqual([3]);
     expect(alloc800.filter((p) => p.isMain).map((p) => p.number)).toEqual([3]);
+    expect(alloc400.filter((p) => p.isMain).map((p) => p.number)).toEqual([3]);
     expect(PARAGRAPH_ALLOCATIONS[800]).toEqual(alloc800);
+    expect(PARAGRAPH_ALLOCATIONS[400]).toEqual(alloc400);
     expect(DEFAULT_KIDS_TARGET_LENGTH).toBe(800);
     expect(DEFAULT_PARENTS_TARGET_LENGTH).toBe(1200);
+  });
+
+  it('parseKidsStateはtargetLength=400を保持し不正値は既定値800へ正規化する', () => {
+    expect(parseKidsState({ version: 1, targetLength: 400 }).value.targetLength).toBe(400);
+    expect(parseKidsState({ version: 1, targetLength: 500 }).value.targetLength).toBe(800);
   });
 });
 

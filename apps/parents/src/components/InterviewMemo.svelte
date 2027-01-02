@@ -213,7 +213,8 @@
     <div class="min-w-0">
       <div class="mb-1 flex flex-wrap items-baseline justify-between gap-2">
         <label for="iv4" class="text-[14.5px] font-bold text-[#1E3A5F]">
-          Q4. 「主人公と自分でちがうところは？ 明日からやってみたい小さなことは？」
+          Q4.
+          「読み終わって思ったことは？（やってみたいこと・主人公へのひとこと・調べたいこと・変わった気持ち）」
         </label>
         <div class="flex flex-wrap items-center gap-2">
           <span
@@ -234,7 +235,7 @@
         maxlength={PARENTS_INPUT_LIMITS.iv4}
         value={parentsStore.data.iv4}
         oninput={(e) => handleFieldInput('iv4', e.currentTarget.value)}
-        placeholder="子どもの言葉をそのままメモ（例：主人公は自分から話しかけたのがすごい。今度クラスでひとりぼっちの子がいたら声をかけたい）"
+        placeholder="子どもの言葉をそのままメモ（例：主人公に「すごいね」と言いたい／本物のペンギンを図鑑で調べたい／明日は自分からあいさつしてみたい）"
         class="w-full rounded-xl border border-[#64748B] bg-white px-3 py-2.5 text-base leading-relaxed text-[#1F2937]"
       ></textarea>
     </div>

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { KidsStoredState } from '@bookreport/shared';
-import { calcGoalGrade, QUEST_STAGES, resolveInitialViewFromHash } from '../quest-stages';
+import {
+  calcGoalGrade,
+  getStageExamples,
+  QUEST_STAGES,
+  resolveInitialViewFromHash,
+} from '../quest-stages';
 
 function createState(overrides: Partial<KidsStoredState> = {}): KidsStoredState {
   return {
@@ -81,5 +86,16 @@ describe('calcGoalGrade', () => {
         1
       ).grade
     ).toBe('S');
+  });
+
+  it('入力系5ステージに複数ジャンルの例文が揃い、箱③は6件かつ初期展開である', () => {
+    for (const id of ['title', 'summary', 'box1', 'box2', 'box3'] as const) {
+      expect(getStageExamples(id).length).toBeGreaterThanOrEqual(4);
+    }
+    const box3 = QUEST_STAGES.find((stage) => stage.id === 'box3');
+    expect(box3?.examples?.length).toBe(6);
+    expect(box3?.examplesOpenByDefault).toBe(true);
+    expect(box3?.starterChips?.length).toBe(6);
+    expect(getStageExamples('goal')).toEqual([]);
   });
 });

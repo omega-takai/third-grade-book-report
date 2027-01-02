@@ -2,6 +2,7 @@ import {
   getParagraphAllocations,
   type KidsStoredState,
   type ParagraphNumber,
+  type TargetLength,
 } from '@bookreport/shared';
 
 /** 子ども向け設計図の1段落データモデル（スタイルは含めない） */
@@ -15,7 +16,7 @@ export interface KidsBlueprintSection {
 
 /** 子ども向け設計図の構造化モデル */
 export interface KidsBlueprintModel {
-  readonly targetLength: 800 | 1200;
+  readonly targetLength: TargetLength;
   readonly sheetsLabel: string;
   readonly title: string;
   readonly feelingHint: string;
@@ -28,11 +29,16 @@ export interface KidsBlueprintModel {
   ];
 }
 
-function getKidsScaleLabel(targetLength: 800 | 1200, number: ParagraphNumber): string {
-  const sheets = targetLength === 1200 ? '3まい中' : '2まい中';
+function getKidsScaleLabel(targetLength: TargetLength, number: ParagraphNumber): string {
+  const sheets = targetLength === 1200 ? '3まい中' : targetLength === 800 ? '2まい中' : '1まい中';
   if (number === 1) {
-    const lineLimit = targetLength === 1200 ? '3行まで' : '1〜2行まで';
-    return `${sheets} すこし・${lineLimit}`;
+    if (targetLength === 1200) {
+      return `${sheets} すこし・3行まで`;
+    }
+    if (targetLength === 800) {
+      return `${sheets} すこし・1〜2行まで`;
+    }
+    return `${sheets} ひとこと・1行まで`;
   }
   if (number === 2) {
     return `${sheets} ちょうどいい長さ`;
@@ -51,7 +57,7 @@ export function buildKidsBlueprint(state: KidsStoredState): KidsBlueprintModel {
   const summary = state.bookSummary.trim() || '（どんな お話か 1〜2行で 書く）';
   const box1 = state.box1.trim() || '（ふせんを はった ばめん）';
   const box2 = state.box2.trim() || '（じぶんに にた けいけん）';
-  const box3 = state.box3.trim() || '（これから やってみたい 小さな こうどう）';
+  const box3 = state.box3.trim() || '（これから やってみたいこと・思ったこと）';
   const feelingHint =
     state.pickedWords.length > 0
       ? `つかえそうな きもちことば：「${state.pickedWords.join('」「')}」`
@@ -59,7 +65,9 @@ export function buildKidsBlueprint(state: KidsStoredState): KidsBlueprintModel {
   const sheetsLabel =
     state.targetLength === 1200
       ? '1,200字（げんこうようし 3まい）'
-      : '800字（げんこうようし 2まい）';
+      : state.targetLength === 800
+        ? '800字（げんこうようし 2まい）'
+        : '400字（げんこうようし 1まい）';
 
   const starters = [
     '「〇〇」という ことばを 読んだとき、わたしは びっくりした。',
@@ -99,7 +107,7 @@ export function buildKidsBlueprint(state: KidsStoredState): KidsBlueprintModel {
         heading: `④ だい4だんらく：これからの じぶん（${p4.chars}字くらい・${getKidsScaleLabel(state.targetLength, 4)}）`,
         hint: `${box3}。`,
         extra:
-          '本を 読む前と 読んだあとで かわった ことと、あしたから できる 小さな こうどうを 1つ 書こう！',
+          'かわった 気持ち・しゅじんこうへの ひとこと・もっと しらべたいこと・あしたから できる 小さな こうどう から、1つ 書こう！',
         isMain: false,
       },
     ],

@@ -49,11 +49,37 @@ test.describe('子ども向けサイト（ドパガキ クエスト版）', () =
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dopagaki');
     await expect(page.getByTestId('kids-app-shell')).toHaveAttribute('data-theme', 'dopagaki');
     await expect(page.getByTestId('quest-card')).toBeVisible();
+    const titleExamples = page.getByTestId('stage-examples-title');
+    await expect(titleExamples).not.toHaveAttribute('open', '');
+    await titleExamples.locator('summary').click();
+    await expect(titleExamples.locator('li')).toHaveCount(4);
+    await titleExamples.locator('summary').click();
     await expect(page.getByTestId('quest-progress-bar')).toBeVisible();
     await expect(page.getByTestId('dopa-buddy')).toBeVisible();
     await expect(page.getByTestId('dopa-split-canvas')).toBeVisible();
     await expect(page.locator('#secrets')).toHaveCount(0);
+    await expect(page.getByTestId('kids-length-400')).toBeVisible();
     await expect(page.getByTestId('kids-length-1200')).toContainText('コンクール上限');
+
+    // 400字選択→自動保存＆リロード復元→ゴール設計図確認
+    await page.getByTestId('kids-length-400').click();
+    await expect(page.getByTestId('kids-length-400')).toHaveAttribute('aria-pressed', 'true');
+    await expect
+      .poll(async () => {
+        const raw = await page.evaluate(
+          (key) => window.localStorage.getItem(key),
+          KIDS_STORAGE_KEY
+        );
+        return raw ? (JSON.parse(raw).targetLength as number) : 0;
+      })
+      .toBe(400);
+    await page.reload({ waitUntil: 'load' });
+    await waitQuestHydrated(page);
+    await expect(page.getByTestId('kids-length-400')).toHaveAttribute('aria-pressed', 'true');
+    await page.getByTestId('quest-step-goal').click();
+    await expect(page.getByTestId('kids-blueprint')).toContainText('140字くらい');
+    await page.getByTestId('quest-step-title').click();
+    await page.getByTestId('kids-length-800').click();
 
     // スプリットスクリーン3モード切替
     await page.getByTestId('dopa-bg-slime').click();
@@ -159,7 +185,11 @@ test.describe('子ども向けサイト（ドパガキ クエスト版）', () =
     await expect(page.getByTestId('dopa-bonus-badges')).toContainText('セリフ名人');
     await page.getByTestId('quest-next-btn').click();
 
-    // STAGE 7: はこ③
+    // STAGE 7: はこ③（4タイプの例文が初期展開＆6チップ表示）
+    const box3Examples = page.getByTestId('stage-examples-box3');
+    await expect(box3Examples).toHaveAttribute('open', '');
+    await expect(box3Examples.locator('li')).toHaveCount(6);
+    await expect(page.locator('[data-testid^="starter-chip-"]')).toHaveCount(6);
     await page.locator('#box3').fill('あしたは自分からあいさつしてみる');
     await page.getByTestId('quest-next-btn').click();
 

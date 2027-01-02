@@ -106,7 +106,10 @@ function normalizePickedWords(value: unknown): string[] {
 }
 
 function normalizeTargetLength(value: unknown): TargetLength {
-  return value === 1200 ? 1200 : 800;
+  if (value === 400 || value === 800 || value === 1200) {
+    return value;
+  }
+  return DEFAULT_KIDS_TARGET_LENGTH;
 }
 
 /** 子ども向け保存データを検証・移行（v0→v1）して復元する */

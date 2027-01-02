@@ -10,6 +10,12 @@ export type KidsAppView = 'quest' | 'extras' | 'all';
 /** おまけビューのタブ */
 export type ExtrasTab = 'steps' | 'secrets' | 'games';
 
+/** タグ付き例文データ */
+export interface QuestExample {
+  readonly tag: string;
+  readonly text: string;
+}
+
 /** 1ステージ分の表示定義 */
 export interface QuestStage {
   readonly index: number;
@@ -18,7 +24,8 @@ export interface QuestStage {
   readonly badge: string;
   readonly question: string;
   readonly subline: string;
-  readonly example?: string;
+  readonly examples?: readonly QuestExample[];
+  readonly examplesOpenByDefault?: boolean;
   readonly starterChips?: readonly string[];
   readonly isBoss?: boolean;
 }
@@ -32,7 +39,12 @@ export const QUEST_STAGES: readonly QuestStage[] = [
     badge: 'STAGE 1',
     question: 'どんな 本を よんだ？',
     subline: 'たいとるだけ 打てば クリア！（1ぎょう）',
-    example: 'ルドルフとイッパイアッテナ',
+    examples: [
+      { tag: '🐾 どうぶつ・ぼうけん', text: 'ルドルフとイッパイアッテナ' },
+      { tag: '🏫 学校・わらい', text: 'はれときどきぶた' },
+      { tag: '✨ ファンタジー', text: 'マジック・ツリーハウス' },
+      { tag: '🔬 かがく・ずかん', text: 'ざんねんないきもの事典' },
+    ],
   },
   {
     index: 1,
@@ -57,7 +69,15 @@ export const QUEST_STAGES: readonly QuestStage[] = [
     badge: 'STAGE 4',
     question: 'どんな お話？',
     subline: '1〜2行で みじかく ひとこと！',
-    example: 'まいごになった くろねこが、ともだちと 家を さがす お話',
+    examples: [
+      { tag: '🐾 ぼうけん', text: 'まいごになった くろねこが、ともだちと 家を さがす お話' },
+      { tag: '🏫 わらい', text: 'にっきに 書いた うそが ほんとうに なって おおさわぎする お話' },
+      { tag: '✨ ふしぎ', text: 'きょうだいが ふしぎな 木の家で タイムスリップする お話' },
+      {
+        tag: '🔬 かがく',
+        text: 'どうぶつたちの ちょっと ざんねんで おもしろい ひみつが のっている 本',
+      },
+    ],
     starterChips: ['〇〇が 〇〇する お話', '〇〇が ぼうけんする お話', '〇〇と ともだちの お話'],
   },
   {
@@ -67,7 +87,18 @@ export const QUEST_STAGES: readonly QuestStage[] = [
     badge: 'STAGE 5',
     question: '王さまふせんの ばめんは？',
     subline: 'いちばん 話したい 1ばめんだけ！',
-    example: 'しゅじんこうが てんこうした日、きゅうしょくを ひとりで たべた ばめん',
+    examples: [
+      {
+        tag: '🏫 学校',
+        text: 'しゅじんこうが てんこうした日、きゅうしょくを ひとりで たべた ばめん',
+      },
+      { tag: '🐾 ぼうけん', text: 'くらくて こわい もりで、あきらめずに まえへ すすんだ ばめん' },
+      { tag: '😂 わらい', text: 'そらから ぶたが ふってきて、みんなが びっくりした ばめん' },
+      {
+        tag: '🔬 はっけん',
+        text: 'ペンギンが じつは およぐのが すごく はやいと 書いてあった ページ',
+      },
+    ],
     starterChips: [
       '〇〇が 〇〇した ばめん',
       '「〇〇」と 言った ばめん',
@@ -80,9 +111,33 @@ export const QUEST_STAGES: readonly QuestStage[] = [
     shortLabel: 'BOSS',
     badge: 'BOSS戦',
     question: 'じぶんに にた けいけんは？',
-    subline: 'ここが しゅやく！ひとことでも OK！',
-    example: '2年生の クラスがえで 4月の きゅうしょくを ひとりで たべて さびしかった',
-    starterChips: ['まえに 学校で ', '友だちと ', 'おうちで ', '「〇〇」と 言われて '],
+    subline: 'にた けいけん・思い出したこと・もし じぶんなら、どれでも OK！',
+    examples: [
+      {
+        tag: '🏫 クラス・友だち',
+        text: '2年生の クラスがえで 4月の きゅうしょくを ひとりで たべて さびしかった',
+      },
+      {
+        tag: '⚽ ちょうせん',
+        text: 'さかあがりが できなくて くやしかったけど、まいにち れんしゅうして できた',
+      },
+      { tag: '🏠 おうち', text: 'いもうとと けんかして、ごめんねが なかなか 言えなかった' },
+      {
+        tag: '🤔 もし じぶんなら',
+        text: 'にた けいけんは ないけど、ぼくが しゅじんこうだったら こわくて にげていたと 思う',
+      },
+      {
+        tag: '🔬 まえの じぶん',
+        text: 'まえに どうぶつえんで 見たとき、ずっと うごかないから のんびりだと 思っていた',
+      },
+    ],
+    starterChips: [
+      'まえに 学校で ',
+      '友だちと ',
+      'おうちで ',
+      '「〇〇」と 言われて ',
+      'もし じぶんだったら ',
+    ],
     isBoss: true,
   },
   {
@@ -90,10 +145,40 @@ export const QUEST_STAGES: readonly QuestStage[] = [
     id: 'box3',
     shortLabel: 'はこ③',
     badge: 'STAGE 7',
-    question: 'あしたから やってみたいことは？',
-    subline: 'ちいさな 1つを えらぼう！',
-    example: 'あしたは じぶんから あいさつしてみる',
-    starterChips: ['あしたは 〇〇してみる', '今度から 〇〇したい', 'じぶんから 〇〇する'],
+    question: '本を よんで 思ったこと・これから！',
+    subline: '「やってみたいこと」だけじゃ なくて OK！ 4つの タイプから 1つ えらぼう！',
+    examplesOpenByDefault: true,
+    examples: [
+      { tag: '🌱 ちょっと やってみたい', text: 'あしたは じぶんから 友だちに あいさつしてみる' },
+      {
+        tag: '🌱 ちょっと やってみたい',
+        text: 'にがてな ことも、さいしょの 1かいだけ チャレンジしてみたい',
+      },
+      {
+        tag: '💬 しゅじんこうへ ひとこと',
+        text: 'しゅじんこうに「あきらめないで すごいね！」と つたえたい',
+      },
+      {
+        tag: '🤔 もし じぶんなら',
+        text: 'じぶんだったら、ひとりで なやまずに すぐ 友だちに そうだんすると 思う',
+      },
+      {
+        tag: '🔍 もっと しりたい',
+        text: 'ほんものの ペンギンの ことを ずかんで もっと しらべてみたい',
+      },
+      {
+        tag: '💡 かわった きもち',
+        text: '読むまえは こわいと 思っていたけど、やさしい ところも あると わかった',
+      },
+    ],
+    starterChips: [
+      'あしたは 〇〇してみる',
+      'しゅじんこうに「〇〇」と言いたい',
+      'じぶんだったら 〇〇すると 思う',
+      '〇〇のことを もっと しらべてみたい',
+      '読むまえは 〇〇だと 思っていたけど、△△だと わかった',
+      'この 本の 〇〇な ところが すごいと 思った',
+    ],
   },
   {
     index: 7,
@@ -104,6 +189,11 @@ export const QUEST_STAGES: readonly QuestStage[] = [
     subline: 'コピーしたり 印刷して つかおう！',
   },
 ] as const;
+
+/** ステージIDからタグ付き例文一覧を取得する */
+export function getStageExamples(id: QuestStageId): readonly QuestExample[] {
+  return QUEST_STAGES.find((stage) => stage.id === id)?.examples ?? [];
+}
 
 /** URLハッシュから初期表示ビューとステージを解決する */
 export function resolveInitialViewFromHash(hash: string): {

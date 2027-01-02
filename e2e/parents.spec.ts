@@ -80,7 +80,7 @@ test.describe('保護者向けサイト', () => {
     await page.reload({ waitUntil: 'load' });
     await expect(page.getByTestId('parent-step-0')).toBeChecked();
 
-    // 4段落 1,200字 ↔ 800字 切替 & 見出し h3 & aria-controls 確認
+    // 4段落 1,200字 ↔ 800字 ↔ 400字 切替 & 見出し h3 & aria-controls 確認
     await scrollAndWaitHydrated(page, '#structure');
     await expect(page.getByTestId('parents-para-grid').locator('h3')).toHaveCount(4);
     await expect(page.getByTestId('parents-mode-1200')).toHaveAttribute(
@@ -90,6 +90,12 @@ test.describe('保護者向けサイト', () => {
     await expect(page.getByTestId('parents-para-grid')).toContainText('400字');
     await page.getByTestId('parents-mode-800').click();
     await expect(page.getByTestId('parents-para-grid')).toContainText('250字');
+    await page.getByTestId('parents-mode-400').click();
+    await expect(page.getByTestId('parents-mode-400')).toHaveAttribute(
+      'aria-controls',
+      'parents-panel-400'
+    );
+    await expect(page.getByTestId('parents-para-grid')).toContainText('140字');
 
     // OK/NG場面フィルター切替 → 再クリックで全8件復帰
     await scrollAndWaitHydrated(page, '#questions');

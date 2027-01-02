@@ -14,7 +14,7 @@ export const DEFAULT_KIDS_TARGET_LENGTH: TargetLength = 800;
 /** 保護者向けサイトのデフォルト字数モード */
 export const DEFAULT_PARENTS_TARGET_LENGTH: TargetLength = 1200;
 
-/** 4段落構成の字数配分マスタ（1,200字 / 800字） */
+/** 4段落構成の字数配分マスタ（1,200字 / 800字 / 400字） */
 export const PARAGRAPH_ALLOCATIONS = {
   1200: [
     { number: 1, chars: 200, ratioLabel: '約17%', isMain: false },
@@ -27,6 +27,12 @@ export const PARAGRAPH_ALLOCATIONS = {
     { number: 2, chars: 200, ratioLabel: '25%', isMain: false },
     { number: 3, chars: 250, ratioLabel: '約31%', isMain: true },
     { number: 4, chars: 200, ratioLabel: '25%', isMain: false },
+  ],
+  400: [
+    { number: 1, chars: 60, ratioLabel: '15%', isMain: false },
+    { number: 2, chars: 100, ratioLabel: '25%', isMain: false },
+    { number: 3, chars: 140, ratioLabel: '35%', isMain: true },
+    { number: 4, chars: 100, ratioLabel: '25%', isMain: false },
   ],
 } as const satisfies Record<TargetLength, ParagraphAllocationsTuple>;
 

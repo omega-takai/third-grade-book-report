@@ -37,4 +37,23 @@ describe('子ども向け設計図生成（表示・コピー共通モデル）'
     expect(text).toContain('3行まで');
     expect(text).toContain('400字くらい');
   });
+
+  it('400字モードでは1行まで・1まい中・140字くらいで生成される', () => {
+    const model = buildKidsBlueprint({
+      ...createDefaultKidsState(),
+      targetLength: 400,
+    });
+    expect(model.sheetsLabel).toBe('400字（げんこうようし 1まい）');
+    expect(model.sections[0].heading).toContain('1行まで');
+    expect(model.sections[0].heading).toContain('1まい中');
+    expect(model.sections[2].heading).toContain('140字くらい');
+
+    const text = formatKidsBlueprintText({
+      ...createDefaultKidsState(),
+      targetLength: 400,
+    });
+    expect(text).toContain('400字（げんこうようし 1まい）');
+    expect(text).toContain('1行まで');
+    expect(text).toContain('140字くらい');
+  });
 });

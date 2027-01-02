@@ -7,9 +7,14 @@
   import { PARAGRAPH_GUIDE_COPY } from '../data/paragraphs-parents';
   import { getKidsSiteUrl } from '../lib/kids-links';
 
+  const MODES: readonly { readonly value: TargetLength; readonly label: string }[] = [
+    { value: 1200, label: '1,200字（原稿用紙3枚）' },
+    { value: 800, label: '800字（原稿用紙2枚）' },
+    { value: 400, label: '400字（原稿用紙1枚・軽め）' },
+  ];
+
   let mode = $state<TargetLength>(DEFAULT_PARENTS_TARGET_LENGTH);
-  let btn1200: HTMLButtonElement | undefined;
-  let btn800: HTMLButtonElement | undefined;
+  let tabButtons: Array<HTMLButtonElement | null> = [];
 
   const items = $derived.by(() => {
     const allocations = getParagraphAllocations(mode);
@@ -22,24 +27,26 @@
     }));
   });
 
-  function handleKeydown(event: KeyboardEvent): void {
+  function handleKeydown(event: KeyboardEvent, index: number): void {
+    const count = MODES.length;
+    let nextIndex: number | null = null;
     if (event.key === 'Home') {
-      event.preventDefault();
-      mode = 1200;
-      btn1200?.focus();
+      nextIndex = 0;
     } else if (event.key === 'End') {
-      event.preventDefault();
-      mode = 800;
-      btn800?.focus();
-    } else if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-      event.preventDefault();
-      if (mode === 1200) {
-        mode = 800;
-        btn800?.focus();
-      } else {
-        mode = 1200;
-        btn1200?.focus();
+      nextIndex = count - 1;
+    } else if (event.key === 'ArrowRight') {
+      nextIndex = (index + 1) % count;
+    } else if (event.key === 'ArrowLeft') {
+      nextIndex = (index - 1 + count) % count;
+    }
+    if (nextIndex !== null) {
+      const target = MODES[nextIndex];
+      if (!target) {
+        return;
       }
+      event.preventDefault();
+      mode = target.value;
+      tabButtons[nextIndex]?.focus();
     }
   }
 
@@ -67,54 +74,36 @@
     aria-label="原稿用紙の字数モード"
     class="no-print mb-4 inline-flex flex-wrap gap-1 rounded-xl bg-[#E2E8F0] p-1"
   >
-    <button
-      bind:this={btn1200}
-      type="button"
-      role="tab"
-      id="parents-tab-1200"
-      aria-controls="parents-panel-1200"
-      data-testid="parents-mode-1200"
-      aria-selected={mode === 1200}
-      tabindex={mode === 1200 ? 0 : -1}
-      onclick={() => {
-        mode = 1200;
-      }}
-      onkeydown={handleKeydown}
-      class={`min-h-[44px] min-w-[44px] cursor-pointer rounded-lg px-4 py-2 text-[14px] font-bold transition-colors ${
-        mode === 1200
-          ? 'border border-[#1E3A5F] bg-white text-[#1E3A5F] shadow-sm'
-          : 'border border-transparent bg-transparent text-[#374151] hover:bg-white/60'
-      }`}
-    >
-      1,200字（原稿用紙3枚）
-    </button>
-    <button
-      bind:this={btn800}
-      type="button"
-      role="tab"
-      id="parents-tab-800"
-      aria-controls="parents-panel-800"
-      data-testid="parents-mode-800"
-      aria-selected={mode === 800}
-      tabindex={mode === 800 ? 0 : -1}
-      onclick={() => {
-        mode = 800;
-      }}
-      onkeydown={handleKeydown}
-      class={`min-h-[44px] min-w-[44px] cursor-pointer rounded-lg px-4 py-2 text-[14px] font-bold transition-colors ${
-        mode === 800
-          ? 'border border-[#1E3A5F] bg-white text-[#1E3A5F] shadow-sm'
-          : 'border border-transparent bg-transparent text-[#374151] hover:bg-white/60'
-      }`}
-    >
-      800字（原稿用紙2枚）
-    </button>
+    {#each MODES as tab, index (tab.value)}
+      {@const isSelected = mode === tab.value}
+      <button
+        bind:this={tabButtons[index]}
+        type="button"
+        role="tab"
+        id={`parents-tab-${tab.value}`}
+        aria-controls={`parents-panel-${tab.value}`}
+        data-testid={`parents-mode-${tab.value}`}
+        aria-selected={isSelected}
+        tabindex={isSelected ? 0 : -1}
+        onclick={() => {
+          mode = tab.value;
+        }}
+        onkeydown={(e) => handleKeydown(e, index)}
+        class={`min-h-[44px] min-w-[44px] cursor-pointer rounded-lg px-4 py-2 text-[14px] font-bold transition-colors ${
+          isSelected
+            ? 'border border-[#1E3A5F] bg-white text-[#1E3A5F] shadow-sm'
+            : 'border border-transparent bg-transparent text-[#374151] hover:bg-white/60'
+        }`}
+      >
+        {tab.label}
+      </button>
+    {/each}
   </div>
 
   <div
     role="tabpanel"
-    id={mode === 1200 ? 'parents-panel-1200' : 'parents-panel-800'}
-    aria-labelledby={mode === 1200 ? 'parents-tab-1200' : 'parents-tab-800'}
+    id={`parents-panel-${mode}`}
+    aria-labelledby={`parents-tab-${mode}`}
     tabindex="0"
   >
     <div

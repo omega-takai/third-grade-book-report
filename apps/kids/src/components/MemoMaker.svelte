@@ -7,6 +7,7 @@
     type TargetLength,
   } from '@bookreport/shared';
   import { buildKidsBlueprint, formatKidsBlueprintText } from '../lib/blueprint';
+  import { getStageExamples } from '../lib/quest-stages';
   import {
     checkAndAwardLearningBonuses,
     dopaStore,
@@ -65,10 +66,10 @@
       badge: 'はこ③ だから 思ったこと',
       badgeTone: 'lime',
       panelClass: 'kids-subpanel',
-      label: 'しゅじんこうとの ちがい・あしたから やってみたいこと',
-      hint: '小さな こうどうを 1つ かこう',
+      label: '本を よんで 思ったこと・これから',
+      hint: 'やってみたいこと・しゅじんこうへの ひとこと・しらべたいこと・かわった 気持ち、どれでも1つで OK！',
       placeholder:
-        'れい：しゅじんこうは 3日目に じぶんから 話しかけたけど、ぼくは まっていただけだった。あしたは じぶんから あいさつしてみる',
+        'れい：しゅじんこうに「あきらめないで すごいね！」と つたえたい／あしたは じぶんから あいさつしてみる',
     },
   ];
 
@@ -244,7 +245,7 @@
       >だよ！
     </p>
 
-    <!-- 800字 / 1,200字 切替ボタングループ（中立表記＋コンクール上限注記） -->
+    <!-- 400字 / 800字 / 1,200字 切替ボタングループ（中立表記＋コンクール上限注記） -->
     <div class="mb-4">
       <span
         id="kids-length-label"
@@ -259,6 +260,17 @@
         aria-labelledby="kids-length-label"
         class="kids-subpanel inline-flex flex-wrap gap-2 p-2"
       >
+        <button
+          type="button"
+          data-testid="kids-length-400"
+          aria-pressed={kidsStore.data.targetLength === 400}
+          onclick={() => selectLength(400)}
+          class={`kids-btn px-4 py-1.5 text-[14px] ${
+            kidsStore.data.targetLength === 400 ? 'kids-btn-primary' : 'kids-btn-ghost'
+          }`}
+        >
+          400字（1まい・かるめ）
+        </button>
         <button
           type="button"
           data-testid="kids-length-800"
@@ -331,7 +343,7 @@
         id="bookSummary-hint"
         class="mb-1.5 block text-[12.5px] font-bold text-[var(--ink-muted)]"
       >
-        800字なら 1〜2行、1,200字なら 3行までが めやすだよ
+        400字なら 1行、800字なら 1〜2行、1,200字なら 3行までが めやすだよ
       </span>
       <input
         id="bookSummary"
@@ -356,6 +368,7 @@
       {#each BOX_CONFIGS as box (box.field)}
         {@const limit = KIDS_INPUT_LIMITS[box.field]}
         {@const remaining = remainingCharsHint(kidsStore.data[box.field], limit)}
+        {@const examples = getStageExamples(box.field)}
         <div
           class={`min-w-0 p-3.5 ${box.panelClass} ${
             bumpField === box.field ? 'dopa-card-bump' : ''
@@ -404,6 +417,25 @@
             >
               {remaining}
             </span>
+          {/if}
+          {#if examples.length > 0}
+            <details
+              open={box.field === 'box3'}
+              data-testid={`memo-examples-${box.field}`}
+              class="kids-details mt-2 px-3 py-1"
+            >
+              <summary class="min-h-[44px] cursor-pointer py-2 text-[13px] font-black">
+                💡 書きかたの れい（{examples.length}こ）
+              </summary>
+              <ul class="m-0 list-none space-y-1.5 p-0 pb-2">
+                {#each examples as ex (`${ex.tag}-${ex.text}`)}
+                  <li class="kids-subpanel px-2.5 py-1.5">
+                    <span class="kids-stat-pill mb-0.5 text-[11px]">{ex.tag}</span>
+                    <p class="m-0 text-[12.5px] font-bold text-[var(--ink-primary)]">{ex.text}</p>
+                  </li>
+                {/each}
+              </ul>
+            </details>
           {/if}
         </div>
       {/each}

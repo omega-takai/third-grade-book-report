@@ -501,8 +501,19 @@
                 <div
                   role="group"
                   aria-labelledby="quest-length-label"
-                  class="grid grid-cols-1 gap-2 sm:grid-cols-2"
+                  class="grid grid-cols-1 gap-2 sm:grid-cols-3"
                 >
+                  <button
+                    type="button"
+                    data-testid="kids-length-400"
+                    aria-pressed={kidsStore.data.targetLength === 400}
+                    onclick={() => selectLength(400)}
+                    class={`kids-btn px-3 py-2 text-[13.5px] ${
+                      kidsStore.data.targetLength === 400 ? 'kids-btn-primary' : 'kids-btn-ghost'
+                    }`}
+                  >
+                    400字（1まい・かるめ）
+                  </button>
                   <button
                     type="button"
                     data-testid="kids-length-800"
@@ -528,14 +539,23 @@
                 </div>
               </div>
 
-              {#if currentStage.example}
-                <details class="kids-details px-3.5 py-1.5">
+              {#if currentStage.examples && currentStage.examples.length > 0}
+                <details
+                  open={Boolean(currentStage.examplesOpenByDefault)}
+                  data-testid={`stage-examples-${currentStage.id}`}
+                  class="kids-details px-3.5 py-1.5"
+                >
                   <summary class="min-h-[44px] cursor-pointer py-2 text-[14px] font-black">
-                    💡 れいを 見る
+                    💡 書きかたの れい（{currentStage.examples.length}こ）
                   </summary>
-                  <p class="m-0 pb-2 text-[14.5px] font-bold text-[var(--ink-primary)]">
-                    {currentStage.example}
-                  </p>
+                  <ul class="m-0 list-none space-y-2 p-0 pb-2.5">
+                    {#each currentStage.examples as ex (`${ex.tag}-${ex.text}`)}
+                      <li class="kids-subpanel px-3 py-2">
+                        <span class="kids-stat-pill mb-1">{ex.tag}</span>
+                        <p class="m-0 text-[14px] font-bold text-[var(--ink-primary)]">{ex.text}</p>
+                      </li>
+                    {/each}
+                  </ul>
                 </details>
               {/if}
             </div>
@@ -600,14 +620,23 @@
                   {/each}
                 </div>
               {/if}
-              {#if currentStage.example}
-                <details class="kids-details px-3.5 py-1.5">
+              {#if currentStage.examples && currentStage.examples.length > 0}
+                <details
+                  open={Boolean(currentStage.examplesOpenByDefault)}
+                  data-testid={`stage-examples-${currentStage.id}`}
+                  class="kids-details px-3.5 py-1.5"
+                >
                   <summary class="min-h-[44px] cursor-pointer py-2 text-[14px] font-black">
-                    💡 れいを 見る
+                    💡 書きかたの れい（{currentStage.examples.length}こ）
                   </summary>
-                  <p class="m-0 pb-2 text-[14.5px] font-bold text-[var(--ink-primary)]">
-                    {currentStage.example}
-                  </p>
+                  <ul class="m-0 list-none space-y-2 p-0 pb-2.5">
+                    {#each currentStage.examples as ex (`${ex.tag}-${ex.text}`)}
+                      <li class="kids-subpanel px-3 py-2">
+                        <span class="kids-stat-pill mb-1">{ex.tag}</span>
+                        <p class="m-0 text-[14px] font-bold text-[var(--ink-primary)]">{ex.text}</p>
+                      </li>
+                    {/each}
+                  </ul>
                 </details>
               {/if}
             </div>
@@ -629,7 +658,9 @@
                     Boolean((e as InputEvent).isComposing)
                   )}
                 onkeydown={(e) => handleTextareaKeydown(e, field)}
-                placeholder="ことばを ぽんっと 打つだけで OK！おうちの人に 打ってもらっても OK！"
+                placeholder={field === 'box3'
+                  ? '下の「書きかたの れい」や チップから 1つ えらんでみよう！ひとことでも OK！'
+                  : 'ことばを ぽんっと 打つだけで OK！おうちの人に 打ってもらっても OK！'}
                 class={`kids-input w-full p-3.5 text-[16px] leading-relaxed ${
                   currentStage.isBoss ? 'kids-input-boss' : ''
                 } ${bumpField === field ? 'dopa-card-bump' : ''}`}
@@ -686,14 +717,23 @@
                 </div>
               {/if}
 
-              {#if currentStage.example}
-                <details class="kids-details px-3.5 py-1.5">
+              {#if currentStage.examples && currentStage.examples.length > 0}
+                <details
+                  open={Boolean(currentStage.examplesOpenByDefault)}
+                  data-testid={`stage-examples-${currentStage.id}`}
+                  class="kids-details px-3.5 py-1.5"
+                >
                   <summary class="min-h-[44px] cursor-pointer py-2 text-[14px] font-black">
-                    💡 れいを 見る
+                    💡 書きかたの れい（{currentStage.examples.length}こ）
                   </summary>
-                  <p class="m-0 pb-2 text-[14.5px] font-bold text-[var(--ink-primary)]">
-                    {currentStage.example}
-                  </p>
+                  <ul class="m-0 list-none space-y-2 p-0 pb-2.5">
+                    {#each currentStage.examples as ex (`${ex.tag}-${ex.text}`)}
+                      <li class="kids-subpanel px-3 py-2">
+                        <span class="kids-stat-pill mb-1">{ex.tag}</span>
+                        <p class="m-0 text-[14px] font-bold text-[var(--ink-primary)]">{ex.text}</p>
+                      </li>
+                    {/each}
+                  </ul>
                 </details>
               {/if}
             </div>
