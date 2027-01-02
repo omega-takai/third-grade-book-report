@@ -1,0 +1,169 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { THEORY_NAV_ITEMS } from '../data/theory-pages';
+import { getKidsSiteUrl } from '../lib/kids-links';
+
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  badge: string;
+  lead: string;
+  currentSlug: string;
+  prev?: { readonly href: string; readonly label: string };
+  next?: { readonly href: string; readonly label: string };
+}
+
+const { title, description, heading, badge, lead, currentSlug, prev, next } = Astro.props;
+const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-report'].join('/');
+---
+
+<Layout title={title} description={description}>
+  <a href="#main-content" class="skip-link no-print">本文へスキップ</a>
+
+  <header class="parents-header px-4 pt-6 pb-8">
+    <div class="mx-auto max-w-[940px]">
+      <div class="no-print mb-3 flex flex-wrap items-center gap-2">
+        <a
+          href="/"
+          class="inline-flex min-h-[44px] items-center rounded-lg border border-white/40 bg-white/15 px-3.5 py-1.5 text-[13.5px] font-bold text-white no-underline transition-colors hover:bg-white/25"
+        >
+          ← サポートナビ（トップ）へ戻る
+        </a>
+        <a
+          href={getKidsSiteUrl()}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-[44px] items-center rounded-lg border border-white/40 bg-white px-3.5 py-1.5 text-[13.5px] font-bold text-[#1E3A5F] no-underline transition-colors hover:bg-[#FFF7ED]"
+        >
+          <span aria-hidden="true" class="mr-1">📚</span>子ども向けサイト（別タブ） ↗
+        </a>
+      </div>
+      <span
+        class="mb-2 inline-block rounded-full bg-white/15 px-3 py-1 text-[12px] font-bold tracking-wider text-white"
+      >
+        {badge}
+      </span>
+      <h1 class="m-0 mb-2 text-[clamp(21px,3.8vw,28px)] leading-snug font-bold text-white">
+        {heading}
+      </h1>
+      <p class="m-0 max-w-[740px] text-[14.5px] leading-relaxed text-white/90">{lead}</p>
+    </div>
+  </header>
+
+  <nav
+    aria-label="理論解説ページメニュー"
+    class="sticky-nav no-print sticky top-0 z-20 border-b border-[#E5E7EB] bg-white/95 backdrop-blur-sm"
+  >
+    <div class="mx-auto flex max-w-[940px] gap-1.5 overflow-x-auto px-3.5 py-2">
+      {
+        THEORY_NAV_ITEMS.map((item) => {
+          const isCurrent = item.slug === currentSlug;
+          return (
+            <a
+              href={item.href}
+              aria-current={isCurrent ? 'page' : undefined}
+              class={`inline-flex min-h-[44px] shrink-0 items-center rounded-lg px-3 text-[13.5px] font-bold whitespace-nowrap no-underline transition-colors ${
+                isCurrent
+                  ? 'border border-[#1E3A5F] bg-[#1E3A5F] text-white'
+                  : 'text-[#1E3A5F] hover:bg-[#EFF6FF] hover:text-[#2563EB]'
+              }`}
+            >
+              {item.shortTitle}
+            </a>
+          );
+        })
+      }
+    </div>
+  </nav>
+
+  <main id="main-content" tabindex="-1" class="mx-auto max-w-[940px] px-4 pt-5 pb-16">
+    <nav aria-label="パンくずリスト" class="no-print mb-4 text-[13px] text-[#4B5563]">
+      <ol class="m-0 flex list-none flex-wrap items-center gap-1.5 p-0">
+        <li>
+          <a href="/" class="font-bold text-[#2563EB] underline hover:text-[#1D4ED8]">トップ</a>
+        </li>
+        <li aria-hidden="true">/</li>
+        {
+          currentSlug === 'index' ? (
+            <li aria-current="page" class="font-bold text-[#1E3A5F]">
+              理論・根拠の検証ガイド
+            </li>
+          ) : (
+            <>
+              <li>
+                <a href="/theory/" class="font-bold text-[#2563EB] underline hover:text-[#1D4ED8]">
+                  理論・根拠の検証ガイド
+                </a>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li aria-current="page" class="font-bold text-[#1E3A5F]">
+                {heading}
+              </li>
+            </>
+          )
+        }
+      </ol>
+    </nav>
+
+    <slot />
+
+    <nav
+      aria-label="前後の理論解説ページ"
+      class="no-print mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E7EB] pt-5"
+    >
+      {
+        prev ? (
+          <a
+            href={prev.href}
+            class="inline-flex min-h-[44px] items-center rounded-xl border border-[#64748B] bg-white px-4 py-2 text-[13.5px] font-bold text-[#1E3A5F] no-underline hover:bg-[#EFF6FF]"
+          >
+            ← {prev.label}
+          </a>
+        ) : (
+          <a
+            href="/"
+            class="inline-flex min-h-[44px] items-center rounded-xl border border-[#64748B] bg-white px-4 py-2 text-[13.5px] font-bold text-[#1E3A5F] no-underline hover:bg-[#EFF6FF]"
+          >
+            ← サポートナビ（トップ）へ戻る
+          </a>
+        )
+      }
+      {
+        next ? (
+          <a
+            href={next.href}
+            class="inline-flex min-h-[44px] items-center rounded-xl bg-[#1E3A5F] px-4 py-2 text-[13.5px] font-bold text-white no-underline hover:bg-[#17304F]"
+          >
+            {next.label} →
+          </a>
+        ) : (
+          <a
+            href="/theory/"
+            class="inline-flex min-h-[44px] items-center rounded-xl bg-[#1E3A5F] px-4 py-2 text-[13.5px] font-bold text-white no-underline hover:bg-[#17304F]"
+          >
+            理論ハブ（全体）へ戻る
+          </a>
+        )
+      }
+    </nav>
+  </main>
+
+  <footer class="px-4 py-6 text-center text-[13px] text-[#4B5563]">
+    <p class="m-0 mb-1 font-bold text-[#1E3A5F]">
+      小学3年生の読書感想文 伴走サポートガイド｜理論・根拠の検証ページ
+    </p>
+    <p class="m-0">
+      運営：omega-takai（
+      <a
+        href={repoUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="font-bold text-[#2563EB] underline hover:text-[#1D4ED8]"
+      >
+        GitHub: omega-takai/third-grade-book-report
+      </a>
+      ）｜本ページは医療診断・専門的評価・学校の指導方針を代替するものではありません。
+    </p>
+  </footer>
+</Layout>

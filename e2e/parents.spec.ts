@@ -213,4 +213,37 @@ test.describe('保護者向けサイト', () => {
     await expect(page.getByTestId('parents-copy-fallback')).toBeVisible();
     await expect(page.locator('#parentsFallbackCopy')).toHaveValue(/【親子インタビューメモ】/);
   });
+
+  test('理論・根拠の説明ページ（ハブ＋詳細4ページ）が正常表示・遷移できエラーゼロ', async ({
+    page,
+  }) => {
+    const { consoleErrors, failed404 } = await attachErrorCollectors(page);
+    await page.goto(PARENTS_URL, { waitUntil: 'load' });
+    await page.getByTestId('parents-theory-link').click();
+    await expect(page).toHaveURL(/\/theory\/$/);
+
+    const theoryPaths = [
+      '/theory/',
+      '/theory/writing-development/',
+      '/theory/writing-instruction/',
+      '/theory/parent-involvement/',
+      '/theory/accommodations-and-tools/',
+    ];
+
+    for (const theoryPath of theoryPaths) {
+      const res = await page.goto(`${PARENTS_ORIGIN}${theoryPath}`, { waitUntil: 'load' });
+      expect(res?.status()).toBe(200);
+      await expect(page.locator('h1')).toBeVisible();
+      await expect(page.locator('nav[aria-label="パンくずリスト"]')).toBeVisible();
+      const layoutCheck = await page.evaluate(() => ({
+        overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        violations: (window as unknown as { __cspViolations?: string[] }).__cspViolations ?? [],
+      }));
+      expect(layoutCheck.overflow).toBe(false);
+      expect(layoutCheck.violations).toEqual([]);
+    }
+
+    expect(consoleErrors).toEqual([]);
+    expect(failed404).toEqual([]);
+  });
 });

@@ -4,8 +4,11 @@ import StepMap from '../components/StepMap.svelte';
 import FeelingDict from '../components/FeelingDict.svelte';
 import MemoMaker from '../components/MemoMaker.svelte';
 import WordGame from '../components/WordGame.svelte';
+import DopaControls from '../components/DopaControls.svelte';
+import DopaStage from '../components/DopaStage.svelte';
 
-const pageTitle = 'かんそうぶん たんけんたい！｜小学3年生のためのおたすけサイト';
+const pageTitle =
+  'かんそうぶん たんけんたい！ ドパガキ エディション｜小学3年生のためのおたすけサイト';
 const pageDescription =
   '小学3年生の読書感想文を自分のことばで書き切るための子ども向けガイド。5ステップマップ、きもちことばずかん、3つの箱メモ＆4段落設計図メーカーをブラウザだけで使えます。';
 const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-report'].join('/');
@@ -16,9 +19,12 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
 
   <header class="kids-header no-print px-4 pt-7 pb-9 text-center">
     <div
-      class="mb-2.5 inline-block rounded-full border border-[#C2410C]/40 bg-white/80 px-3.5 py-1 text-[14px] font-bold text-[#1F2937]"
+      class="mb-2.5 inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-[#C2410C]/40 bg-white/85 px-3.5 py-1 text-[14px] font-bold text-[#1F2937]"
     >
-      小学3年生むけ ガイド
+      <span>小学3年生むけ ガイド</span>
+      <span class="rounded-full bg-[#FF8A3D] px-2.5 py-0.5 text-[12.5px] font-bold text-[#1F2937]">
+        <span aria-hidden="true">⚡</span> ドパガキ エディション
+      </span>
     </div>
     <h1 class="m-0 mb-2.5 text-[clamp(24px,5vw,34px)] font-bold tracking-wide text-[#1F2937]">
       <span aria-hidden="true">📚</span> かんそうぶん たんけんたい！
@@ -66,6 +72,8 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
   </nav>
 
   <main id="main-content" tabindex="-1" class="mx-auto max-w-[860px] px-4 pb-16">
+    <DopaControls client:load />
+
     <!-- 1. 3つのひみつ -->
     <section id="secrets" class="kids-card no-print mb-6 p-5 sm:p-6">
       <h2 class="mt-0 mb-3.5 flex items-center gap-2.5 text-[21px] font-bold text-[#9A3412]">
@@ -195,4 +203,6 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
       <ruby>送信<rp>(</rp><rt aria-hidden="true">そうしん</rt><rp>)</rp></ruby>されません。
     </p>
   </footer>
+
+  <DopaStage client:load />
 </Layout>

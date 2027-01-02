@@ -30,7 +30,7 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
       <p class="m-0 max-w-[720px] text-[15px] text-white/90">
         「書けない」「あらすじばかり」「毎年親子げんかになる」を卒業するための、考え方の転換・5ステップ伴走法・開いた質問集・日常トレーニングを1ページにまとめました。
       </p>
-      <div class="no-print mt-4">
+      <div class="no-print mt-4 flex flex-wrap gap-2">
         <a
           href={getKidsSiteUrl()}
           target="_blank"
@@ -39,6 +39,13 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
           class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-white/40 bg-white px-4 py-2 text-[14px] font-bold text-[#1E3A5F] no-underline shadow-sm transition-colors hover:bg-[#FFF7ED]"
         >
           <span aria-hidden="true">📚</span> 子ども向けサイトを開く（別タブ） ↗
+        </a>
+        <a
+          href="/theory/"
+          data-testid="parents-theory-link"
+          class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-white/50 bg-white/15 px-4 py-2 text-[14px] font-bold text-white no-underline transition-colors hover:bg-white/25"
+        >
+          <span aria-hidden="true">📖</span> 理論・根拠の説明を見る
         </a>
       </div>
     </div>
@@ -90,6 +97,12 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
         class="inline-flex min-h-[44px] shrink-0 items-center rounded-lg px-3 text-[13.5px] font-bold whitespace-nowrap text-[#1E3A5F] no-underline transition-colors hover:bg-[#EFF6FF] hover:text-[#2563EB]"
       >
         7. 普段のトレーニング
+      </a>
+      <a
+        href="/theory/"
+        class="inline-flex min-h-[44px] shrink-0 items-center rounded-lg px-3 text-[13.5px] font-bold whitespace-nowrap text-[#1D4ED8] no-underline transition-colors hover:bg-[#EFF6FF] hover:text-[#2563EB]"
+      >
+        理論・根拠の説明
       </a>
     </div>
   </nav>
@@ -159,8 +172,14 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
             </li>
           </ul>
           <p class="mt-2 mb-0 text-[12.5px] text-[#4B5563]">
-            参考：全国学力・学習状況調査（令和8年度）記述式無解答率
-            15.4%、全国SLA学校読書調査（2026年）小学生不読率 13.4%。
+            参考：全国学力・学習状況調査（令和8年度）記述式無解答率 15.4%（<strong>※小6対象</strong
+            >）、全国SLA学校読書調査（2026年）小学生不読率 13.4%（<strong>※小4〜6対象</strong>）。
+            <a
+              href="/theory/writing-development/"
+              class="no-print font-bold text-[#2563EB] underline hover:text-[#1D4ED8]"
+            >
+              理論・対象学年の詳細 →
+            </a>
           </p>
         </div>
       </div>
@@ -204,6 +223,12 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
         <p class="mt-2 mb-0 text-[12.5px] font-bold text-[#1F2937]">
           ※
           実際の提出では、学校や応募先ごとに独自ルールがあるため、事前に担当教諭・事務局へご確認ください。
+          <a
+            href="/theory/accommodations-and-tools/"
+            class="no-print ml-1 font-bold text-[#2563EB] underline hover:text-[#1D4ED8]"
+          >
+            規定・調査・試行ツール区分の詳細 →
+          </a>
         </p>
       </div>
 
@@ -282,6 +307,14 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
         </span>
       </div>
       <ParagraphGuide client:visible={{ rootMargin: '200px' }} />
+      <p class="no-print mt-3 mb-0 text-[13px] text-[#4B5563]">
+        <a
+          href="/theory/writing-instruction/"
+          class="font-bold text-[#2563EB] underline hover:text-[#1D4ED8]"
+        >
+          ライティング指導メタ分析（Graham et al., 2012）の効果量と限界を見る →
+        </a>
+      </p>
     </section>
 
     <!-- 5. 開いた質問＆OK/NG声かけ（ステップ1〜5対応） -->
@@ -557,9 +590,15 @@ const repoUrl = ['https:/', 'github.com', 'omega-takai', 'third-grade-book-repor
 
           <div class="rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-3">
             <h3 class="m-0 mb-1 text-[14px] font-bold text-[#1E3A5F]">④ 制作スタンス</h3>
-            <p class="m-0">
+            <p class="m-0 mb-2">
               本ガイドは医療診断・専門的評価・学校の指導方針を代替するものではありません。提出物・コンクール応募では必ず学校や主催者の最新規定を優先してください。
             </p>
+            <a
+              href="/theory/"
+              class="no-print inline-flex min-h-[44px] items-center rounded-lg bg-[#1E3A5F] px-3.5 py-1.5 text-[13px] font-bold text-white no-underline hover:bg-[#17304F]"
+            >
+              理論・根拠の検証ガイド（全5ページ）を開く →
+            </a>
           </div>
         </div>
       </details>

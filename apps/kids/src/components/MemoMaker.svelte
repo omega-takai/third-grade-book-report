@@ -8,6 +8,13 @@
   } from '@bookreport/shared';
   import { buildKidsBlueprint, formatKidsBlueprintText } from '../lib/blueprint';
   import {
+    checkAndAwardLearningBonuses,
+    dopaStore,
+    triggerBlueprintCelebration,
+    triggerEnterImpact,
+    triggerTypeBurst,
+  } from '../lib/dopa-effects.svelte';
+  import {
     clearKidsMemoFields,
     flushKidsState,
     hydrateKidsState,
@@ -74,6 +81,8 @@
   let fallbackCopyText = $state('');
   let showClearModal = $state(false);
   let blueprintEl: HTMLDivElement | undefined;
+  let bumpField = $state<string | null>(null);
+  let bumpTimer: ReturnType<typeof setTimeout> | null = null;
 
   $effect(() => {
     hydrateKidsState();
@@ -101,9 +110,41 @@
     clearCopyFeedback();
   }
 
-  function handleFieldInput(field: 'bookTitle' | 'bookSummary' | BoxField, value: string): void {
+  function triggerBump(field: string): void {
+    if (!dopaStore.dopaEnabled) {
+      return;
+    }
+    bumpField = field;
+    if (bumpTimer) {
+      clearTimeout(bumpTimer);
+    }
+    bumpTimer = setTimeout(() => {
+      bumpField = null;
+      bumpTimer = null;
+    }, 180);
+  }
+
+  function handleFieldInput(
+    field: 'bookTitle' | 'bookSummary' | BoxField,
+    value: string,
+    isComposing: boolean
+  ): void {
+    const prevLen = countGraphemes(kidsStore.data[field]);
+    const nextLen = countGraphemes(value);
     updateKidsTextField(field, value);
     clearCopyFeedback();
+    if (!isComposing && nextLen > prevLen) {
+      triggerTypeBurst(nextLen - prevLen);
+      triggerBump(field);
+      checkAndAwardLearningBonuses(kidsStore.data);
+    }
+  }
+
+  function handleTextareaKeydown(event: KeyboardEvent, field: BoxField): void {
+    if (event.key === 'Enter' && !event.isComposing && event.keyCode !== 229) {
+      triggerEnterImpact();
+      triggerBump(field);
+    }
   }
 
   function hasAnyMemoInput(): boolean {
@@ -117,6 +158,8 @@
     flushKidsState();
     showBlueprint = true;
     clearCopyFeedback();
+    triggerBlueprintCelebration();
+    checkAndAwardLearningBonuses(kidsStore.data);
     await tick();
     const reduceMotion =
       typeof window !== 'undefined' &&
@@ -256,9 +299,16 @@
         type="text"
         maxlength={KIDS_INPUT_LIMITS.bookTitle}
         value={kidsStore.data.bookTitle}
-        oninput={(e) => handleFieldInput('bookTitle', e.currentTarget.value)}
+        oninput={(e) =>
+          handleFieldInput(
+            'bookTitle',
+            e.currentTarget.value,
+            Boolean((e as InputEvent).isComposing)
+          )}
         placeholder="れい：ルドルフとイッパイアッテナ"
-        class="min-h-[44px] w-full rounded-2xl border-2 border-[#64748B] bg-white px-3.5 py-3 text-base leading-relaxed text-[#1F2937] focus:border-[#C2410C]"
+        class={`min-h-[44px] w-full rounded-2xl border-2 border-[#64748B] bg-white px-3.5 py-3 text-base leading-relaxed text-[#1F2937] focus:border-[#C2410C] ${
+          bumpField === 'bookTitle' ? 'dopa-card-bump' : ''
+        }`}
       />
     </div>
 
@@ -282,9 +332,16 @@
         maxlength={KIDS_INPUT_LIMITS.bookSummary}
         aria-describedby="bookSummary-hint"
         value={kidsStore.data.bookSummary}
-        oninput={(e) => handleFieldInput('bookSummary', e.currentTarget.value)}
+        oninput={(e) =>
+          handleFieldInput(
+            'bookSummary',
+            e.currentTarget.value,
+            Boolean((e as InputEvent).isComposing)
+          )}
         placeholder="れい：まいごになった くろねこが、ともだちと 家を さがす お話"
-        class="min-h-[44px] w-full rounded-2xl border-2 border-[#64748B] bg-white px-3.5 py-3 text-base leading-relaxed text-[#1F2937] focus:border-[#C2410C]"
+        class={`min-h-[44px] w-full rounded-2xl border-2 border-[#64748B] bg-white px-3.5 py-3 text-base leading-relaxed text-[#1F2937] focus:border-[#C2410C] ${
+          bumpField === 'bookSummary' ? 'dopa-card-bump' : ''
+        }`}
       />
     </div>
 
@@ -292,7 +349,11 @@
       {#each BOX_CONFIGS as box (box.field)}
         {@const limit = KIDS_INPUT_LIMITS[box.field]}
         {@const remaining = remainingCharsHint(kidsStore.data[box.field], limit)}
-        <div class={`min-w-0 rounded-2xl p-3.5 ${box.cardClass}`}>
+        <div
+          class={`min-w-0 rounded-2xl p-3.5 ${box.cardClass} ${
+            bumpField === box.field ? 'dopa-card-bump' : ''
+          }`}
+        >
           <span
             class={`mb-1.5 inline-block rounded-full px-3 py-0.5 text-[12.5px] font-bold text-[#1F2937] ${box.badgeClass}`}
           >
@@ -312,7 +373,13 @@
             maxlength={limit}
             aria-describedby={`${box.field}-hint`}
             value={kidsStore.data[box.field]}
-            oninput={(e) => handleFieldInput(box.field, e.currentTarget.value)}
+            oninput={(e) =>
+              handleFieldInput(
+                box.field,
+                e.currentTarget.value,
+                Boolean((e as InputEvent).isComposing)
+              )}
+            onkeydown={(e) => handleTextareaKeydown(e, box.field)}
             placeholder={box.placeholder}
             class={`w-full rounded-xl border-2 bg-white p-3 text-base leading-relaxed text-[#1F2937] ${box.textareaClass}`}
           ></textarea>

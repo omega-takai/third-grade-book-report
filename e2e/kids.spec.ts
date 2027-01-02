@@ -246,4 +246,49 @@ test.describe('子ども向けサイト', () => {
     await expect(page.getByTestId('kids-copy-fallback')).toBeVisible();
     await expect(page.locator('#kidsFallbackCopy')).toHaveValue(/せっけいず/);
   });
+
+  test('ドパガキエディションのトグル・コンボ＆XP増加・学習ボーナスが動作しCSP違反と横はみ出しゼロ', async ({
+    page,
+  }) => {
+    const { consoleErrors, failed404 } = await attachErrorCollectors(page);
+    await page.goto(KIDS_URL, { waitUntil: 'load' });
+    await expect(
+      page.locator('astro-island:has([data-testid="dopa-hud"]):not([ssr])')
+    ).toBeAttached();
+    await expect(page.getByTestId('dopa-hud')).toBeVisible();
+
+    const modeToggle = page.getByTestId('dopa-mode-toggle');
+    const soundToggle = page.getByTestId('dopa-sound-toggle');
+    await expect(modeToggle).toBeVisible();
+    await expect(soundToggle).toBeVisible();
+
+    // ミュート切替＆演出ON/ひかえめ切替確認
+    await soundToggle.click();
+    await expect(soundToggle).toHaveAttribute('aria-pressed', 'false');
+    await modeToggle.click();
+    await expect(modeToggle).toHaveAttribute('aria-pressed', 'false');
+    await modeToggle.click();
+    await expect(modeToggle).toHaveAttribute('aria-pressed', 'true');
+
+    // きもちことば選択 → 入力でコンボ・パワー・学習ボーナス獲得
+    await scrollAndWaitHydrated(page, '#feelings');
+    await page.getByTestId('word-chip-ほっとした').click();
+    await scrollAndWaitHydrated(page, '#memo');
+    await page.locator('#box2').fill('2年生の学校で「だいじょうぶ」と言われてほっとしたよ！');
+
+    await expect(page.getByTestId('dopa-combo')).not.toContainText('0 コンボ');
+    await expect(page.getByTestId('dopa-xp')).not.toContainText('パワー 0P');
+    await expect(page.getByTestId('dopa-bonus-badges')).toBeVisible();
+    await expect(page.getByTestId('dopa-bonus-badges')).toContainText('きもちことば');
+    await expect(page.getByTestId('dopa-bonus-badges')).toContainText('セリフ名人');
+
+    const check = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      violations: (window as unknown as { __cspViolations?: string[] }).__cspViolations ?? [],
+    }));
+    expect(check.overflow).toBe(false);
+    expect(check.violations).toEqual([]);
+    expect(consoleErrors).toEqual([]);
+    expect(failed404).toEqual([]);
+  });
 });

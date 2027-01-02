@@ -1,0 +1,123 @@
+---
+import TheoryLayout from '../../components/TheoryLayout.astro';
+import { THEORY_DETAIL_PAGES, THEORY_HUB_PAGE } from '../../data/theory-pages';
+---
+
+<TheoryLayout
+  title={THEORY_HUB_PAGE.title}
+  description={THEORY_HUB_PAGE.summary}
+  heading="理論・根拠の検証ガイド（全体ハブ）"
+  badge={THEORY_HUB_PAGE.badge}
+  lead={THEORY_HUB_PAGE.summary}
+  currentSlug="index"
+  next={{ href: '/theory/writing-development/', label: '① 書く発達・9歳の壁' }}
+>
+  <section class="parents-section mb-5 p-5 sm:p-6">
+    <h2 class="mt-0 mb-3 text-[19px] font-bold text-[#1E3A5F]">
+      この検証ページでチェックできる3つの視点
+    </h2>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div class="min-w-0 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] p-3.5">
+        <strong class="mb-1 block text-[14.5px] text-[#1E3A5F]">1. 原典の主張・対象</strong>
+        <p class="m-0 text-[13.5px] leading-relaxed text-[#1F2937]">
+          論文の書誌情報、対象学年、効果量（ES）、公的調査の母集団や定義をそのまま示します。
+        </p>
+      </div>
+      <div class="min-w-0 rounded-xl border border-[#99F6E4] bg-[#F0FDFA] p-3.5">
+        <strong class="mb-1 block text-[14.5px] text-[#0F766E]">2. 本サイトでの応用</strong>
+        <p class="m-0 text-[13.5px] leading-relaxed text-[#1F2937]">
+          どのセクション・どの手順がその理論や制度に対応しているかを1対1で結びつけます。
+        </p>
+      </div>
+      <div class="min-w-0 rounded-xl border border-[#FDBA74] bg-[#FFF7ED] p-3.5">
+        <strong class="mb-1 block text-[14.5px] text-[#9A3412]">3. 誤用・限界の監査</strong>
+        <p class="m-0 text-[13.5px] leading-relaxed text-[#1F2937]">
+          「この理論からは言えないこと」「過度な一般化や外挿のリスク」を正直に明記します。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="parents-section mb-5 p-5 sm:p-6">
+    <h2 class="mt-0 mb-3 text-[19px] font-bold text-[#1E3A5F]">全4領域の対照マトリクス</h2>
+    <p class="no-print mb-1.5 text-[12.5px] font-bold text-[#4B5563] sm:hidden">
+      ← 横にスクロール →
+    </p>
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[600px] border-collapse text-[13.5px]">
+        <caption class="sr-only">
+          本ガイドが扱う4つの理論・根拠領域の出典・誤用チェックポイント一覧
+        </caption>
+        <thead>
+          <tr>
+            <th
+              scope="col"
+              class="w-[24%] border border-[#E5E7EB] bg-[#F1F5F9] px-3 py-2.5 text-left font-bold text-[#1E3A5F]"
+            >
+              領域
+            </th>
+            <th
+              scope="col"
+              class="w-[36%] border border-[#E5E7EB] bg-[#F1F5F9] px-3 py-2.5 text-left font-bold text-[#1E3A5F]"
+            >
+              主な原典・公的資料
+            </th>
+            <th
+              scope="col"
+              class="border border-[#E5E7EB] bg-[#F1F5F9] px-3 py-2.5 text-left font-bold text-[#1E3A5F]"
+            >
+              誤用・限界の最重要チェックポイント
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            THEORY_DETAIL_PAGES.map((page) => (
+              <tr>
+                <td class="border border-[#E5E7EB] px-3 py-2.5 align-top font-bold">
+                  <a href={page.href} class="text-[#2563EB] underline hover:text-[#1D4ED8]">
+                    {page.shortTitle}
+                  </a>
+                </td>
+                <td class="border border-[#E5E7EB] px-3 py-2.5 align-top text-[#1F2937]">
+                  {page.primarySources.join('／')}
+                </td>
+                <td class="border border-[#E5E7EB] px-3 py-2.5 align-top text-[#1F2937]">
+                  {page.checkPoint}
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="parents-section p-5 sm:p-6">
+    <h2 class="mt-0 mb-3.5 text-[19px] font-bold text-[#1E3A5F]">テーマ別の詳細解説ページ</h2>
+    <div class="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+      {
+        THEORY_DETAIL_PAGES.map((page) => (
+          <article class="print-keep flex min-w-0 flex-col justify-between rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] p-4">
+            <div>
+              <span class="mb-2 inline-block rounded-full border border-[#1E3A5F] bg-white px-2.5 py-0.5 text-[11.5px] font-bold text-[#1E3A5F]">
+                {page.badge}
+              </span>
+              <h3 class="m-0 mb-1.5 text-[16px] font-bold text-[#1E3A5F]">{page.title}</h3>
+              <p class="m-0 mb-2.5 text-[13.5px] leading-relaxed text-[#374151]">{page.summary}</p>
+              <p class="m-0 mb-3 rounded-lg border border-[#FDBA74] bg-[#FFF7ED] px-2.5 py-1.5 text-[12.5px] font-bold text-[#9A3412]">
+                注意点：{page.checkPoint}
+              </p>
+            </div>
+            <a
+              href={page.href}
+              class="inline-flex min-h-[44px] w-fit items-center rounded-lg bg-[#2563EB] px-4 py-2 text-[13.5px] font-bold text-white no-underline hover:bg-[#1D4ED8]"
+            >
+              詳細を見る →
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</TheoryLayout>

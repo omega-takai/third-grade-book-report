@@ -1,5 +1,6 @@
 <script lang="ts">
   import { FEELING_CATEGORIES } from '../data/feelings';
+  import { triggerFeelingPick } from '../lib/dopa-effects.svelte';
   import {
     hydrateKidsState,
     kidsStore,
@@ -20,6 +21,9 @@
   function handleToggleWord(word: string): void {
     const alreadyPicked = kidsStore.data.pickedWords.includes(word);
     togglePickedWord(word);
+    if (!alreadyPicked) {
+      triggerFeelingPick(word);
+    }
     announcement = alreadyPicked ? `${word} を けしました` : `${word} を えらびました`;
   }
 

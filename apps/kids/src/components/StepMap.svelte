@@ -1,6 +1,7 @@
 <script lang="ts">
   import { STEP_COUNT } from '@bookreport/shared';
   import { KIDS_STEPS } from '../data/steps-kids';
+  import { triggerStepClear } from '../lib/dopa-effects.svelte';
   import { hydrateKidsState, kidsStore, setKidsStep } from '../lib/kids-state.svelte';
 
   $effect(() => {
@@ -94,7 +95,14 @@
             checked={done}
             aria-describedby={descId}
             data-testid={`kids-step-${step.id}`}
-            onchange={(e) => setKidsStep(step.id, e.currentTarget.checked)}
+            onchange={(e) => {
+              const nextChecked = e.currentTarget.checked;
+              setKidsStep(step.id, nextChecked);
+              if (nextChecked) {
+                const nextCount = kidsStore.data.steps.filter(Boolean).length;
+                triggerStepClear(nextCount, STEP_COUNT);
+              }
+            }}
             class="h-6 w-6 cursor-pointer accent-[#059669]"
           />
         </label>

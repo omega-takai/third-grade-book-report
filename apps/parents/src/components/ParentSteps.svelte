@@ -37,8 +37,16 @@
     </h3>
     <p class="m-0 mb-2">
       大人の善意のサポートは、子ども側には「干渉されている」と感じられやすい認識ギャップが知られています（Pomerantz
-      et al., 2007 / Patall et al., 2008）。「1日1つだけ」「今日はここまで」の小目標（Graham et al.,
-      2012, ES = 0.76）で区切る方が結果的に進みやすくなります。
+      et al., 2007 / Patall et al.,
+      2008）。「今日はここまで・この1要素だけ」と具体的な成果目標（Product Goals: Graham et al.,
+      2012, ES = 0.76
+      ※時間区切りそのものの直接効果量ではありません）で区切る方が結果的に進みやすくなります。
+      <a
+        href="/theory/parent-involvement/"
+        class="no-print font-bold text-[#2563EB] underline hover:text-[#1D4ED8]"
+      >
+        根拠の詳細 →
+      </a>
     </p>
     <ul class="m-0 list-disc space-y-1 pl-5">
       <li>

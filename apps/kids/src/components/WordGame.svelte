@@ -1,6 +1,7 @@
 <script lang="ts">
   import { pickNonRepeatingIndex } from '@bookreport/shared';
   import { WORD_CHALLENGES } from '../data/challenges';
+  import { triggerChallengeRoll } from '../lib/dopa-effects.svelte';
 
   let currentIndex = $state<number | null>(null);
   let lastClickAt = 0;
@@ -23,6 +24,7 @@
     }
     lastClickAt = now;
     currentIndex = pickNonRepeatingIndex(WORD_CHALLENGES.length, currentIndex);
+    triggerChallengeRoll();
   }
 </script>
 
